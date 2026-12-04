@@ -31,8 +31,8 @@ UI.en.priv="Privacy";UI.en.rlink="Showing the token from your link.";UI.en.rpool
 UI.pcm.priv="Privacy";UI.pcm.rlink="We dey show the token from your link.";UI.pcm.rpool="That one look like pool address, so this na the token wey dey inside am.";
 UI.en.share="Share";UI.en.first="Read this first";UI.en.noflags="No red or amber flags in the checks that ran.";UI.en.qrdl="Download QR";UI.en.bd={ok:"Good",warn:"Watch",bad:"Risk",unknown:"Unknown",info:"Info"};
 UI.pcm.share="Share";UI.pcm.first="Make you read this first";UI.pcm.noflags="No red or amber flag for the checks wey run.";UI.pcm.qrdl="Download QR";UI.pcm.bd={ok:"Good",warn:"Dey careful",bad:"Risk",unknown:"No know",info:"Info"};
-Object.assign(UI.en,{lead:"Paste a Solana token address or link to understand its security evidence.",f1d:"Understand mint authority, freeze authority and ownership concentration.",f3d:"Share a result card or a link that runs a fresh scan.",qrcap1:"Scan this to run a fresh check in Pool Shield.",qrlink:"Fresh scan link",hold:"Top 10 holders"});
-Object.assign(UI.pcm,{lead:"Paste Solana token address or link make you understand the security evidence.",f1d:"Understand mint power, freeze power and how accounts hold tokens.",f3d:"Share result picture or link wey go check am afresh.",qrcap1:"Scan am to check token afresh for Pool Shield.",qrlink:"Link to check afresh",hold:"Top 10 holders",t1:"Free",t2:"No need register",t3:"Live market data",clear:"Clear history",close:"Close am",priv:"Privacy",chk:"Wetin we check",qrdl:"Save QR",share:"Share am",onchain:"Blockchain checks from {m} minutes ago"});
+Object.assign(UI.en,{tagline:"Check this Solana token’s risks in seconds.",lead:"Paste a token address or link. We show you the risks in plain language.",f1t:"What we check for you",f1d:"Can the creator print more coins? Can they freeze your token account? Does one wallet hold too much? Is the pool’s money locked?",f3d:"Share a result card or a link that runs a fresh scan.",qrcap1:"Scan this to run a fresh check in Pool Shield.",qrlink:"Fresh scan link",hold:"Top 10 holders"});
+Object.assign(UI.pcm,{tagline:"Check dis Solana token risk in seconds.",lead:"Paste token address or link. We go show you the risks for simple language.",f1t:"Wetin we dey help you check",f1d:"Person wey create ham fit print more coins? E fit freeze your token account? Na one wallet dey hold too much? Pool money dey locked?",f3d:"Share result picture or link wey go check am afresh.",qrcap1:"Scan am to check token afresh for Pool Shield.",qrlink:"Link to check afresh",hold:"Top 10 holders",t1:"Free",t2:"No need register",t3:"Live market data",clear:"Clear history",close:"Close am",priv:"Privacy",chk:"Wetin we check",qrdl:"Save QR",share:"Share am",onchain:"Blockchain checks from {m} minutes ago"});
 const $=s=>document.querySelector(s), out=$("#out");
 const SRC=(new URLSearchParams(location.search).get("src")||"").replace(/[^a-z0-9_-]/gi,"").slice(0,20);
 let lang="en", last=null, live=true, mint="", timer=null, reqId=0;
@@ -153,7 +153,7 @@ async function saveImage(){
 }
 function chrome(){
   const u=UI[lang];
-  $("#lead").textContent=u.lead;$("#mint").placeholder=u.ph;$("#mint").setAttribute("aria-label",u.ph);$("#go").textContent=u.go;$("#foot").textContent=u.foot;$("#lm").textContent=u.meth;$("#lp").textContent=u.priv;$("#lr").textContent=u.rep;
+  $("#tagline").textContent=u.tagline;$("#lead").textContent=u.lead;$("#mint").placeholder=u.ph;$("#mint").setAttribute("aria-label",u.ph);$("#go").textContent=u.go;$("#foot").textContent=u.foot;$("#lm").textContent=u.meth;$("#lp").textContent=u.priv;$("#lr").textContent=u.rep;
   if(FEEDBACK_URL){const a=$("#lf");a.textContent=u.fb;a.href=FEEDBACK_URL;$("#fbwrap").hidden=false}
   renderRecent();
   ["t1","t2","t3","f1t","f1d","f2t","f2d","f3t","f3d"].forEach(k=>{$("#"+k).textContent=u[k]});renderExamples();
