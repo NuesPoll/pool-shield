@@ -1,7 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
-const { listPools, getPool, validateAddress, BASE_URL } = require("../lib/openlp/meteora");
+const { listPools, getPool, getPoolHistory, validateAddress, BASE_URL } = require("../lib/openlp/meteora");
 
 const ADDRESS = "So11111111111111111111111111111111111111112";
 let passed = 0;
