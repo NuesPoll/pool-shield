@@ -19,7 +19,11 @@ Configure these values in the **admin Vercel project only**:
 - `ADMIN_OIDC_ISSUER`: exact `iss` claim, including trailing slash if the provider uses one.
 - `ADMIN_OIDC_AUDIENCE`: exact API audience.
 - `ADMIN_OIDC_JWKS_URL`: provider's HTTPS JWKS endpoint.
-- `ADMIN_OIDC_ROLE_CLAIM`: dot-path to the server-managed roles claim (default `roles`).\n- `ADMIN_OIDC_ACCOUNT_STATUS_CLAIM`: dot-path to the server-managed account status claim (default `account_status`).\n- `ADMIN_OIDC_ACTIVE_VALUE`: required active-account value (default `active`).\n- `ADMIN_OIDC_MFA_CLAIM`: dot-path to the MFA assurance claim (default `acr`).\n- `ADMIN_OIDC_MFA_VALUE`: exact assurance value issued only after the required MFA ceremony (e.g. `aal2` for Supabase Auth).
+- `ADMIN_OIDC_ROLE_CLAIM`: dot-path to the server-managed roles claim (default `roles`).
+- `ADMIN_OIDC_ACCOUNT_STATUS_CLAIM`: dot-path to the server-managed account status claim (default `account_status`).
+- `ADMIN_OIDC_ACTIVE_VALUE`: required active-account value (default `active`).
+- `ADMIN_OIDC_MFA_CLAIM`: dot-path to the MFA assurance claim (default `acr`).
+- `ADMIN_OIDC_MFA_VALUE`: exact assurance value issued only after the required MFA ceremony (e.g. `aal2` for Supabase Auth).
 
 Construct the verifier once in the admin server runtime:
 
@@ -31,7 +35,11 @@ const verifier = createOidcVerifier({
   issuer: process.env.ADMIN_OIDC_ISSUER,
   audience: process.env.ADMIN_OIDC_AUDIENCE,
   jwksUrl: process.env.ADMIN_OIDC_JWKS_URL,
-  roleClaim: process.env.ADMIN_OIDC_ROLE_CLAIM,\n  accountStatusClaim: process.env.ADMIN_OIDC_ACCOUNT_STATUS_CLAIM,\n  accountActiveValue: process.env.ADMIN_OIDC_ACTIVE_VALUE,\n  mfaClaim: process.env.ADMIN_OIDC_MFA_CLAIM,\n  mfaValue: process.env.ADMIN_OIDC_MFA_VALUE
+  roleClaim: process.env.ADMIN_OIDC_ROLE_CLAIM,
+  accountStatusClaim: process.env.ADMIN_OIDC_ACCOUNT_STATUS_CLAIM,
+  accountActiveValue: process.env.ADMIN_OIDC_ACTIVE_VALUE,
+  mfaClaim: process.env.ADMIN_OIDC_MFA_CLAIM,
+  mfaValue: process.env.ADMIN_OIDC_MFA_VALUE
 });
 const requireAdminPermission = createAdminGuard(verifier);
 ```
