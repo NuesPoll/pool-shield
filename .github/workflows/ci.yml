@@ -22,6 +22,8 @@ jobs:
         run: |
           node --check server.js
           node --check api/scan.js
+          node --check lib/security/shared-rate-limit.js
+          node --check tests/shared-rate-limit.js
           node --check api/openlp/pools.js
           node --check lib/scan.js
           node --check lib/openlp/meteora.js
