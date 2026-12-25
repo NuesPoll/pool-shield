@@ -15,7 +15,7 @@ function parseJsonPart(value) {
 function httpsUrl(value, label) {
   let url;
   try { url = new URL(value); } catch { throw new Error(label + " must be a valid URL."); }
-  if (url.protocol !== "https:" || url.username || url.password || url.hash) throw new Error(label + " must be an HTTPS URL.");
+  if (url.protocol !== "https:" || url.username || url.password || url.hash || url.search) throw new Error(label + " must be an absolute HTTPS URL without credentials, query parameters or fragments.");
   return url.toString();
 }
 
@@ -25,9 +25,12 @@ function claimValue(claims, path) {
 }
 
 function createOidcVerifier(options = {}) {
-  const issuer = String(options.issuer || "");
+  const issuer = httpsUrl(options.issuer || "", "OIDC issuer");
   const audience = options.audience;
   const jwksUrl = httpsUrl(options.jwksUrl || "", "OIDC JWKS URL");
+  if (new URL(jwksUrl).origin !== new URL(issuer).origin) {
+    throw new Error("OIDC JWKS URL must use the configured issuer origin.");
+  }
   const fetchImpl = options.fetchImpl || global.fetch;
   const now = options.now || (() => Math.floor(Date.now() / 1000));
   const cacheMs = options.cacheMs ?? 300000;
@@ -38,7 +41,7 @@ function createOidcVerifier(options = {}) {
   const accountStatusClaim = options.accountStatusClaim || "account_status";
   const accountActiveValue = options.accountActiveValue || "active";
   const maxTokenAgeSec = options.maxTokenAgeSec ?? 900;
-  if (!issuer || !/^https:\/\//.test(issuer) || !audience || typeof audience !== "string" || !issuer.startsWith("https://")) {
+  if (!audience || typeof audience !== "string") {
     throw new Error("OIDC issuer and audience must be explicitly configured.");
   }
   if (typeof fetchImpl !== "function" || !Number.isSafeInteger(cacheMs) || cacheMs < 1000 || cacheMs > 3600000 ||
@@ -64,6 +67,8 @@ function createOidcVerifier(options = {}) {
     if (!document || !Array.isArray(document.keys) || document.keys.length > 32) {
       throw new Error("Identity provider returned an invalid key set.");
     }
+    const keyIds = document.keys.map(key => key && key.kid).filter(kid => typeof kid === "string");
+    if (new Set(keyIds).size !== keyIds.length) throw new Error("Identity provider returned duplicate signing key identifiers.");
     cachedKeys = document.keys.filter(key =>
       key && (!key.use || key.use === "sig") && (!key.key_ops || key.key_ops.includes("verify")) &&
       typeof key.kid === "string" && key.kid.length <= 256 &&
