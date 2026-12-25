@@ -94,6 +94,30 @@ async function invoke(query = {}, method = "GET") {
     resetRateLimit();
   });
 
+
+  await test("rejects repeated query parameters before upstream access", async () => {
+    const originalFetch = global.fetch;
+    let called = false;
+    global.fetch = async () => { called = true; throw new Error("must not call"); };
+    try {
+      const res = await invoke({ page: ["1", "2"] });
+      assert.equal(res.statusCode, 400);
+      assert.match(res.body.error, /page/);
+      assert.equal(called, false);
+    } finally { global.fetch = originalFetch; }
+  });
+
+  await test("rejects oversized pool pages before upstream access", async () => {
+    const originalFetch = global.fetch;
+    let called = false;
+    global.fetch = async () => { called = true; throw new Error("must not call"); };
+    try {
+      const res = await invoke({ pageSize: "101" });
+      assert.equal(res.statusCode, 400);
+      assert.equal(called, false);
+    } finally { global.fetch = originalFetch; }
+  });
+
   process.stdout.write("\n" + passed + " OpenLP API tests passed.\n");
 })().catch((error) => {
   process.stderr.write(error.stack + "\n");
