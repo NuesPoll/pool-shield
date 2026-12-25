@@ -4,68 +4,170 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#08121f">
-<meta name="description" content="OpenLP private research and operations console.">
-<title>OpenLP Control Room</title>
+<meta name="theme-color" content="#07111d">
+<meta name="description" content="Pool Shield platform operations and administration console.">
+<title>Pool Shield — Admin</title>
 <link rel="stylesheet" href="/styles.css">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
-<div class="shell">
-<aside class="sidebar">
-  <a class="brand" href="/" aria-label="OpenLP Control Room home"><span class="brand-mark">O</span><span>Open<span class="accent">LP</span><small>LIQUIDITY INTELLIGENCE</small></span></a>
-  <div class="workspace-label">WORKSPACE</div>
-  <nav aria-label="Control room navigation">
-    <a class="nav active" href="#overview" aria-current="page"><span>01</span> Overview</a>
-    <a class="nav" href="#research"><span>02</span> Research engine</a>
-    <a class="nav" href="#risk"><span>03</span> Risk framework</a>
-    <a class="nav" href="#security"><span>04</span> Security posture</a>
-    <a class="nav" href="#release"><span>05</span> Release status</a>
-  </nav>
-  <div class="sidebar-bottom"><div class="mode-dot"></div><div><b>Research mode</b><small>No transaction authority</small></div></div>
-</aside>
-<main>
-<header class="topbar"><div><div class="crumb">PRIVATE WORKSPACE <span>/</span> CONTROL ROOM</div><h1>System overview</h1></div><div class="top-actions"><span class="protected"><span></span> VERCEL SSO</span><button id="refresh" class="button secondary" type="button">Refresh status</button></div></header>
-<section class="hero" id="overview">
-  <div class="hero-copy"><div class="eyebrow">SOLANA · METEORA DLMM · RESEARCH</div><h2>Decisions backed by<br><em>evidence, not intuition.</em></h2><p>OpenLP is being built as an auditable liquidity research system. Every metric has a defined input, every strategy has a benchmark, and every risk limit must be explicit.</p><div class="hero-tags"><span>READ-ONLY</span><span>NON-CUSTODIAL BY DESIGN</span><span>NO LIVE EXECUTION</span></div></div>
-  <div class="hero-state"><div class="state-ring"><span>R</span></div><div class="state-label">CURRENT OPERATING STATE</div><strong>Research only</strong><small>Transaction signing is not implemented.</small></div>
-</section>
-<section class="section" aria-label="System indicators">
-  <div class="section-heading"><div><div class="eyebrow">AT A GLANCE</div><h2>Operating indicators</h2></div><span class="updated" id="updated">Status snapshot</span></div>
-  <div class="metric-grid">
-    <article class="metric"><div class="metric-label">Execution authority</div><strong class="metric-value">Disabled</strong><span class="metric-foot"><i class="dot neutral"></i> No wallet signer</span></article>
-    <article class="metric"><div class="metric-label">Strategy validation</div><strong class="metric-value">In progress</strong><span class="metric-foot"><i class="dot amber"></i> Backtest not approved</span></article>
-    <article class="metric"><div class="metric-label">Risk configuration</div><strong class="metric-value">TBD</strong><span class="metric-foot"><i class="dot amber"></i> Awaiting explicit limits</span></article>
-    <article class="metric"><div class="metric-label">Production release</div><strong class="metric-value">Blocked</strong><span class="metric-foot"><i class="dot neutral"></i> Validation gates remain</span></article>
-  </div>
-</section>
-<section class="section" id="research">
- <div class="section-heading"><div><div class="eyebrow">QUANTITATIVE PIPELINE</div><h2>Research engine</h2></div><span class="pill">MILESTONE 01</span></div>
- <div class="pipeline">
-  <article class="pipeline-card"><span class="step">01 / DATA</span><h3>Pool intelligence</h3><p>Discover Meteora pools and inspect public pool-level observations. Direct, complete on-chain bin and position verification remains in progress.</p><span class="status amber">Schema validation pending</span></article>
-  <article class="pipeline-card"><span class="step">02 / MODEL</span><h3>Liquidity analytics</h3><p>Bin concentration, effective bin count, entropy, historical fee rates and LP-versus-hold accounting.</p><span class="status green">Core calculations implemented</span></article>
-  <article class="pipeline-card"><span class="step">03 / EVIDENCE</span><h3>Strategy validation</h3><p>Out-of-sample replay, regime analysis, cost modelling and benchmark comparison.</p><span class="status amber">Not yet validated</span></article>
- </div>
-</section>
-<section class="section" id="risk">
- <div class="section-heading"><div><div class="eyebrow">CAPITAL PRESERVATION</div><h2>Risk framework</h2></div><span class="pill">NO DEFAULTS ASSUMED</span></div>
- <div class="risk-panel"><div><h3>Unconfigured means disabled</h3><p>OpenLP will not invent your risk tolerance. Position sizing, exposure caps, loss halts, fee assumptions and execution tolerances remain unset until explicitly defined and tested.</p></div><div class="risk-list"><div><span>Maximum position</span><b>TBD</b></div><div><span>Maximum total exposure</span><b>TBD</b></div><div><span>Drawdown halt</span><b>TBD</b></div><div><span>Per-trade loss budget</span><b>TBD</b></div></div></div>
-</section>
-<section class="section" id="security">
- <div class="section-heading"><div><div class="eyebrow">DEFENCE IN DEPTH</div><h2>Security posture</h2></div><span class="pill">CURRENT DESIGN</span></div>
- <div class="security-grid">
-  <article class="security-card"><span class="security-icon">01</span><div><h3>Access boundary</h3><p>This Vercel project has Vercel Authentication enabled for non-custom domains. Do not add a custom domain without verifying its protection policy.</p><span class="status green">SSO configured</span></div></article>
-  <article class="security-card"><span class="security-icon">02</span><div><h3>Signer isolation</h3><p>The research interface has no private-key handling or transaction-signing code. A future signer must be isolated from scanners and analytics.</p><span class="status green">No signer present</span></div></article>
-  <article class="security-card"><span class="security-icon">03</span><div><h3>Input and output safety</h3><p>Pool API validates scalar query parameters, bounds page size, validates pool addresses and renders explorer content as text.</p><span class="status amber">Further fuzz testing required</span></div></article>
-  <article class="security-card"><span class="security-icon">04</span><div><h3>Supply-chain controls</h3><p>CI tests and dependency update monitoring are configured. GitHub's repository-level CodeQL default setup is used to avoid conflicting advanced configuration.</p><span class="status amber">Security scan verification pending</span></div></article>
- </div>
-</section>
-<section class="section" id="release">
- <div class="section-heading"><div><div class="eyebrow">RELEASE GOVERNANCE</div><h2>Release gates</h2></div><span class="pill">MAIN IS PROTECTED</span></div>
- <div class="release-panel"><div class="gate"><span class="gate-mark done">✓</span><div><b>Foundation branch and CI</b><small>Unit and API tests pass on the current development branch.</small></div></div><div class="gate"><span class="gate-mark pending">02</span><div><b>Security review and UI verification</b><small>CodeQL configuration, browser testing and rate-limit hardening.</small></div></div><div class="gate"><span class="gate-mark pending">03</span><div><b>Verified DLMM data engine</b><small>Complete bin coverage, valuation provenance and on-chain cross-checks.</small></div></div><div class="gate"><span class="gate-mark pending">04</span><div><b>Backtest and paper-trading evidence</b><small>Reproducible results, realistic costs and out-of-sample validation.</small></div></div></div>
-</section>
-<footer><span>OPENLP CONTROL ROOM</span><span>Private research workspace · No financial advice · No transaction execution</span></footer>
-</main>
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Primary navigation">
+    <a class="brand" href="#overview" aria-label="Pool Shield admin home">
+      <span class="brand-mark">P</span>
+      <span class="brand-name">POOL<span>SHIELD</span><small>PLATFORM CONTROL</small></span>
+    </a>
+    <div class="workspace-label">CONTROL PLANE</div>
+    <nav class="nav-list">
+      <a class="nav-link active" href="#overview" aria-current="page"><span class="nav-icon">OV</span>Overview</a>
+      <a class="nav-link" href="#pools"><span class="nav-icon">PL</span>Pool operations</a>
+      <a class="nav-link" href="#risk"><span class="nav-icon">RS</span>Risk &amp; security</a>
+      <a class="nav-link" href="#revenue"><span class="nav-icon">RV</span>Revenue</a>
+      <a class="nav-link" href="#billing"><span class="nav-icon">BL</span>Plans &amp; payments</a>
+      <a class="nav-link" href="#infrastructure"><span class="nav-icon">IN</span>Infrastructure</a>
+      <a class="nav-link" href="#audit"><span class="nav-icon">AU</span>Audit trail</a>
+    </nav>
+    <div class="sidebar-footer">
+      <span class="status-indicator"></span>
+      <div><strong>Protected workspace</strong><small>Vercel SSO protection</small></div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-heading">
+        <div class="eyebrow">POOL SHIELD <span>/</span> ADMINISTRATION</div>
+        <h1 id="page-title">Platform overview</h1>
+      </div>
+      <div class="topbar-actions">
+        <span class="environment"><i></i> CONTROL PLANE</span>
+        <button class="button button-quiet" id="refresh-status" type="button">Reload console</button>
+      </div>
+    </header>
+
+    <section class="welcome-panel" id="overview">
+      <div class="welcome-copy">
+        <div class="eyebrow">PLATFORM OPERATIONS</div>
+        <h2>See the system.<br><em>Protect the liquidity.</em></h2>
+        <p>One control plane for pool intelligence, platform security, infrastructure and revenue. Live figures appear only after their source integrations are connected and verified.</p>
+        <div class="welcome-tags"><span>NON-CUSTODIAL</span><span>READ-ONLY BY DEFAULT</span><span>AUDIT LOGGING REQUIRED</span></div>
+      </div>
+      <div class="control-state">
+        <div class="state-orbit"><span>PS</span></div>
+        <div class="eyebrow">ADMIN MODE</div>
+        <strong>Operations console</strong>
+        <small>No user-fund signing authority</small>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="snapshot-title">
+      <div class="section-heading">
+        <div><div class="eyebrow">SYSTEM SNAPSHOT</div><h2 id="snapshot-title">Platform indicators</h2></div>
+        <span class="muted-note" id="last-refreshed">Awaiting connected data sources</span>
+      </div>
+      <div class="stat-grid">
+        <article class="stat-card"><span>Monitored pools</span><strong>—</strong><small>No verified pool index</small></article>
+        <article class="stat-card"><span>Active alerts</span><strong>—</strong><small>No verified alert feed</small></article>
+        <article class="stat-card"><span>Platform revenue</span><strong>—</strong><small>No verified payment ledger</small></article>
+        <article class="stat-card"><span>Service health</span><strong class="value-unavailable">Unavailable</strong><small>No live health telemetry</small></article>
+      </div>
+    </section>
+
+    <section class="section" id="pools">
+      <div class="section-heading"><div><div class="eyebrow">DATA OPERATIONS</div><h2>Pool operations</h2></div><span class="section-code">01 / INTELLIGENCE</span></div>
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="feature-top"><span class="feature-icon">01</span><span class="tag tag-state">Unavailable</span></div>
+          <h3>Pool registry</h3><p>Search and inspect supported pools, protocol identity, token pair, pool state and last verified observation.</p>
+          <a class="text-link" href="https://pool-shield-lautech.vercel.app" target="_blank" rel="noopener noreferrer">Open public application ↗</a>
+        </article>
+        <article class="feature-card">
+          <div class="feature-top"><span class="feature-icon">02</span><span class="tag tag-state">Unavailable</span></div>
+          <h3>Liquidity surveillance</h3><p>Track observed liquidity changes, active-bin coverage, concentration and unusual pool movements.</p>
+          <span class="text-link muted-link">No monitoring source configured</span>
+        </article>
+        <article class="feature-card">
+          <div class="feature-top"><span class="feature-icon">03</span><span class="tag tag-state">Unavailable</span></div>
+          <h3>Protocol adapters</h3><p>Manage supported protocol integrations through versioned adapters and validated normalized data contracts.</p>
+          <span class="text-link muted-link">No adapter registry configured</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="risk">
+      <div class="section-heading"><div><div class="eyebrow">DEFENCE &amp; INVESTIGATION</div><h2>Risk and security</h2></div><span class="section-code">02 / PROTECTION</span></div>
+      <div class="split-panel">
+        <div class="panel-copy"><h3>Evidence before escalation</h3><p>Investigations should distinguish verified on-chain observations, third-party reports, derived estimates and unknown information. A risk signal is not a safety guarantee.</p><div class="inline-status"><i class="status-dot unavailable"></i> No risk-event source configured</div></div>
+        <div class="check-list">
+          <div><span>Pool anomaly detection</span><b>Unavailable</b></div>
+          <div><span>Liquidity movement alerts</span><b>Unavailable</b></div>
+          <div><span>Abuse and incident reports</span><b>Unavailable</b></div>
+          <div><span>Admin access review</span><b>Vercel SSO boundary</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="revenue">
+      <div class="section-heading"><div><div class="eyebrow">BUSINESS OPERATIONS</div><h2>Platform revenue</h2></div><span class="section-code">03 / FINANCE</span></div>
+      <div class="revenue-grid">
+        <article class="revenue-card">
+          <div class="revenue-heading"><span class="feature-icon">US</span><div><h3>On-chain USDC</h3><small>Solana platform fee collection</small></div></div>
+          <strong class="revenue-value">— <small>USDC</small></strong>
+          <p>Revenue from disclosed platform charges paid on Solana. Reconcile confirmed transactions against the internal payment ledger before recognizing revenue.</p>
+          <span class="tag tag-state">Ledger source unavailable</span>
+        </article>
+        <article class="revenue-card">
+          <div class="revenue-heading"><span class="feature-icon">FI</span><div><h3>Fiat subscriptions</h3><small>Conventional payment providers</small></div></div>
+          <strong class="revenue-value">— <small>NGN / USD</small></strong>
+          <p>Subscription and API-plan payments through an integrated payment provider. Verify provider webhooks and reconcile settlement records.</p>
+          <span class="tag tag-state">No payment provider configured</span>
+        </article>
+      </div>
+      <div class="ledger-panel">
+        <div class="ledger-heading"><div><h3>Revenue ledger</h3><p>Only verified and reconciled payment events should appear here.</p></div><span class="tag tag-neutral">No live financial data</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Source</th><th>Reference</th><th>Amount</th><th>Status</th><th>Received</th></tr></thead><tbody><tr><td colspan="5" class="empty-cell">No verified ledger data is available. Revenue is not estimated.</td></tr></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="section" id="billing">
+      <div class="section-heading"><div><div class="eyebrow">COMMERCIAL CONFIGURATION</div><h2>Plans and payment controls</h2></div><span class="section-code">04 / BILLING</span></div>
+      <div class="feature-grid two-col">
+        <article class="feature-card">
+          <div class="feature-top"><span class="feature-icon">PL</span><span class="tag tag-state">Unavailable</span></div>
+          <h3>Subscription plans</h3><p>Define free, premium and professional/API entitlements, billing intervals, usage limits and published pricing.</p>
+          <ul class="plain-list"><li>Free public analytics</li><li>Premium intelligence and alerts</li><li>Professional API access</li></ul>
+        </article>
+        <article class="feature-card">
+          <div class="feature-top"><span class="feature-icon">TX</span><span class="tag tag-state">Unavailable</span></div>
+          <h3>Transaction service fees</h3><p>Configure optional, explicitly disclosed service charges for user-authorized liquidity operations. Never silently deduct from LP positions.</p>
+          <ul class="plain-list"><li>Fee preview before signing</li><li>Separate platform fee recipient</li><li>On-chain reconciliation and refunds policy</li></ul>
+        </article>
+      </div>
+      <p class="security-note">Payment secrets, webhook signing keys and treasury authority must remain server-side. This interface does not expose or edit secret values.</p>
+    </section>
+
+    <section class="section" id="infrastructure">
+      <div class="section-heading"><div><div class="eyebrow">SERVICE RELIABILITY</div><h2>Infrastructure</h2></div><span class="section-code">05 / OPERATIONS</span></div>
+      <div class="infra-grid">
+        <article class="infra-card"><span class="infra-label">SOLANA RPC</span><h3>Helius</h3><p>Primary provider</p><span class="tag tag-state">Not verified</span></article>
+        <article class="infra-card"><span class="infra-label">SOLANA RPC</span><h3>Alchemy</h3><p>Failover provider</p><span class="tag tag-state">Not verified</span></article>
+        <article class="infra-card"><span class="infra-label">DATA PIPELINE</span><h3>Pool ingestion</h3><p>Protocol adapter and snapshot jobs</p><span class="tag tag-state">Unavailable</span></article>
+        <article class="infra-card"><span class="infra-label">APPLICATION</span><h3>API services</h3><p>Availability, latency and rate limits</p><span class="tag tag-state">Unavailable</span></article>
+      </div>
+      <p class="security-note">Provider credentials are configured in protected deployment environment variables or a secrets manager—not in this browser interface.</p>
+    </section>
+
+    <section class="section" id="audit">
+      <div class="section-heading"><div><div class="eyebrow">ACCOUNTABILITY</div><h2>Administrative audit trail</h2></div><span class="section-code">06 / GOVERNANCE</span></div>
+      <div class="ledger-panel">
+        <div class="ledger-heading"><div><h3>Recent privileged actions</h3><p>Role changes, pricing changes, payout configuration and security operations.</p></div><span class="tag tag-state">Unavailable</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Actor</th><th>Action</th><th>Target</th><th>Timestamp</th><th>Result</th></tr></thead><tbody><tr><td colspan="5" class="empty-cell">No audit service is connected. Administrative mutations must not be enabled until durable audit logging is available.</td></tr></tbody></table></div>
+      </div>
+    </section>
+
+    <footer><strong>POOL SHIELD ADMIN</strong><span>Non-custodial operations · Secrets stay server-side · All financial records require reconciliation</span></footer>
+  </main>
 </div>
 <script src="/control-room.js" defer></script>
-</body></html>
+</body>
+</html>
