@@ -29,6 +29,8 @@ jobs:
           node --check lib/billing/ledger.js
           node --check tests/billing.js
           node --check lib/admin/authorization.js
+          node --check lib/admin/audit-store.js
+          node --check tests/admin-audit-store.js
           node --check lib/admin/oidc.js
           node --check lib/admin/route-guard.js
           node --check tests/admin-oidc.js
