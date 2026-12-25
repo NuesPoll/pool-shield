@@ -2,6 +2,32 @@
 
 const { listPools, getPool, getPoolHistory, InputValidationError } = require("../../lib/openlp/meteora");
 
+const hits = new Map();
+const WINDOW_MS = 60_000;
+const LIMIT = 60;
+const MAX_KEYS = 5_000;
+
+function isRateLimited(ip, now = Date.now()) {
+  let entry = hits.get(ip);
+  if (entry && now - entry.start >= WINDOW_MS) {
+    hits.delete(ip);
+    entry = null;
+  }
+  if (!entry) {
+    if (hits.size >= MAX_KEYS) {
+      for (const [key, value] of hits) {
+        if (now - value.start >= WINDOW_MS) hits.delete(key);
+      }
+      if (hits.size >= MAX_KEYS) return true;
+    }
+    entry = { start: now, count: 0 };
+    hits.set(ip, entry);
+  }
+  if (entry.count >= LIMIT) return true;
+  entry.count += 1;
+  return false;
+}
+
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "public, s-maxage=15, stale-while-revalidate=30");
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -10,6 +36,13 @@ module.exports = async (req, res) => {
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
     return res.status(405).json({ error: "Method not allowed." });
+  }
+
+  const forwarded = process.env.VERCEL ? req.headers["x-vercel-forwarded-for"] : null;
+  const ip = String(forwarded || req.socket?.remoteAddress || "unknown").split(",")[0].trim().slice(0, 128);
+  if (isRateLimited(ip)) {
+    res.setHeader("Retry-After", "60");
+    return res.status(429).json({ error: "Too many pool-data requests. Wait a minute and try again." });
   }
 
   try {
@@ -54,3 +87,5 @@ module.exports = async (req, res) => {
     });
   }
 };
+
+module.exports._test = { isRateLimited, resetRateLimit: () => hits.clear() };
