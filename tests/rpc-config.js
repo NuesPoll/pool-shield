@@ -24,6 +24,7 @@ try {
   assert.equal(_rpcUrlFromEnv({ HELIUS_RPC_URL: " ", SOLANA_RPC_URL: "https://solana.example" }), "https://solana.example/");
   assert.equal(_rpcUrlFromEnv({ ALCHEMY_RPC_URL: "https://alchemy.example" }), "https://alchemy.example/");
   assert.equal(_rpcUrlFromEnv({ RPC_URL: "https://legacy.example" }), "https://legacy.example/");
+  assert.equal(_rpcUrlFromEnv({ RPC_URL: "https://legacy.example", ALCHEMY_RPC_URL: "https://alchemy.example" }), "https://legacy.example/");
 
   process.stdout.write("Solana RPC configuration security checks passed.\\n");
 } finally {
