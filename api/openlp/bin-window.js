@@ -68,7 +68,11 @@ function createHandler(options = {}) {
       if (leftBins + rightBins === 0) {
         throw new InputValidationError("At least one side of the active-bin window must be requested.");
       }
-      if (await checkShared({ namespace: "bin-window", identifier: ip, limit: LIMIT, windowMs: WINDOW_MS })) {\n        res.setHeader("Retry-After", "60");\n        return res.status(429).json({ error: "Too many DLMM bin reads. Wait a minute and try again." });\n      }\n      const snapshot = await fetchWindow({ poolAddress: address, leftBins, rightBins });
+      if (await checkShared({ namespace: "bin-window", identifier: ip, limit: LIMIT, windowMs: WINDOW_MS })) {
+        res.setHeader("Retry-After", "60");
+        return res.status(429).json({ error: "Too many DLMM bin reads. Wait a minute and try again." });
+      }
+      const snapshot = await fetchWindow({ poolAddress: address, leftBins, rightBins });
       return res.status(200).json(snapshot);
     } catch (error) {
       if (error instanceof InputValidationError) {
