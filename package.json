@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "scripts": {
     "start": "node server.js",
-    "test": "node tests/unit.js && node tests/rpc-config.js && node tests/openlp.js && node tests/api-openlp.js && node tests/analytics.js && node tests/server-routing.js && node tests/bin-snapshot.js && node tests/dlmm-client.js && node tests/api-bin-window.js",
+    "test": "node tests/unit.js && node tests/rpc-config.js && node tests/openlp.js && node tests/api-openlp.js && node tests/analytics.js && node tests/server-routing.js && node tests/bin-snapshot.js && node tests/dlmm-client.js && node tests/api-bin-window.js && node tests/shared-rate-limit.js",
     "test:live": "node tests/live.js"
   },
   "engines": {
