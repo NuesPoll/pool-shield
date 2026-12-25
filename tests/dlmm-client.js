@@ -80,9 +80,21 @@ assert.equal(typeof solanaWeb3.PublicKey, "function");
   assert.equal(connectionCreated, 1);
   assert.equal(typeof connectionConfig.fetch, "function");
   assert.equal(connectionConfig.commitment, "confirmed");
-  assert.equal(valid.rpcFailoverEnabled, true);
+  assert.equal(valid.rpcFailoverEnabled, false);
   assert.equal(publicKeyCreated, 1);
   assert.equal(created.options.cluster, "mainnet-beta");
+
+  const withFallback = await fetchDlmmBinWindow({
+    poolAddress: "So11111111111111111111111111111111111111112",
+    rpcUrl: "https://rpc.example.com",
+    fallbackRpcUrl: "https://fallback.example.com",
+    leftBins: 1,
+    rightBins: 1,
+    cluster: "mainnet-beta",
+    sdk,
+    web3
+  });
+  assert.equal(withFallback.rpcFailoverEnabled, true);
   console.log("DLMM client integration checks passed");
 })().catch(error => {
   console.error(error);
