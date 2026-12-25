@@ -61,6 +61,36 @@ try {
     assert.throws(() => summarizeBinDistribution({ activeBinId: 1, bins: [{ binId: 1, price: 1, liquidityUsd: 0 }] }));
   });
 
+
+  test("summarizes observed returns with explicit sampling assumptions", () => {
+    const result = summarizeReturns({ returns: [0.02, -0.01, 0.01, -0.02], intervalSeconds: 86400 });
+    assert.equal(result.observations, 4);
+    assert.equal(result.annualizationIntervalSeconds, 86400);
+    assert.ok(result.sampleVolatilityPerInterval > 0);
+    assert.ok(result.downsideDeviationPerInterval > 0);
+  });
+
+  test("returns null Sharpe and Sortino when their denominators are zero", () => {
+    const result = summarizeReturns({ returns: [0, 0, 0] });
+    assert.equal(result.sharpePerInterval, null);
+    assert.equal(result.sortinoPerInterval, null);
+  });
+
+  test("calculates empirical lower-tail VaR and CVaR using nearest rank", () => {
+    const result = historicalVarCvar({ returns: [-0.10, -0.05, 0, 0.01, 0.02], alpha: 0.4 });
+    assert.equal(result.quantileReturn, -0.05);
+    assert.equal(result.varLoss, 0.05);
+    assert.equal(result.cvarLoss, 0.075);
+    assert.equal(result.tailObservations, 2);
+  });
+
+  test("rejects invalid return samples and tail probabilities", () => {
+    assert.throws(() => summarizeReturns({ returns: [0.1] }));
+    assert.throws(() => summarizeReturns({ returns: [0, Infinity] }));
+    assert.throws(() => historicalVarCvar({ returns: [0, -0.1], alpha: 0 }));
+    assert.throws(() => historicalVarCvar({ returns: [0, -0.1], alpha: 1 }));
+  });
+
   process.stdout.write("\n" + passed + " analytics tests passed.\n");
 } catch (error) {
   process.stderr.write(error.stack + "\n");
