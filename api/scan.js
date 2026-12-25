@@ -1,4 +1,5 @@
 const { scan } = require("../lib/scan");
+const { checkSharedRateLimit } = require("../lib/security/shared-rate-limit");
 const hits = new Map(); // Best effort, per instance; not a distributed quota.
 const WINDOW = 60000, LIMIT = 120, MAX_KEYS = 5000;
 function limited(ip) {
@@ -12,30 +13,9 @@ function limited(ip) {
     }
     entry = { start: now, count: 0 };
     hits.set(ip, entry);
-  }
-  if (entry.count >= LIMIT) return true;
-  entry.count++;
-  return false;
-}
-// Optional shared quota. Credentials stay on the server.
-async function sharedLimited(ip) {
-  const explicit = process.env.UPSTASH_REDIS_REST_URL || process.env.UPSTASH_REDIS_REST_TOKEN;
-  const url = explicit ? process.env.UPSTASH_REDIS_REST_URL : process.env.KV_REST_API_URL;
-  const token = explicit ? process.env.UPSTASH_REDIS_REST_TOKEN : process.env.KV_REST_API_TOKEN;
-  if (!url && !token) return false;
-  if (!url || !token) throw new Error("Incomplete shared quota configuration");
-  const key = "pool-shield:scan:" + require("node:crypto").createHash("sha256").update(ip).digest("hex");
-  const script = "local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('PEXPIRE',KEYS[1],ARGV[1]) end; return n";
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-    body: JSON.stringify(["EVAL", script, 1, key, WINDOW]),
-    signal: AbortSignal.timeout(2500),
-    redirect: "error"
-  });
-  if (!response.ok) throw new Error("Shared quota unavailable");
-  const data = await response.json();
-  if (!Number.isSafeInteger(data.result) || data.result < 1) throw new Error("Invalid shared quota response");
+ async function sharedLimited(ip) {
+  return (await checkSharedRateLimit({ namespace: "scan", identifier: ip, limit: LIMIT, windowMs: WINDOW })) === true;
+}row new Error("Invalid shared quota response");
   return data.result > LIMIT;
 }
 module.exports = async (req, res) => {
