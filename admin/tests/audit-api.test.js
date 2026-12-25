@@ -5,14 +5,14 @@ const assert = require("node:assert/strict");
 const { createAuditHandler, parseQuery } = require("../api/audit");
 
 class FakeClient {
-  constructor() { this.commands = []; this.released = false; }
+  constructor() { this.commands = []; this.insertParams = null; this.released = false; }
   async query(sql) {
     this.commands.push(sql);
     if (sql === "BEGIN" || sql === "COMMIT" || sql === "ROLLBACK") return { rows: [] };
     if (sql.includes("pg_advisory_xact_lock")) return { rows: [] };
     if (sql.includes("SELECT event_number, event_hash")) return { rows: [] };
     if (sql.includes("clock_timestamp")) return { rows: [{ occurred_at: new Date("2026-12-25T12:00:00.000Z") }] };
-    if (sql.includes("INSERT INTO public.admin_audit_events")) return { rows: [] };
+    if (sql.includes("INSERT INTO public.admin_audit_events")) { this.insertParams = params; return { rows: [] }; }
     throw new Error("Unexpected SQL: " + sql);
   }
   release() { this.released = true; }
@@ -60,14 +60,14 @@ test("audit API requires audit:read and writes a server-authenticated read event
     }
   });
   const res = response();
-  await handler({ method: "GET", url: "/api/audit?limit=10", headers: {} }, res);
+  await handler({ method: "GET", url: "/api/audit?limit=10", headers: { "x-request-id": "caller-controlled-id" } }, res);
   assert.equal(res.statusCode, 200);
   assert.deepEqual(calls, ["audit:read"]);
   assert.equal(res.body.events[0].eventNumber, "8");
   assert.equal(res.body.nextBefore, "8");
   assert.match(queries[0].sql, /FROM public\.admin_audit_events/);
   assert.deepEqual(queries[0].params, [10]);
-  assert.ok(client.commands.some(sql => sql.includes("INSERT INTO public.admin_audit_events")));
+  assert.ok(client.commands.some(sql => sql.includes("INSERT INTO public.admin_audit_events")));\n  assert.match(client.insertParams[7], /^[0-9a-f-]{36}$/i);\n  assert.notEqual(client.insertParams[7], "caller-controlled-id");
   assert.ok(client.commands.includes("COMMIT"));
   assert.equal(client.released, true);
   assert.equal(res.headers["Cache-Control"], "no-store");
