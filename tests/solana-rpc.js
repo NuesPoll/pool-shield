@@ -49,6 +49,25 @@ async function test(name, fn) {
       process.stdout.write("PASS falls back from rate-limited Helius to Alchemy\n");
     })();
 
+    await test("fails over when the primary provider returns malformed JSON", async () => {
+      const calls = [];
+      const client = createRpcClient({
+        primaryUrl: "https://helius.example",
+        fallbackUrl: "https://alchemy.example",
+        fetchImpl: async (url, options) => {
+          calls.push(url);
+          if (url.includes("helius")) {
+            return { ok: true, status: 200, json: async () => { throw new SyntaxError("malformed provider response"); } };
+          }
+          return ok(JSON.parse(options.body).id, { slot: 123 });
+        }
+      });
+      const result = await client.call("getSlot", []);
+      assert.equal(result.provider, "alchemy");
+      assert.equal(result.result.slot, 123);
+      assert.deepEqual(calls, ["https://helius.example/", "https://alchemy.example/"]);
+    });
+
     await test("does not fail over on application-level invalid-parameter errors", async () => {
       let calls = 0;
       const client = createRpcClient({
