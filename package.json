@@ -8,5 +8,9 @@
   },
   "engines": {
     "node": "22.x"
+  },
+  "dependencies": {
+    "@meteora-ag/dlmm": "2.0.0",
+    "@solana/kit": "8.6.0"
   }
 }
