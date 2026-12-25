@@ -30,6 +30,7 @@ if(view!=="scanner"){document.getElementById("qrclose").click();document.getElem
 views.forEach(v=>{document.getElementById(v+"-panel").hidden=v!==view});
 document.querySelectorAll("[data-view]").forEach(b=>{if(b.dataset.view===view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
 window.scrollTo(0,0);
+document.dispatchEvent(new CustomEvent("pool-shield:view",{detail:{view}}));
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));
 const recent=document.getElementById("recent");
