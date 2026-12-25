@@ -6,15 +6,24 @@
   const links = Array.from(document.querySelectorAll(".nav-link"));
   const sections = links.map(link => document.querySelector(link.getAttribute("href"))).filter(Boolean);
 
-  if (refreshed) refreshed.textContent = "View loaded " + new Date().toLocaleString();
+  if (refreshed) refreshed.textContent = "Interface loaded " + new Date().toLocaleString() + " · live data sources unavailable";
 
   if (refresh) {
     refresh.addEventListener("click", () => {
       refresh.disabled = true;
-      refresh.textContent = "Refreshing…";
+      refresh.setAttribute("aria-busy", "true");
+      refresh.textContent = "Reloading…";
+      if (refreshed) refreshed.textContent = "Reloading the control interface…";
       window.location.reload();
     });
   }
+
+  window.addEventListener("pageshow", () => {
+    if (!refresh) return;
+    refresh.disabled = false;
+    refresh.removeAttribute("aria-busy");
+    refresh.textContent = "Reload console";
+  });
 
   const titles = new Map([
     ["overview", "Platform overview"],
