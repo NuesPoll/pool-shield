@@ -81,8 +81,16 @@ function shareText(){
 }
 async function copyLink(btn){
   const u=UI[lang];
-  try{await navigator.clipboard.writeText(shareUrl())}catch(e){const t=document.createElement("textarea");t.value=shareUrl();document.body.append(t);t.select();try{document.execCommand("copy")}catch(_){}t.remove()}
-  btn.textContent=u.copied;setTimeout(()=>{btn.textContent=u.copy},1500);
+  let copied=false;
+  try{await navigator.clipboard.writeText(shareUrl());copied=true}catch(e){
+    const t=document.createElement("textarea");
+    t.value=shareUrl();t.setAttribute("readonly","");t.style.position="fixed";t.style.opacity="0";
+    document.body.append(t);t.select();
+    try{copied=document.execCommand("copy")===true}catch(_){}
+    t.remove();
+  }
+  btn.textContent=copied?u.copied:(lang==="pcm"?"No fit copy":"Copy unavailable");
+  setTimeout(()=>{btn.textContent=u.copy},1500);
 }
 function whatsapp(){window.open("https://wa.me/?text="+encodeURIComponent(shareText()),"_blank","noopener,noreferrer")}
 
@@ -342,6 +350,7 @@ async function qrStart(){
 }
 async function qrFromFile(f){
   if(!f)return;const u=UI[lang];
+  if((f.type&&!f.type.startsWith("image/"))||f.size>10*1024*1024){out.replaceChildren(el("p",lang==="pcm"?"Use image wey no pass 10 MB.":"Choose an image no larger than 10 MB.","err"));return;}
   let bmp=null;
   try{bmp=await createImageBitmap(f)}catch(e){
     bmp=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=fr.result};fr.onerror=()=>res(null);fr.readAsDataURL(f)});
@@ -380,9 +389,14 @@ function drawQr(){
 async function showQr(){if(!last)return;try{await loadQrGen()}catch(e){}$("#qrout").hidden=false;drawQr()}
 $("#qrt1").addEventListener("click",()=>{qrMode="link";drawQr()});
 $("#qrt2").addEventListener("click",()=>{qrMode="token";drawQr()});
-async function quickQr(){if(!last)return;qrMode="link";try{await loadQrGen()}catch(e){}downloadQr()}
+async function quickQr(){if(!last)return;qrMode="link";try{await loadQrGen()}catch(e){showQrUnavailable();return}downloadQr()}
+function showQrUnavailable(){
+  const box=$("#qrout");if(box)box.hidden=false;
+  const target=$("#qrcv");if(target)target.replaceChildren(el("p",lang==="pcm"?"QR generator no dey available. Try again later.":"QR generation is unavailable. Try again later.","err"));
+}
 async function downloadQr(){
-  if(!last||!window.qrcode)return;
+  if(!last)return;
+  if(!window.qrcode){showQrUnavailable();return;}
   const u=UI[lang],text=qrMode==="link"?shareUrl():last.mint,F='"Familjen Grotesk", system-ui, sans-serif';
   const q=qrCanvas(text,720),c=document.createElement("canvas");c.width=800;c.height=960;
   const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,800,960);g.imageSmoothingEnabled=false;g.drawImage(q,40,120,720,720);
