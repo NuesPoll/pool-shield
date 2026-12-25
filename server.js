@@ -47,7 +47,10 @@ const server = http.createServer((req, res) => {
     return handler(req, res);
   }
 
-  let filePath = path.resolve(root, "." + decodeURIComponent(url.pathname));
+  let decodedPath;
+  try { decodedPath = decodeURIComponent(url.pathname); }
+  catch { res.statusCode = 400; return res.end("Bad request"); }
+  let filePath = path.resolve(root, "." + decodedPath);
   if (url.pathname === "/") filePath = path.join(root, "index.html");
   if (!filePath.startsWith(root + path.sep) || !fs.existsSync(filePath)) {
     res.statusCode = 404;
