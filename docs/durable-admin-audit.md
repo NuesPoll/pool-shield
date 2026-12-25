@@ -14,11 +14,13 @@ This is tamper-evident, not tamper-proof against a database owner or superuser. 
 
 ## Integration contract
 
-The module accepts a PostgreSQL client implementing `query`. The caller must:
+The store accepts a PostgreSQL client implementing `query`. `appendAdminAuditEventInTransaction` appends without committing, allowing the new `runAuditedAdminMutation` helper to place the privileged database change and its success audit event in the same transaction. If the audit append fails, the mutation is rolled back. Failed operations are recorded in a separate transaction when the database remains available. External side effects must be represented by an outbox row committed in the same transaction and processed idempotently after commit.
+
+The caller must:
 
 1. Use a dedicated database identity with only the required privileges.
 2. Apply the migration before enabling privileged operations.
-3. Call `appendAdminAuditEvent` in the same server-side operation that records the privileged action's outcome.
+3. Use `runAuditedAdminMutation` for privileged database changes, with server-defined action/target values and a narrow permission.
 4. Fail closed for privileged mutations if the audit append fails.
 5. Never log raw IP addresses, credentials, wallet secrets, full payment payloads or bearer tokens.
 
