@@ -18,19 +18,20 @@ The admin interface is currently read-only. `GET /api/session` verifies a config
 
 ## Deployment configuration gap
 
-The admin Vercel project currently has no application environment variables configured. The OIDC verifier and PostgreSQL audit store are therefore tested code foundations, not a live identity/database integration.
+The admin Vercel project has Preview-only OIDC configuration scaffolding for the audit branch. This does not prove sign-in works: asymmetric JWT signing, JWKS publication, MFA configuration and initial administrator provisioning remain pending. The admin root now includes its own PostgreSQL driver, bounded connection pool, strict restricted-role connection-string validation and a read-only, permission-guarded audit API. The dedicated Supabase database role and RLS policies are provisioned, but `ADMIN_DATABASE_URL` is not configured and no live application connection has been tested.
 
 Before enabling privileged operations:
 
 1. Select and connect the identity provider.
 2. Configure the OIDC issuer, audience, JWKS URL, role claim, active-account claim and MFA assurance claim as server-only environment variables.
 3. Ensure roles and account status are server-managed claims, not user-editable profile metadata.
-4. Provision managed PostgreSQL and configure its server-only connection pool.
-5. Apply `db/migrations/0001_admin_audit.sql`.
-6. Wire the OIDC guard into every admin API route and use `runAuditedAdminMutation` for every privileged database mutation.
+4. Configure the restricted Session-pooler URI as encrypted Preview-only `ADMIN_DATABASE_URL`; never use the database owner or Supabase `service_role` identity.
+5. Complete the admin browser sign-in/session-token integration and verify account disablement, token expiry, MFA step-up and signing-key rotation.
+6. Run the admin API tests and a real Preview-only audit append/read/hash-chain smoke test.
 7. Add a route-inventory test that fails if a privileged route is unguarded.
-8. Keep all external side effects behind a transactional outbox and make consumers idempotent.
-9. Verify account disablement, token expiry, MFA step-up, key rotation, direct API access and audit-chain tampering.
+8. Use `runAuditedAdminMutation` for every future privileged database mutation; fail closed if audit persistence fails.
+9. Keep all external side effects behind a transactional outbox and make consumers idempotent.
+10. Verify direct API access, RLS isolation, append-only triggers and audit-chain tampering.
 
 ## Important limits
 
