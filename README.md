@@ -48,3 +48,8 @@ GitHub Actions runs these checks on pushes and pull requests. Live integration t
 - Desktop inference source and offline behavior are tested, or explicitly marked unverified.
 - Review branch protection and required checks before merging.
 - Verify production after release; retain the previous working deployment for rollback.
+
+
+## Admin security review
+
+See [the admin control-plane security review guide](docs/admin-control-plane-security-review.md) for identity, audit and deployment requirements.
