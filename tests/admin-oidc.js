@@ -17,6 +17,7 @@ function token(claimOverrides = {}, key = pair.privateKey) {
     exp: now + 300,
     iat: now,
     roles: ["super_admin"],
+    account_status: "active",
     acr: "urn:pool-shield:mfa",
     ...claimOverrides
   })).toString("base64url");
@@ -48,7 +49,8 @@ function token(claimOverrides = {}, key = pair.privateKey) {
 
   await assert.rejects(() => verifier.verify(token({ exp: now - 1 })), /expired/);
   await assert.rejects(() => verifier.verify(token({ aud: "other-app" })), /issuer or audience/);
-  await assert.rejects(() => verifier.verify(token({ roles: [] })), /roles/);\n  await assert.rejects(() => verifier.verify(token({ account_status: "disabled" })), /not active/);\n  await assert.rejects(() => verifier.verify(token({ account_status: undefined })), /not active/);\n  await assert.rejects(() => verifier.verify(token({ aud: ["pool-shield-admin", "other-app"] })), /issuer or audience/);\n  assert.equal((await verifier.verify(token({ aud: ["pool-shield-admin", "other-app"], azp: "pool-shield-admin" }))).subject, "admin-user-1");
+  await assert.rejects(() => verifier.verify(token({ roles: [] })), /roles/);
+  await assert.rejects(() => verifier.verify(token({ account_status: "disabled" })), /not active/);\n  await assert.rejects(() => verifier.verify(token({ account_status: undefined })), /not active/);\n  await assert.rejects(() => verifier.verify(token({ aud: ["pool-shield-admin", "other-app"] })), /issuer or audience/);\n  assert.equal((await verifier.verify(token({ aud: ["pool-shield-admin", "other-app"], azp: "pool-shield-admin" }))).subject, "admin-user-1");
   const other = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
   await assert.rejects(() => verifier.verify(token({}, other.privateKey)), /signature/);
   assert.equal(bearerToken({ headers: { authorization: "Bearer " + token() } }), token());
@@ -87,6 +89,7 @@ function token(claimOverrides = {}, key = pair.privateKey) {
     exp: now + 300,
     iat: now,
     roles: ["security_admin"],
+    account_status: "active",
     aal: "aal2"
   })).toString("base64url");
   const ecInput = ecHeader + "." + ecClaims;
