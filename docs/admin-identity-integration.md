@@ -6,9 +6,9 @@ The admin deployment remains protected by Vercel Deployment Protection. That pro
 
 Admin API handlers must also verify a signed Supabase Auth access token and enforce a permission on every request. The reusable implementation is:
 
-- `lib/admin/oidc.js`: RS256/ES256 JWT verification against an HTTPS JWKS endpoint, strict `typ: JWT`, RSA keys of at least 2048 bits, P-256-only ES256, exact issuer/audience validation, mandatory issued-at and expiry checks, 15-minute maximum token age, subject validation, bounded JWKS caching and key-rotation refresh.
+- `lib/admin/oidc.js`: RS256/ES256 JWT verification against an HTTPS JWKS endpoint on the exact configured issuer origin, strict `typ: JWT`, duplicate JWKS key-ID rejection, RSA keys of at least 2048 bits, P-256-only ES256, exact issuer/audience validation, mandatory issued-at and expiry checks, 15-minute maximum token age, subject validation, bounded JWKS caching and key-rotation refresh.
 - `lib/admin/route-guard.js`: bearer-token authentication followed by deny-by-default RBAC and MFA policy in `lib/admin/authorization.js`.
-- `tests/admin-oidc.js`: cryptographic verification, expiry, audience, signature, role, bearer-token and MFA regression checks.
+- `tests/admin-oidc.js`: cryptographic verification, expiry, audience, signature, role, bearer-token, MFA, cross-origin JWKS rejection and duplicate key-ID regression checks.
 
 The guard deliberately accepts no identity, role, or MFA values from request bodies or arbitrary headers. Supabase roles and account status must be stored in server-managed `app_metadata`, never user-editable `user_metadata`. The verifier supports nested claim paths.
 
