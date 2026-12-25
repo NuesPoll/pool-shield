@@ -1,6 +1,9 @@
 "use strict";
 
-const { listPools, getPool, getPoolHistory, listPoolGroups, getPoolGroup, getProtocolMetrics, InputValidationError } = require("../../lib/openlp/meteora");
+const {
+  listPools, getPool, getPoolHistory, listPoolGroups, getPoolGroup,
+  getProtocolMetrics, InputValidationError
+} = require("../../lib/openlp/meteora");
 
 const hits = new Map();
 const WINDOW_MS = 60_000;
@@ -54,32 +57,33 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const q = req.query || {};
-    if (typeof q.address === "string" && q.address) {
+    if (q.view === "protocol-metrics") {
+      return res.status(200).json(await getProtocolMetrics());
+    }
+    if (q.view === "groups") {
+      return res.status(200).json(await listPoolGroups({ page: q.page, pageSize: q.pageSize }));
+    }
+    if (q.view === "group") {
+      if (!q.group) return res.status(400).json({ error: "A lexical-order token pair is required for this view." });
+      return res.status(200).json(await getPoolGroup(q.group));
+    }
+    if (q.address) {
       if (q.view === "ohlcv" || q.view === "volume-history") {
         const kind = q.view === "ohlcv" ? "ohlcv" : "volume/history";
-        const result = await getPoolHistory(q.address, kind, {
-          resolution: q.resolution,
-          from: q.from,
-          to: q.to
-        });
-        return res.status(200).json(result);
+        return res.status(200).json(await getPoolHistory(q.address, kind, {
+          resolution: q.resolution, from: q.from, to: q.to
+        }));
       }
       if (q.view && q.view !== "pool") {
         return res.status(400).json({ error: "Unsupported pool view." });
       }
-      const result = await getPool(q.address);
-      return res.status(200).json(result);
+      return res.status(200).json(await getPool(q.address));
     }
-    if (q.view) return res.status(400).json({ error: "A pool address is required for this view." });
-    const result = await listPools({
-      page: q.page,
-      pageSize: q.pageSize,
-      query: q.query,
-      sortBy: q.sortBy,
-      filterBy: q.filterBy
-    });
-    return res.status(200).json(result);
+    if (q.view) return res.status(400).json({ error: "This view requires its documented identifier." });
+    return res.status(200).json(await listPools({
+      page: q.page, pageSize: q.pageSize, query: q.query,
+      sortBy: q.sortBy, filterBy: q.filterBy
+    }));
   } catch (error) {
     const clientError = error instanceof InputValidationError;
     const status = clientError ? 400 : (error.status === 404 ? 404 : 503);
