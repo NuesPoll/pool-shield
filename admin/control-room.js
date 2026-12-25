@@ -6,7 +6,7 @@
   const links = Array.from(document.querySelectorAll(".nav-link"));
   const sections = links.map(link => document.querySelector(link.getAttribute("href"))).filter(Boolean);
 
-  if (refreshed) refreshed.textContent = "Interface loaded " + new Date().toLocaleString() + " · live data sources unavailable";
+  if (refreshed) refreshed.textContent = "Control interface loaded " + new Date().toLocaleString() + " · read-only mode";
 
   if (refresh) {
     refresh.addEventListener("click", () => {
