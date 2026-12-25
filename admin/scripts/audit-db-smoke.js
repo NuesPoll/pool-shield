@@ -15,7 +15,7 @@ async function main() {
     const identity = await client.query(
       "SELECT current_user AS role, current_database() AS database"
     );
-    assert.equal(identity.rows[0].role, "pool_shield_audit_writer.chmcffyffulijnsgcnzd");
+    assert.equal(identity.rows[0].role, "pool_shield_audit_writer");
     assert.equal(identity.rows[0].database, "postgres");
 
     const privileges = await client.query(`
