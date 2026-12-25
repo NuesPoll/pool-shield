@@ -8,7 +8,7 @@
   const codeInput = document.getElementById("admin-totp-code");
   const status = document.getElementById("auth-status");
   const submit = document.getElementById("auth-submit");
-  const signOut = document.getElementById("admin-signout");
+  const signOutButtons = [document.getElementById("admin-signout"), document.getElementById("admin-signout-pending")].filter(Boolean);
   const qr = document.getElementById("mfa-qr");
   const secret = document.getElementById("mfa-secret");
   const factorPanel = document.getElementById("mfa-enrollment");
@@ -126,6 +126,13 @@
     window.dispatchEvent(new CustomEvent("poolshield:admin-authenticated"));
   }
 
+  function lockPasswordStep() {
+    emailInput.required = false;
+    passwordInput.required = false;
+    emailInput.disabled = true;
+    passwordInput.disabled = true;
+  }
+
   async function startMfa(user) {
     const factors = await authRequest("/factors");
     const verified = Array.isArray(factors.totp)
@@ -191,6 +198,7 @@
         });
         acceptSession(result);
         passwordInput.value = "";
+        lockPasswordStep();
         await startMfa(result.user || {});
         if (verifyPanel.hidden) await finishAuthentication(result.user || {});
       } else {
@@ -207,7 +215,7 @@
     }
   });
 
-  signOut.addEventListener("click", async () => {
+  async function performSignOut() {
     try {
       if (accessToken) await authRequest("/logout", { method: "POST", body: {} });
     } catch { /* Local credentials are cleared even if remote revocation is unavailable. */ }
@@ -224,8 +232,13 @@
     emailInput.value = "";
     passwordInput.value = "";
     codeInput.value = "";
+    emailInput.disabled = false;
+    passwordInput.disabled = false;
+    emailInput.required = true;
+    passwordInput.required = true;
     message("You have been signed out.", "success");
-  });
+  }
+  for (const button of signOutButtons) button.addEventListener("click", performSignOut);
 
   async function boot() {
     try {
@@ -234,6 +247,7 @@
       if (hash.get("access_token") && hash.get("refresh_token")) {
         accessToken = hash.get("access_token");
         refreshToken = hash.get("refresh_token");
+        lockPasswordStep();
         window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
         const userResponse = await fetch(config.supabaseUrl + "/auth/v1/user", {
           headers: { apikey: config.publishableKey, Authorization: "Bearer " + accessToken },
