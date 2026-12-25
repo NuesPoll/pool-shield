@@ -2,6 +2,7 @@
 
 const { fetchDlmmBinWindow } = require("../../lib/openlp/dlmm-client");
 const { validateAddress, InputValidationError } = require("../../lib/openlp/meteora");
+const { checkSharedRateLimit } = require("../../lib/security/shared-rate-limit");
 
 const WINDOW_MS = 60_000;
 const LIMIT = 20;
@@ -19,6 +20,7 @@ function parseCount(value, name) {
 function createHandler(options = {}) {
   const hits = new Map();
   const fetchWindow = options.fetchDlmmBinWindowImpl || fetchDlmmBinWindow;
+  const checkShared = options.checkSharedRateLimitImpl || checkSharedRateLimit;
 
   function limited(ip, now = Date.now()) {
     let entry = hits.get(ip);
@@ -66,7 +68,7 @@ function createHandler(options = {}) {
       if (leftBins + rightBins === 0) {
         throw new InputValidationError("At least one side of the active-bin window must be requested.");
       }
-      const snapshot = await fetchWindow({ poolAddress: address, leftBins, rightBins });
+      if (await checkShared({ namespace: "bin-window", identifier: ip, limit: LIMIT, windowMs: WINDOW_MS })) {\n        res.setHeader("Retry-After", "60");\n        return res.status(429).json({ error: "Too many DLMM bin reads. Wait a minute and try again." });\n      }\n      const snapshot = await fetchWindow({ poolAddress: address, leftBins, rightBins });
       return res.status(200).json(snapshot);
     } catch (error) {
       if (error instanceof InputValidationError) {
