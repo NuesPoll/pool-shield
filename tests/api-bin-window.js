@@ -77,6 +77,22 @@ async function invoke(handler, query = {}, method = "GET", ip = "127.0.0.1") {
   }, "GET", "127.0.0.2");
   assert.equal(res.statusCode, 429);
   assert.equal(res.headers["Retry-After"], "60");
+
+  const sharedBlocked = createHandler({
+    fetchDlmmBinWindowImpl: async () => { throw new Error("RPC must not be called when quota is exceeded"); },
+    checkSharedRateLimitImpl: async args => {
+      assert.equal(args.namespace, "bin-window");
+      assert.equal(args.limit, 20);
+      return true;
+    }
+  });
+  res = await invoke(sharedBlocked, {
+    address: "So11111111111111111111111111111111111111112",
+    leftBins: "1",
+    rightBins: "1"
+  }, "GET", "127.0.0.9");
+  assert.equal(res.statusCode, 429);
+  assert.equal(res.headers["Retry-After"], "60");
   console.log("DLMM bin-window API checks passed");
 })().catch(error => {
   console.error(error);
