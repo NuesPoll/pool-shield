@@ -47,7 +47,10 @@ function token(claimOverrides = {}, key = pair.privateKey) {
   await verifier.verify(token());
   assert.equal(keyFetches, 1);
 
-  await assert.rejects(() => verifier.verify(token({ exp: now - 1 })), /expired/);
+  await assert.rejects(() => verifier.verify(token({ exp: now - 1 })), /expired or not yet valid/);
+  await assert.rejects(() => verifier.verify(token({ iat: now - 901, exp: now + 300 })), /expired or not yet valid/);
+  await assert.rejects(() => verifier.verify(token({ iat: now, exp: now + 901 })), /expired or not yet valid/);
+  await assert.rejects(() => verifier.verify(token({ iat: undefined })), /expired or not yet valid/);
   await assert.rejects(() => verifier.verify(token({ aud: "other-app" })), /issuer or audience/);
   await assert.rejects(() => verifier.verify(token({ roles: [] })), /roles/);
   await assert.rejects(() => verifier.verify(token({ account_status: "disabled" })), /not active/);
