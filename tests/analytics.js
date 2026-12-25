@@ -1,7 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
-const { calculateNetPnlVsHold, annualizedFeeRate, summarizeBinDistribution } = require("../lib/openlp/analytics");
+const { calculateNetPnlVsHold, annualizedFeeRate, summarizeBinDistribution, summarizeReturns, historicalVarCvar } = require("../lib/openlp/analytics");
 
 let passed = 0;
 function test(name, fn) {
