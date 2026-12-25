@@ -5,21 +5,21 @@ const { createRpcClient } = require("../lib/solana/rpc-client");
 
 const ok = (id, result) => ({ ok: true, status: 200, json: async () => ({ jsonrpc: "2.0", id, result }) });
 let passed = 0;
-function test(name, fn) {
-  fn();
+async function test(name, fn) {
+  await fn();
   passed++;
   process.stdout.write("PASS " + name + "\n");
 }
 
 (async () => {
   try {
-    test("requires HTTPS configured endpoints and rejects embedded credentials", () => {
+    await test("requires HTTPS configured endpoints and rejects embedded credentials", () => {
       assert.throws(() => createRpcClient({ primaryUrl: "http://rpc.example" }), /HTTPS/);
       assert.throws(() => createRpcClient({ primaryUrl: "https://user:pass@rpc.example" }), /HTTPS/);
       assert.throws(() => createRpcClient({}), /No Solana RPC provider/);
     });
 
-    test("blocks transaction submission and unlisted RPC methods", async () => {
+    await test("blocks transaction submission and unlisted RPC methods", async () => {
       const client = createRpcClient({ primaryUrl: "https://helius.example", fetchImpl: async () => ok(1, {}) });
       await assert.rejects(() => client.call("sendTransaction", []), /read-only/);
       await assert.rejects(() => client.call("requestAirdrop", []), /read-only/);
@@ -49,7 +49,7 @@ function test(name, fn) {
       process.stdout.write("PASS falls back from rate-limited Helius to Alchemy\n");
     })();
 
-    test("does not fail over on application-level invalid-parameter errors", async () => {
+    await test("does not fail over on application-level invalid-parameter errors", async () => {
       let calls = 0;
       const client = createRpcClient({
         primaryUrl: "https://helius.example",
@@ -64,7 +64,7 @@ function test(name, fn) {
       assert.equal(calls, 1);
     });
 
-    test("uses primary again after success and does not expose endpoint credentials in health", async () => {
+    await test("uses primary again after success and does not expose endpoint credentials in health", async () => {
       const client = createRpcClient({
         primaryUrl: "https://helius.example/secret-path",
         fallbackUrl: "https://alchemy.example/secret-path",
