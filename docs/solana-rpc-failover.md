@@ -4,9 +4,11 @@ Both the Pool Explorer active-bin endpoint and the token scanner use the shared 
 
 ## Provider order
 
-- Primary: `HELIUS_RPC_URL`, falling back to the legacy `SOLANA_RPC_URL`.
-- Secondary: `ALCHEMY_RPC_URL`.
-- If neither is configured, the scanner retains its public Solana endpoint fallback; the DLMM active-bin endpoint fails closed until a configured RPC URL is present.
+- Primary: `HELIUS_RPC_URL`, then `SOLANA_RPC_URL`, then the existing legacy `RPC_URL`.
+- Secondary: `ALCHEMY_RPC_URL` when it differs from the primary endpoint.
+- If only `ALCHEMY_RPC_URL` is configured, it is used as the primary provider without being duplicated as its own fallback.
+- If no provider is configured, the scanner retains its public Solana endpoint fallback and the DLMM active-bin endpoint fails closed.
+- The DLMM endpoint defaults to `mainnet-beta`; set `SOLANA_CLUSTER=devnet` explicitly for a devnet environment.
 
 All configured provider endpoints must use HTTPS and must not contain URL credentials or fragments. Configure keys only as server-side environment variables on the public Vercel project.
 
