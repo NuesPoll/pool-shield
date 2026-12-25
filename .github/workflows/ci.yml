@@ -29,6 +29,9 @@ jobs:
           node --check lib/billing/ledger.js
           node --check tests/billing.js
           node --check lib/admin/authorization.js
+          node --check lib/admin/oidc.js
+          node --check lib/admin/route-guard.js
+          node --check tests/admin-oidc.js
           node --check tests/admin-authorization.js
           node --check lib/solana/rpc-client.js
           node --check tests/solana-rpc.js
