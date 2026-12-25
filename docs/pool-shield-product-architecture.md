@@ -146,3 +146,16 @@ The current feature branch now includes:
 - Offline regression tests for the above modules, wired into `npm test` and CI syntax checks.
 
 These are domain primitives, not complete production integrations. A trusted identity/token-verification adapter, persistent database constraints and transactions, RPC transaction parser, payment-provider-specific webhook adapters, durable invoice state machine, signature/event uniqueness constraints, reconciliation jobs and end-to-end tests are still required before money or admin mutations are enabled. The HMAC helper is only for providers whose documented scheme is HMAC-SHA256 over the exact raw body; each provider must have its own adapter and documented verification rules.
+
+
+### Solana RPC read-client foundation
+
+The feature branch also includes `lib/solana/rpc-client.js`, a read-only JSON-RPC client that:
+- Selects Helius as primary (`HELIUS_RPC_URL`, with the existing `SOLANA_RPC_URL` compatibility fallback) and Alchemy as backup (`ALCHEMY_RPC_URL`).
+- Validates configured endpoints as HTTPS and rejects URL-embedded credentials.
+- Allows only an explicit read-method allowlist; transaction submission and other write methods are rejected.
+- Fails over on transport errors, timeouts, HTTP rate limits/server errors and provider-health JSON-RPC codes, but does not fail over on ordinary method/parameter errors.
+- Applies a per-instance provider cooldown and returns provider labels without exposing endpoint URLs.
+- Sanitizes outage errors and avoids blind transaction resubmission by excluding transaction submission from this client entirely.
+
+This is an isolated read transport foundation. It is not yet wired into the Meteora SDK connection adapter or the existing bin-window endpoint. Per-instance health state is not a distributed circuit breaker; production telemetry and integration tests remain necessary. Transaction submission requires a separate design with signature-status checks before any retry.
