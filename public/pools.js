@@ -184,5 +184,17 @@
   });
   $("prev").addEventListener("click", () => { if (!state.loading && state.page > 1) { state.page--; load(); } });
   $("next").addEventListener("click", () => { if (!state.loading && !$("next").disabled) { state.page++; load(); } });
-  load();
+  let initialized = false;
+  function init() {
+    if (initialized) return;
+    initialized = true;
+    load();
+  }
+  if ($("lp-panel")) {
+    document.addEventListener("pool-shield:view", (event) => {
+      if (event.detail && event.detail.view === "lp") init();
+    });
+  } else {
+    init();
+  }
 })();
