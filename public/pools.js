@@ -1,7 +1,7 @@
 "use strict";
 (() => {
   const $ = (id) => document.getElementById(id);
-  const state = { page: 1, pageSize: 20, query: "", sortBy: "volume", loading: false, binWindow: "" };
+  const state = { page: 1, pageSize: 20, query: "", sortBy: "volume", loading: false, requestId: 0, binWindow: "" };
   const fmt = (value) => {
     const n = Number(value);
     if (!Number.isFinite(n)) return "—";
@@ -21,7 +21,7 @@
     if (cls) node.className = cls;
     return node;
   };
-  function render(items) {
+  function render(items, responseTime) {
     const root = $("results");
     root.replaceChildren();
     $("count").textContent = fmt(items.length);
@@ -48,7 +48,8 @@
         const cell = el("div"); cell.append(el("small", label), el("b", value === null ? "—" : "$" + fmt(value))); stats.append(cell);
       }
       const foot = el("div", null, "pool-foot");
-      foot.append(el("span", "Snapshot · " + new Date().toLocaleTimeString()));
+      const receivedAt = Date.parse(responseTime || "");
+      foot.append(el("span", Number.isFinite(receivedAt) ? "API response · " + new Date(receivedAt).toLocaleTimeString() : "Response time unavailable"));
       if (address && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(address))) {
         const link = el("a", "View on Solscan ↗");
         link.href = "https://solscan.io/account/" + encodeURIComponent(address);
@@ -76,6 +77,7 @@
     button.textContent = "Reading on-chain bins…";
     root.hidden = false;
     root.replaceChildren(el("p", "Requesting a read-only active-bin snapshot…", "notice"));
+    let completed = false;
     try {
       const count = Number(state.binWindow);
       const params = new URLSearchParams({ address, leftBins: String(count), rightBins: String(count) });
@@ -84,6 +86,8 @@
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload && typeof payload.error === "string" ? payload.error : "Bin data is temporarily unavailable.");
+      if (!payload || !Array.isArray(payload.bins) || payload.bins.length === 0) throw new Error("The provider returned no bin observations.");
+      completed = true;
       const heading = el("div", "Active bin " + payload.activeBinId + " · " + payload.observedBinCount + " bins observed");
       const warning = el("p", payload.coverage && payload.coverage.warning ? payload.coverage.warning : "Incomplete bin coverage.", "bin-warning");
       const rows = el("div");
@@ -95,17 +99,20 @@
         rows.append(row);
       }
       root.replaceChildren(heading, warning, rows, el("p", "Raw token units only. USD valuation is withheld until fresh, timestamped token prices are supplied.", "bin-note"));
-      $("status").textContent = "On-chain bin snapshot · " + new Date(payload.observedAt).toLocaleTimeString();
+      const observedAt = Date.parse(payload.observedAt || "");
+      $("status").textContent = Number.isFinite(observedAt) ? "On-chain bin snapshot · " + new Date(observedAt).toLocaleTimeString() : "On-chain bin snapshot · timestamp unavailable";
     } catch (error) {
       root.replaceChildren(el("p", error.message || "Unable to inspect bin data.", "notice error"));
     } finally {
       button.disabled = false;
-      button.textContent = "Refresh bin snapshot";
+      button.textContent = completed ? "Refresh active-bin snapshot" : "Retry active-bin inspection";
     }
   }
   async function load() {
     if (state.loading) return;
-    state.loading = true; $("search").disabled = true;
+    state.loading = true;
+    const requestId = ++state.requestId;
+    for (const id of ["search", "query", "sort", "pageSize", "binWindow", "prev", "next"]) $(id).disabled = true;
     $("status").textContent = "Fetching public data…";
     $("results").replaceChildren(el("div", "Loading pool data…", "panel notice"));
     const params = new URLSearchParams({ page: String(state.page), pageSize: String(state.pageSize), sortBy: state.sortBy });
@@ -113,29 +120,47 @@
     try {
       const response = await fetch("/api/openlp/pools?" + params.toString(), { headers: { Accept: "application/json" }, cache: "no-store", credentials: "same-origin" });
       const payload = await response.json();
+      if (requestId !== state.requestId) return;
       if (!response.ok) throw new Error(payload && typeof payload.error === "string" ? payload.error : "Pool data is temporarily unavailable.");
       const data = Array.isArray(payload.data) ? payload.data : [];
-      render(data);
-      $("status").textContent = "Source: Meteora · " + (payload.observedAt ? new Date(payload.observedAt).toLocaleTimeString() : "observation time unavailable");
+      render(data, payload.observedAt);
+      const responseTime = Date.parse(payload.observedAt || "");
+      $("status").textContent = Number.isFinite(responseTime)
+        ? "Source: Meteora · response " + new Date(responseTime).toLocaleTimeString()
+        : "Source: Meteora · response time unavailable";
       $("pageLabel").textContent = "Page " + state.page;
       $("prev").disabled = state.page <= 1;
-      $("next").disabled = data.length < state.pageSize;
+      $("next").disabled = Number.isFinite(payload.total)
+        ? state.page * state.pageSize >= payload.total
+        : data.length < state.pageSize;
     } catch (error) {
+      if (requestId !== state.requestId) return;
       $("results").replaceChildren(el("div", error.message || "Unable to load pool data.", "panel notice error"));
       $("status").textContent = "Data unavailable";
       $("count").textContent = "—";
-      $("prev").disabled = state.page <= 1; $("next").disabled = true;
-    } finally { state.loading = false; $("search").disabled = false; }
+      $("prev").disabled = state.page <= 1;
+      $("next").disabled = true;
+    } finally {
+      if (requestId === state.requestId) {
+        state.loading = false;
+        $("search").disabled = false;
+        $("query").disabled = false;
+        $("sort").disabled = false;
+        $("pageSize").disabled = false;
+        $("binWindow").disabled = false;
+      }
+    }
   }
   $("filters").addEventListener("submit", (event) => {
     event.preventDefault();
+    if (state.loading) return;
     state.query = $("query").value.trim().slice(0, 120);
     state.sortBy = $("sort").value;
     state.pageSize = Number($("pageSize").value);
     state.binWindow = $("binWindow").value;
     state.page = 1; load();
   });
-  $("prev").addEventListener("click", () => { if (state.page > 1) { state.page--; load(); } });
-  $("next").addEventListener("click", () => { state.page++; load(); });
+  $("prev").addEventListener("click", () => { if (!state.loading && state.page > 1) { state.page--; load(); } });
+  $("next").addEventListener("click", () => { if (!state.loading && !$("next").disabled) { state.page++; load(); } });
   load();
 })();
