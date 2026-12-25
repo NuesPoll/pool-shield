@@ -22,14 +22,14 @@ function mock(s) {
     if (String(url).includes("/pairs/solana/")) return ok(s.pairLookup || { pairs: [] });
     if (String(url).includes("dexscreener")) { if (s.marketFail) return {ok:false,status:503,json:async()=>({})}; if (s.marketMalformed) return ok({}); return ok({ pairs: s.pairs === undefined ? [pair()] : s.pairs }); }
     const { method, params } = JSON.parse(opt.body); RPC_CALLS++;
-    if (method === "getAccountInfo") return ok({ result: { value: { data: { program: "spl-token", parsed: { type: (s.notMint || (s.notMintAddr && params[0] === s.notMintAddr)) ? "account" : "mint", info: Object.assign({ decimals: 6, supply: "1000000000000000", mintAuthority: null, freezeAuthority: null }, s.mint) } } } } });
+    if (method === "getAccountInfo") return ok({ jsonrpc: "2.0", id: 1, result: { value: { data: { program: "spl-token", parsed: { type: (s.notMint || (s.notMintAddr && params[0] === s.notMintAddr)) ? "account" : "mint", info: Object.assign({ decimals: 6, supply: "1000000000000000", mintAuthority: null, freezeAuthority: null }, s.mint) } } } } });
     if (method === "getTokenLargestAccounts") {
       if (s.holdersFail) return { ok: false, status: 500, json: async () => ({}) };
-      return ok({ result: { value: s.holders.map((h, i) => ({ address: "T" + i, uiAmount: (h.pct / 100) * 1e9 })) } });
+      return ok({ jsonrpc: "2.0", id: 1, result: { value: s.holders.map((h, i) => ({ address: "T" + i, uiAmount: (h.pct / 100) * 1e9 })) } });
     }
     if (method === "getMultipleAccounts") {
-      if (params[0][0].startsWith("T")) return ok({ result: { value: s.holders.map((h) => ({ data: { parsed: { info: { owner: h.owner } } } })) } });
-      return ok({ result: { value: params[0].map((o) => { const h = s.holders.find((x) => x.owner === o); return h && h.nul ? null : { owner: (h && h.prog) || SYS }; }) } });
+      if (params[0][0].startsWith("T")) return ok({ jsonrpc: "2.0", id: 1, result: { value: s.holders.map((h) => ({ data: { parsed: { info: { owner: h.owner } } } })) } });
+      return ok({ jsonrpc: "2.0", id: 1, result: { value: params[0].map((o) => { const h = s.holders.find((x) => x.owner === o); return h && h.nul ? null : { owner: (h && h.prog) || SYS }; }) } });
     }
   };
 }
