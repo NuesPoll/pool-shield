@@ -161,8 +161,8 @@ button{background:var(--action);color:var(--on-action)}button:hover{background:v
 .workspace{min-height:100vh}
 .workspace-nav{display:flex;gap:6px;background:var(--surface);border-right:1px solid var(--line);padding:24px 16px;flex-direction:column;position:fixed;inset:0 auto 0 0;width:220px;z-index:8}
 .workspace-nav .nav-brand{font-size:1.2rem;font-weight:700;margin:0 0 24px;padding:8px}
-.workspace-nav button{display:flex;align-items:center;gap:12px;text-align:left;background:transparent;color:var(--muted);padding:12px;border-radius:8px;font-weight:600}
-.workspace-nav button[aria-current=page]{background:var(--tile);color:var(--aqua);outline:1px solid var(--line)}
+.workspace-nav button,.workspace-nav .nav-external{display:flex;align-items:center;gap:12px;text-align:left;background:transparent;color:var(--muted);padding:12px;border-radius:8px;font-weight:600;text-decoration:none}
+.workspace-nav button[aria-current=page]{background:var(--tile);color:var(--aqua);outline:1px solid var(--line)}.workspace-nav .nav-external:hover{background:var(--tile);color:var(--aqua)}
 .workspace-nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .workspace main{margin-left:220px;width:calc(100% - 220px);max-width:1200px;padding:28px clamp(20px,4vw,60px) 56px}
 .workspace .brand h1{font-size:clamp(1.7rem,3vw,2.4rem)}
@@ -175,7 +175,7 @@ button{background:var(--action);color:var(--on-action)}button:hover{background:v
 #learn-panel article{max-width:70ch;border-top:1px solid var(--line);padding:12px 0}
 #learn-panel article h3{margin:0 0 6px}
 #learn-panel article p{margin:0;color:var(--muted)}
-@media(max-width:760px){.workspace-nav{inset:auto 0 0;width:100%;flex-direction:row;justify-content:space-around;border-right:0;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:4px}.workspace-nav .nav-brand{display:none}.workspace-nav button{flex:1;flex-direction:column;gap:3px;font-size:.78rem;min-height:48px;justify-content:center;padding:6px}.workspace main{margin:0 auto;width:100%;padding:18px 16px 110px}.workspace .top{justify-content:flex-end}}
+@media(max-width:760px){.workspace-nav{inset:auto 0 0;width:100%;flex-direction:row;justify-content:space-around;border-right:0;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:4px}.workspace-nav .nav-brand{display:none}.workspace-nav button,.workspace-nav .nav-external{flex:1;flex-direction:column;gap:3px;font-size:.78rem;min-height:48px;justify-content:center;padding:6px}.workspace main{margin:0 auto;width:100%;padding:18px 16px 110px}.workspace .top{justify-content:flex-end}}
 .holder-chart{display:grid;gap:8px;margin:12px 0 20px}.holder-line{display:grid;grid-template-columns:30px minmax(0,1fr) 70px;align-items:center;gap:8px;font-size:.85rem;font-variant-numeric:tabular-nums}.holder-track{min-width:0}.holder-track progress{display:block;width:100%;height:10px;accent-color:var(--aqua)}.holder-line span:last-child{text-align:right}.workspace .vcard h2{font-size:clamp(1.3rem,3vw,1.9rem)}
 #demo-toggle{margin-top:14px}#demo-panel fieldset{border:1px solid var(--line);border-radius:8px;padding:12px}#demo-panel details{border-top:1px solid var(--line)}#demo-panel summary{font-weight:600}
 .print-report{display:none}@media print{@page{margin:14mm}body{background:white!important;color:#17271e!important}body> :not(.print-report){display:none!important}.print-report{display:block!important;font:10pt/1.35 system-ui,sans-serif;overflow-wrap:anywhere}.print-report h1{font-size:19pt}.print-report h2{font-size:14pt}.print-report h3{font-size:11pt;break-after:avoid}.print-report p{margin:5pt 0}.print-holder{break-inside:avoid;margin:3pt 0}.print-holder progress{display:block;width:100%;height:6pt;accent-color:#286b48}}
@@ -188,6 +188,7 @@ button{background:var(--action);color:var(--on-action)}button:hover{background:v
 <button type="button" data-view="scanner" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4M4 12h16"/></svg><span data-copy="scanner">Scanner</span></button>
 <button type="button" data-view="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v5l3 2"/></svg><span data-copy="history">History</span></button>
 <button type="button" data-view="learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v15M3 4h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5v14h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3z"/></svg><span data-copy="learn">Learn</span></button>
+<a href="/pools.html" class="nav-external">Pool Explorer</a>
 </nav>
 <main>
 <div class="top" role="group" aria-label="Display preferences"><select id="theme-choice" aria-label="Color theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select><button id="en" type="button">English</button><button id="pcm" type="button">Pidgin</button></div>
