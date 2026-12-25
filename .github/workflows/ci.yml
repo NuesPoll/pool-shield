@@ -38,4 +38,5 @@ jobs:
           node --check public/workspace.js
           node --check public/app.js
           node --check public/pools.js
+          node --check admin/control-room.js
           node --input-type=module --check < public/ai.js
