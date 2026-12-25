@@ -1,0 +1,94 @@
+"use strict";
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const state = { page: 1, pageSize: 20, query: "", sortBy: "volume", loading: false };
+  const fmt = (value) => {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return "—";
+    return new Intl.NumberFormat("en-US", { notation: Math.abs(n) >= 10000 ? "compact" : "standard", maximumFractionDigits: 2 }).format(n);
+  };
+  const first = (obj, keys) => {
+    for (const key of keys) {
+      const value = obj && obj[key];
+      if (value !== undefined && value !== null && value !== "") return value;
+    }
+    return null;
+  };
+  const short = (s) => typeof s === "string" && s.length > 14 ? s.slice(0,6) + "…" + s.slice(-5) : (s || "Unknown");
+  const el = (tag, text, cls) => {
+    const node = document.createElement(tag);
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    if (cls) node.className = cls;
+    return node;
+  };
+  function render(items) {
+    const root = $("results");
+    root.replaceChildren();
+    $("count").textContent = fmt(items.length);
+    if (!items.length) {
+      root.append(el("div", "No pools matched this query. Try a different search.", "panel notice"));
+      return;
+    }
+    for (const raw of items) {
+      const p = raw && typeof raw === "object" ? raw : {};
+      const address = first(p, ["address", "pool_address", "public_key", "poolAddress"]);
+      const name = first(p, ["name", "pool_name", "pair_name", "token_pair"]) || "Meteora DLMM pool";
+      const symbol = first(p, ["symbol", "pair_symbol"]);
+      const liquidity = first(p, ["liquidity", "liquidity_usd", "liquidityUsd", "tvl", "tvl_usd"]);
+      const volume = first(p, ["volume_24h", "volume24h", "volume", "trade_volume_24h"]);
+      const fees = first(p, ["fee_24h", "fees_24h", "fees24h", "fee_volume_24h"]);
+      const card = el("article", null, "pool");
+      const head = el("div", null, "pool-head");
+      const info = el("div");
+      info.append(el("div", name + (symbol ? " · " + symbol : ""), "pair"));
+      info.append(el("div", address ? short(String(address)) : "Pool address not provided", "address"));
+      head.append(info, el("span", "DLMM", "chip"));
+      const stats = el("div", null, "stats");
+      for (const [label, value] of [["Liquidity", liquidity], ["24h volume", volume], ["24h fees", fees]]) {
+        const cell = el("div"); cell.append(el("small", label), el("b", value === null ? "—" : "$" + fmt(value))); stats.append(cell);
+      }
+      const foot = el("div", null, "pool-foot");
+      foot.append(el("span", "Snapshot · " + new Date().toLocaleTimeString()));
+      if (address && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(address))) {
+        const link = el("a", "View on Solscan ↗");
+        link.href = "https://solscan.io/account/" + encodeURIComponent(address);
+        link.target = "_blank"; link.rel = "noopener noreferrer"; foot.append(link);
+      } else foot.append(el("span", "Address unavailable"));
+      card.append(head, stats, foot); root.append(card);
+    }
+  }
+  async function load() {
+    if (state.loading) return;
+    state.loading = true; $("search").disabled = true;
+    $("status").textContent = "Fetching public data…";
+    $("results").replaceChildren(el("div", "Loading pool data…", "panel notice"));
+    const params = new URLSearchParams({ page: String(state.page), pageSize: String(state.pageSize), sortBy: state.sortBy });
+    if (state.query) params.set("query", state.query);
+    try {
+      const response = await fetch("/api/openlp/pools?" + params.toString(), { headers: { Accept: "application/json" }, cache: "no-store", credentials: "same-origin" });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload && typeof payload.error === "string" ? payload.error : "Pool data is temporarily unavailable.");
+      const data = Array.isArray(payload.data) ? payload.data : [];
+      render(data);
+      $("status").textContent = "Source: Meteora · " + (payload.observedAt ? new Date(payload.observedAt).toLocaleTimeString() : "observation time unavailable");
+      $("pageLabel").textContent = "Page " + state.page;
+      $("prev").disabled = state.page <= 1;
+      $("next").disabled = data.length < state.pageSize;
+    } catch (error) {
+      $("results").replaceChildren(el("div", error.message || "Unable to load pool data.", "panel notice error"));
+      $("status").textContent = "Data unavailable";
+      $("count").textContent = "—";
+      $("prev").disabled = state.page <= 1; $("next").disabled = true;
+    } finally { state.loading = false; $("search").disabled = false; }
+  }
+  $("filters").addEventListener("submit", (event) => {
+    event.preventDefault();
+    state.query = $("query").value.trim().slice(0, 120);
+    state.sortBy = $("sort").value;
+    state.pageSize = Number($("pageSize").value);
+    state.page = 1; load();
+  });
+  $("prev").addEventListener("click", () => { if (state.page > 1) { state.page--; load(); } });
+  $("next").addEventListener("click", () => { state.page++; load(); });
+  load();
+})();

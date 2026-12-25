@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#08121f">
+<meta name="description" content="OpenLP private research and operations console.">
+<title>OpenLP Control Room</title>
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <a class="brand" href="/" aria-label="OpenLP Control Room home"><span class="brand-mark">O</span><span>Open<span class="accent">LP</span><small>LIQUIDITY INTELLIGENCE</small></span></a>
+  <div class="workspace-label">WORKSPACE</div>
+  <nav aria-label="Control room navigation">
+    <a class="nav active" href="#overview" aria-current="page"><span>01</span> Overview</a>
+    <a class="nav" href="#research"><span>02</span> Research engine</a>
+    <a class="nav" href="#risk"><span>03</span> Risk framework</a>
+    <a class="nav" href="#security"><span>04</span> Security posture</a>
+    <a class="nav" href="#release"><span>05</span> Release status</a>
+  </nav>
+  <div class="sidebar-bottom"><div class="mode-dot"></div><div><b>Research mode</b><small>No transaction authority</small></div></div>
+</aside>
+<main>
+<header class="topbar"><div><div class="crumb">PRIVATE WORKSPACE <span>/</span> CONTROL ROOM</div><h1>System overview</h1></div><div class="top-actions"><span class="protected"><span></span> VERCEL SSO</span><button id="refresh" class="button secondary" type="button">Refresh status</button></div></header>
+<section class="hero" id="overview">
+  <div class="hero-copy"><div class="eyebrow">SOLANA · METEORA DLMM · RESEARCH</div><h2>Decisions backed by<br><em>evidence, not intuition.</em></h2><p>OpenLP is being built as an auditable liquidity research system. Every metric has a defined input, every strategy has a benchmark, and every risk limit must be explicit.</p><div class="hero-tags"><span>READ-ONLY</span><span>NON-CUSTODIAL BY DESIGN</span><span>NO LIVE EXECUTION</span></div></div>
+  <div class="hero-state"><div class="state-ring"><span>R</span></div><div class="state-label">CURRENT OPERATING STATE</div><strong>Research only</strong><small>Transaction signing is not implemented.</small></div>
+</section>
+<section class="section" aria-label="System indicators">
+  <div class="section-heading"><div><div class="eyebrow">AT A GLANCE</div><h2>Operating indicators</h2></div><span class="updated" id="updated">Status snapshot</span></div>
+  <div class="metric-grid">
+    <article class="metric"><div class="metric-label">Execution authority</div><strong class="metric-value">Disabled</strong><span class="metric-foot"><i class="dot neutral"></i> No wallet signer</span></article>
+    <article class="metric"><div class="metric-label">Strategy validation</div><strong class="metric-value">In progress</strong><span class="metric-foot"><i class="dot amber"></i> Backtest not approved</span></article>
+    <article class="metric"><div class="metric-label">Risk configuration</div><strong class="metric-value">TBD</strong><span class="metric-foot"><i class="dot amber"></i> Awaiting explicit limits</span></article>
+    <article class="metric"><div class="metric-label">Production release</div><strong class="metric-value">Blocked</strong><span class="metric-foot"><i class="dot neutral"></i> Validation gates remain</span></article>
+  </div>
+</section>
+<section class="section" id="research">
+ <div class="section-heading"><div><div class="eyebrow">QUANTITATIVE PIPELINE</div><h2>Research engine</h2></div><span class="pill">MILESTONE 01</span></div>
+ <div class="pipeline">
+  <article class="pipeline-card"><span class="step">01 / DATA</span><h3>Pool intelligence</h3><p>Discover Meteora pools and inspect public pool-level observations. Direct, complete on-chain bin and position verification remains in progress.</p><span class="status amber">Schema validation pending</span></article>
+  <article class="pipeline-card"><span class="step">02 / MODEL</span><h3>Liquidity analytics</h3><p>Bin concentration, effective bin count, entropy, historical fee rates and LP-versus-hold accounting.</p><span class="status green">Core calculations implemented</span></article>
+  <article class="pipeline-card"><span class="step">03 / EVIDENCE</span><h3>Strategy validation</h3><p>Out-of-sample replay, regime analysis, cost modelling and benchmark comparison.</p><span class="status amber">Not yet validated</span></article>
+ </div>
+</section>
+<section class="section" id="risk">
+ <div class="section-heading"><div><div class="eyebrow">CAPITAL PRESERVATION</div><h2>Risk framework</h2></div><span class="pill">NO DEFAULTS ASSUMED</span></div>
+ <div class="risk-panel"><div><h3>Unconfigured means disabled</h3><p>OpenLP will not invent your risk tolerance. Position sizing, exposure caps, loss halts, fee assumptions and execution tolerances remain unset until explicitly defined and tested.</p></div><div class="risk-list"><div><span>Maximum position</span><b>TBD</b></div><div><span>Maximum total exposure</span><b>TBD</b></div><div><span>Drawdown halt</span><b>TBD</b></div><div><span>Per-trade loss budget</span><b>TBD</b></div></div></div>
+</section>
+<section class="section" id="security">
+ <div class="section-heading"><div><div class="eyebrow">DEFENCE IN DEPTH</div><h2>Security posture</h2></div><span class="pill">CURRENT DESIGN</span></div>
+ <div class="security-grid">
+  <article class="security-card"><span class="security-icon">01</span><div><h3>Access boundary</h3><p>This Vercel project has Vercel Authentication enabled for non-custom domains. Do not add a custom domain without verifying its protection policy.</p><span class="status green">SSO configured</span></div></article>
+  <article class="security-card"><span class="security-icon">02</span><div><h3>Signer isolation</h3><p>The research interface has no private-key handling or transaction-signing code. A future signer must be isolated from scanners and analytics.</p><span class="status green">No signer present</span></div></article>
+  <article class="security-card"><span class="security-icon">03</span><div><h3>Input and output safety</h3><p>Pool API validates scalar query parameters, bounds page size, validates pool addresses and renders explorer content as text.</p><span class="status amber">Further fuzz testing required</span></div></article>
+  <article class="security-card"><span class="security-icon">04</span><div><h3>Supply-chain controls</h3><p>CI tests and dependency update monitoring are configured. GitHub's repository-level CodeQL default setup is used to avoid conflicting advanced configuration.</p><span class="status amber">Security scan verification pending</span></div></article>
+ </div>
+</section>
+<section class="section" id="release">
+ <div class="section-heading"><div><div class="eyebrow">RELEASE GOVERNANCE</div><h2>Release gates</h2></div><span class="pill">MAIN IS PROTECTED</span></div>
+ <div class="release-panel"><div class="gate"><span class="gate-mark done">✓</span><div><b>Foundation branch and CI</b><small>Unit and API tests pass on the current development branch.</small></div></div><div class="gate"><span class="gate-mark pending">02</span><div><b>Security review and UI verification</b><small>CodeQL configuration, browser testing and rate-limit hardening.</small></div></div><div class="gate"><span class="gate-mark pending">03</span><div><b>Verified DLMM data engine</b><small>Complete bin coverage, valuation provenance and on-chain cross-checks.</small></div></div><div class="gate"><span class="gate-mark pending">04</span><div><b>Backtest and paper-trading evidence</b><small>Reproducible results, realistic costs and out-of-sample validation.</small></div></div></div>
+</section>
+<footer><span>OPENLP CONTROL ROOM</span><span>Private research workspace · No financial advice · No transaction execution</span></footer>
+</main>
+</div>
+<script src="/app.js" defer></script>
+</body></html>
