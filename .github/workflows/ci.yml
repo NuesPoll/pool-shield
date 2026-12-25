@@ -39,4 +39,7 @@ jobs:
           node --check public/app.js
           node --check public/pools.js
           node --check admin/control-room.js
+          node --check admin/api/session.js
+          node --check admin/lib/admin/oidc.js
+          node --check admin/lib/admin/authorization.js
           node --input-type=module --check < public/ai.js
