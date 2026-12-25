@@ -10,7 +10,7 @@ Admin API handlers must also verify a signed OIDC access token and enforce a per
 - `lib/admin/route-guard.js`: bearer-token authentication followed by the deny-by-default RBAC and MFA policy in `lib/admin/authorization.js`.
 - `tests/admin-oidc.js`: cryptographic verification, expiry, audience, signature, role, bearer-token and MFA regression checks.
 
-The guard deliberately accepts no identity, role, or MFA values from request bodies or arbitrary headers. The OIDC provider must issue a signed `roles` claim (or configure another exact role-claim name) and an MFA assurance `acr` value.
+The guard deliberately accepts no identity, role, or MFA values from request bodies or arbitrary headers. The OIDC provider must issue signed server-managed roles and an active-account claim (or configure exact dot-paths/values in the verifier), plus a signed MFA assurance claim. For Supabase Auth, roles and account status should be stored in server-managed `app_metadata`, not user-editable `user_metadata`; configure `app_metadata.roles` and `app_metadata.account_status`. For tokens with multiple audiences, `azp` must equal the configured API audience. RS256 and ES256 are supported.
 
 ## Required server-only configuration
 
@@ -19,7 +19,11 @@ Configure these values in the **admin Vercel project only**:
 - `ADMIN_OIDC_ISSUER`: exact `iss` claim, including trailing slash if the provider uses one.
 - `ADMIN_OIDC_AUDIENCE`: exact API audience.
 - `ADMIN_OIDC_JWKS_URL`: provider's HTTPS JWKS endpoint.
-- `ADMIN_OIDC_MFA_ACR`: exact `acr` value issued only after the required MFA ceremony.
+- `ADMIN_OIDC_ROLE_CLAIM`: dot-path to the server-managed roles claim (default `roles`).
+- `ADMIN_OIDC_ACCOUNT_STATUS_CLAIM`: dot-path to the server-managed account status claim (default `account_status`).
+- `ADMIN_OIDC_ACTIVE_VALUE`: required active-account value (default `active`).
+- `ADMIN_OIDC_MFA_CLAIM`: dot-path to the MFA assurance claim (default `acr`).
+- `ADMIN_OIDC_MFA_VALUE`: exact assurance value issued only after the required MFA ceremony (e.g. `aal2` for Supabase Auth).
 
 Construct the verifier once in the admin server runtime:
 
@@ -31,7 +35,11 @@ const verifier = createOidcVerifier({
   issuer: process.env.ADMIN_OIDC_ISSUER,
   audience: process.env.ADMIN_OIDC_AUDIENCE,
   jwksUrl: process.env.ADMIN_OIDC_JWKS_URL,
-  mfaAcr: process.env.ADMIN_OIDC_MFA_ACR
+  roleClaim: process.env.ADMIN_OIDC_ROLE_CLAIM,
+  accountStatusClaim: process.env.ADMIN_OIDC_ACCOUNT_STATUS_CLAIM,
+  accountActiveValue: process.env.ADMIN_OIDC_ACTIVE_VALUE,
+  mfaClaim: process.env.ADMIN_OIDC_MFA_CLAIM,
+  mfaValue: process.env.ADMIN_OIDC_MFA_VALUE
 });
 const requireAdminPermission = createAdminGuard(verifier);
 ```
