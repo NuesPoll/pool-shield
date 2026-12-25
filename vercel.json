@@ -6,7 +6,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; object-src 'none'; upgrade-insecure-requests; script-src 'self' https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://www.gstatic.com; connect-src 'self' https://*.googleapis.com https://*.firebaseapp.com https://*.google.com https://*.gstatic.com https://*.recaptcha.net; frame-src https://www.google.com https://www.recaptcha.net; frame-ancestors 'none'; worker-src 'self' blob'; base-uri 'none'; form-action 'self'"
+          "value": "default-src 'self'; object-src 'none'; upgrade-insecure-requests; script-src 'self' https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://www.gstatic.com; connect-src 'self' https://*.googleapis.com https://*.firebaseapp.com https://*.google.com https://*.gstatic.com https://*.recaptcha.net; frame-src https://www.google.com https://www.recaptcha.net; frame-ancestors 'none'; worker-src 'self' blob:; base-uri 'none'; form-action 'self'"
         },
         {
           "key": "X-Content-Type-Options",
@@ -39,4 +39,4 @@
       ]
     }
   ]
-}
+}\n
