@@ -80,7 +80,7 @@ try {
     const result = historicalVarCvar({ returns: [-0.10, -0.05, 0, 0.01, 0.02], alpha: 0.4 });
     assert.equal(result.quantileReturn, -0.05);
     assert.equal(result.varLoss, 0.05);
-    assert.equal(result.cvarLoss, 0.075);
+    assert.ok(Math.abs(result.cvarLoss - 0.075) < 1e-12);
     assert.equal(result.tailObservations, 2);
   });
 
