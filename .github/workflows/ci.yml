@@ -18,6 +18,10 @@ jobs:
         run: npm install --ignore-scripts --no-audit --no-fund
       - name: Unit and API tests
         run: npm test && node tests/api.js
+      - name: Install admin dependencies
+        run: npm install --prefix admin --ignore-scripts --no-audit --no-fund
+      - name: Admin API tests
+        run: npm test --prefix admin
       - name: Server and security syntax
         run: |
           node --check server.js
@@ -39,6 +43,9 @@ jobs:
           node --check lib/admin/audit-store.js
           node --check lib/admin/audited-mutation.js
           node --check admin/api/session.js
+          node --check admin/api/audit.js
+          node --check admin/lib/admin/audit-store.js
+          node --check admin/lib/admin/audit-db.js
           node --check admin/lib/admin/authorization.js
           node --check admin/lib/admin/oidc.js
           node --check admin/lib/admin/route-guard.js
