@@ -62,6 +62,24 @@ async function invoke(query = {}, method = "GET") {
     } finally { global.fetch = originalFetch; }
   });
 
+
+  await test("history route forwards only documented timeframe parameters", async () => {
+    const originalFetch = global.fetch;
+    let requested;
+    global.fetch = async (url) => {
+      requested = url;
+      return { ok: true, json: async () => ({ data: [{ timestamp: 100, close: 2 }] }) };
+    };
+    try {
+      const res = await invoke({ address: ADDRESS, view: "ohlcv", timeframe: "1h", start_time: "100", end_time: "200", extra: "ignored" });
+      assert.equal(res.statusCode, 200);
+      assert.match(requested, /timeframe=1h/);
+      assert.match(requested, /start_time=100/);
+      assert.match(requested, /end_time=200/);
+      assert.doesNotMatch(requested, /extra/);
+    } finally { global.fetch = originalFetch; }
+  });
+
   await test("rejects unknown views and views without an address", async () => {
     assert.equal((await invoke({ view: "admin" })).statusCode, 400);
     assert.equal((await invoke({ address: ADDRESS, view: "admin" })).statusCode, 400);
