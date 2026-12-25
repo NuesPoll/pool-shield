@@ -1,21 +1,73 @@
-// Local server: node server.js  ->  http://localhost:3000   (needs Node 18+)
-const http = require("http"), fs = require("fs"), path = require("path");
-const handler = require("./api/scan");
-const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
-const root = path.join(__dirname, "public");
-http.createServer((req, res) => {
-  let u;
-  try { u = new URL(req.url, "http://localhost"); } catch { res.statusCode = 400; return res.end("Bad request"); }
+// Local server: node server.js -> http://localhost:3000 (Node 22.x)
+"use strict";
+
+const http = require("node:http");
+const fs = require("node:fs");
+const path = require("node:path");
+const scanHandler = require("./api/scan");
+const openLpPoolsHandler = require("./api/openlp/pools");
+
+const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png" };
+const root = path.resolve(__dirname, "public");
+
+function parseQuery(searchParams) {
+  const query = Object.create(null);
+  for (const [key, value] of searchParams) {
+    if (Object.prototype.hasOwnProperty.call(query, key)) {
+      query[key] = Array.isArray(query[key]) ? [...query[key], value] : [query[key], value];
+    } else {
+      query[key] = value;
+    }
+  }
+  return query;
+}
+
+function attachResponseHelpers(res) {
+  res.status = (code) => { res.statusCode = code; return res; };
+  res.json = (value) => {
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.end(JSON.stringify(value));
+    return res;
+  };
+}
+
+const server = http.createServer((req, res) => {
+  let url;
+  try { url = new URL(req.url, "http://localhost"); }
+  catch { res.statusCode = 400; return res.end("Bad request"); }
+
   res.setHeader("X-Content-Type-Options", "nosniff");
-  if (u.pathname === "/api/scan") {
-    req.query = Object.fromEntries(u.searchParams);
-    res.status = (c) => { res.statusCode = c; return res; };
-    res.json = (o) => { res.setHeader("content-type", "application/json"); res.end(JSON.stringify(o)); };
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+
+  if (url.pathname === "/api/scan" || url.pathname === "/api/openlp/pools") {
+    req.query = parseQuery(url.searchParams);
+    attachResponseHelpers(res);
+    const handler = url.pathname === "/api/scan" ? scanHandler : openLpPoolsHandler;
     return handler(req, res);
   }
-  let f = path.join(root, u.pathname === "/" ? "index.html" : u.pathname);
-  if (!fs.existsSync(f) && fs.existsSync(f + ".html")) f += ".html";
-  if (!f.startsWith(root + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { res.statusCode = 404; return res.end("Not found"); }
-  res.setHeader("content-type", types[path.extname(f)] || "text/plain");
-  fs.createReadStream(f).pipe(res);
-}).listen(3000, () => console.log("Pool Shield running at http://localhost:3000"));
+
+  let filePath = path.resolve(root, "." + decodeURIComponent(url.pathname));
+  if (url.pathname === "/") filePath = path.join(root, "index.html");
+  if (!filePath.startsWith(root + path.sep) || !fs.existsSync(filePath)) {
+    res.statusCode = 404;
+    return res.end("Not found");
+  }
+  let stat;
+  try { stat = fs.statSync(filePath); } catch { res.statusCode = 404; return res.end("Not found"); }
+  if (!stat.isFile()) { res.statusCode = 404; return res.end("Not found"); }
+
+  res.setHeader("Content-Type", types[path.extname(filePath).toLowerCase()] || "application/octet-stream");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  fs.createReadStream(filePath).on("error", () => {
+    if (!res.headersSent) res.statusCode = 500;
+    res.end();
+  }).pipe(res);
+});
+
+if (require.main === module) {
+  server.listen(Number(process.env.PORT) || 3000, () => {
+    console.log("Pool Shield running on port " + (Number(process.env.PORT) || 3000));
+  });
+}
+
+module.exports = { server, parseQuery };
