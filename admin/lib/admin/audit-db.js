@@ -3,7 +3,7 @@
 const { Pool } = require("pg");
 
 const EXPECTED_USER = "pool_shield_audit_writer.chmcffyffulijnsgcnzd";
-const POOLER_HOST_SUFFIX = ".pooler.supabase.com";
+const EXPECTED_HOST = "aws-0-us-east-1.pooler.supabase.com";
 let singleton = null;
 
 function parseAuditDatabaseUrl(value) {
@@ -14,7 +14,7 @@ function parseAuditDatabaseUrl(value) {
     throw new Error("Audit database must use PostgreSQL.");
   }
   const hostname = url.hostname.toLowerCase();
-  if (!hostname.endsWith(POOLER_HOST_SUFFIX) || url.username !== EXPECTED_USER ||
+  if (hostname !== EXPECTED_HOST || url.username !== EXPECTED_USER ||
       !url.password || url.pathname !== "/postgres") {
     throw new Error("Audit database must use the restricted Pool Shield Supabase session-pooler role.");
   }
