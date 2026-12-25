@@ -1,15 +1,6 @@
--- Dedicated runtime identity for the Pool Shield admin audit API.
--- Password is managed separately in Supabase and is never stored in migrations.
-DO $$
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'pool_shield_audit_writer') THEN
-    CREATE ROLE pool_shield_audit_writer;
-  END IF;
-END
-$$;
-
-ALTER ROLE pool_shield_audit_writer
-  WITH LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+-- Idempotent grants and RLS policies for the dashboard-provisioned audit role.
+-- The role password and LOGIN capability are managed in Supabase Dashboard,
+-- not in migrations. This migration never alters role attributes or credentials.
 
 GRANT USAGE ON SCHEMA public TO pool_shield_audit_writer;
 
@@ -29,5 +20,5 @@ CREATE POLICY audit_writer_insert_events
   FOR INSERT TO pool_shield_audit_writer
   WITH CHECK (true);
 
-COMMENT ON ROLE pool_shield_audit_writer IS
-  'Pool Shield admin audit API runtime identity; SELECT and INSERT only on public.admin_audit_events.';
+COMMENT ON TABLE public.admin_audit_events IS
+  'Pool Shield append-only, hash-chained administrative audit events. Backend-only; restricted runtime role has SELECT and INSERT only.';
