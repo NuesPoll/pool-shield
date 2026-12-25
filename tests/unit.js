@@ -150,7 +150,7 @@ async function t(name, fn) { try { await fn(); pass++; console.log("PASS", name)
   });
   await t("zero reported supply gives unknown shares, not a false 0%", async () => {
     mock({ mint: { supply: "0" }, holders: small() }); const r = await scan(MINT);
-    assert.strictEqual(get(r, "top1").status, "unknown"); assert.ok(!get(r, "top10"));
+    assert.strictEqual(get(r, "top1").status, "unknown"); assert.strictEqual(get(r, "top10").status, "unknown");
     assert.strictEqual(r.holders[0].pct, null); assert.ok(r.holders[0].amount > 0);
   });
   await t("market cap is estimated from price and supply when the provider has none", async () => {
