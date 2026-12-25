@@ -180,18 +180,86 @@ button{background:var(--action);color:var(--on-action)}button:hover{background:v
 #demo-toggle{margin-top:14px}#demo-panel fieldset{border:1px solid var(--line);border-radius:8px;padding:12px}#demo-panel details{border-top:1px solid var(--line)}#demo-panel summary{font-weight:600}
 .print-report{display:none}@media print{@page{margin:14mm}body{background:white!important;color:#17271e!important}body> :not(.print-report){display:none!important}.print-report{display:block!important;font:10pt/1.35 system-ui,sans-serif;overflow-wrap:anywhere}.print-report h1{font-size:19pt}.print-report h2{font-size:14pt}.print-report h3{font-size:11pt;break-after:avoid}.print-report p{margin:5pt 0}.print-holder{break-inside:avoid;margin:3pt 0}.print-holder progress{display:block;width:100%;height:6pt;accent-color:#286b48}}
 .holder-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.85rem;font-variant-numeric:tabular-nums}.holder-table th,.holder-table td{text-align:left;padding:10px 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.holder-table thead th{color:var(--muted);font-weight:600}.holder-table th:first-child{width:9%}.holder-table th:nth-child(2){width:34%}.holder-table th:nth-child(3){width:27%}.holder-table td:last-child,.holder-table th:last-child{text-align:right}.holder-table a{color:var(--aqua)}
+
+/* First-class liquidity-pool workspace. Scoped to avoid changing scanner styling. */
+.lp-explorer{color:var(--deep)}
+.lp-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:2px 0 20px}
+.lp-heading h1{font-size:clamp(1.8rem,4vw,2.65rem);letter-spacing:-.055em;margin:5px 0}
+.lp-heading p{max-width:64ch;color:var(--muted);margin:0;font-size:.96rem}
+.lp-eyebrow{font-size:.72rem;font-weight:800;letter-spacing:.12em;color:var(--aqua)}
+.lp-mode{flex:none;border:1px solid var(--line);border-radius:999px;padding:6px 10px;background:var(--surface);color:var(--muted);font-size:.68rem;font-weight:800;letter-spacing:.08em}
+.lp-filters{display:grid;grid-template-columns:minmax(190px,1.6fr) repeat(3,minmax(110px,.7fr)) auto;gap:9px;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:13px}
+.lp-field label{display:block;font-size:.72rem;font-weight:700;color:var(--muted);margin:0 0 5px}
+.lp-field input,.lp-field select{width:100%;min-width:0;min-height:42px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--tile);color:var(--deep);font:inherit;font-size:.84rem}
+.lp-filters button,.lp-pagination button{align-self:end;min-height:42px;padding:9px 14px;border:0;border-radius:8px;background:var(--action);color:var(--on-action);font:inherit;font-size:.82rem;font-weight:750;cursor:pointer}
+.lp-filters button:disabled,.lp-pagination button:disabled{opacity:.5;cursor:wait}
+.lp-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 22px}
+.lp-metrics article{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.lp-metrics small{display:block;color:var(--muted);font-size:.72rem;font-weight:650}
+.lp-metrics strong{display:block;margin-top:3px;font-size:1.12rem;letter-spacing:-.025em}
+.lp-results-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 10px}
+.lp-results-heading h2{font-size:1.15rem;margin:0;letter-spacing:-.03em}
+.lp-results-heading span{font-size:.72rem;color:var(--muted);text-align:right}
+.lp-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lp-results .pool{min-width:0;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.lp-results .pool-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.lp-results .pair{font-size:.95rem;font-weight:800;overflow-wrap:anywhere}
+.lp-results .address{font: .68rem ui-monospace,monospace;color:var(--muted);overflow-wrap:anywhere;margin-top:4px}
+.lp-results .chip{flex:none;border-radius:999px;padding:4px 8px;background:var(--tile);color:var(--aqua);font-size:.68rem;font-weight:750}
+.lp-results .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0}
+.lp-results .stats div{min-width:0;padding:8px;background:var(--tile);border-radius:7px}
+.lp-results .stats small{display:block;color:var(--muted);font-size:.63rem}
+.lp-results .stats b{font-size:.83rem;overflow-wrap:anywhere}
+.lp-results .pool-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px;color:var(--muted);font-size:.68rem}
+.lp-results .pool-foot a{color:var(--aqua);font-weight:750;text-decoration:none}
+.lp-results .bin-controls{display:flex;justify-content:flex-end;margin-top:9px}
+.lp-results .bin-controls button{padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--tile);color:var(--aqua);font-size:.72rem;font-weight:700}
+.lp-results .bin-result{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--tile);overflow:hidden}
+.lp-results .bin-warning{font-size:.68rem;color:var(--muted)}
+.lp-results .bin-row{display:grid;grid-template-columns:60px repeat(3,minmax(0,1fr));gap:6px;padding:6px;margin:4px 0;background:var(--surface);border-radius:5px;font: .62rem ui-monospace,monospace;overflow-wrap:anywhere}
+.lp-results .bin-note{font-size:.67rem;color:var(--muted)}
+.lp-notice{grid-column:1/-1;padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--muted);text-align:center}
+.lp-notice.error{color:var(--bad)}
+.lp-pagination{display:flex;justify-content:center;align-items:center;gap:14px;margin:18px 0}
+.lp-pagination button{min-height:36px;padding:7px 12px;font-size:.74rem}
+.lp-pagination span{font-size:.76rem;color:var(--muted)}
+.lp-disclaimer{max-width:80ch;margin:18px 0;color:var(--muted);font-size:.73rem}
+@media(max-width:760px){.lp-heading{display:block;margin-bottom:14px}.lp-mode{display:inline-block;margin-top:10px}.lp-filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:11px}.lp-search{grid-column:1/-1}.lp-filters button{grid-column:1/-1;width:100%}.lp-metrics{gap:7px;margin:11px 0 18px}.lp-metrics article{padding:10px}.lp-metrics strong{font-size:.96rem}.lp-results{grid-template-columns:1fr}.lp-results .pool{padding:14px}.lp-results .stats{grid-template-columns:repeat(3,minmax(0,1fr))}.lp-results-heading{align-items:flex-start}.lp-results-heading span{max-width:48%;font-size:.66rem}}
+@media(max-width:390px){.lp-results .stats{gap:5px}.lp-results .stats div{padding:7px 5px}.lp-results .stats b{font-size:.75rem}.lp-results .bin-row{grid-template-columns:52px repeat(3,minmax(0,1fr));font-size:.56rem}}
 </style>
 </head>
 <body class="workspace">
 <nav class="workspace-nav" aria-label="Main navigation">
 <div class="nav-brand">Pool Shield</div>
+<button type="button" data-view="lp" aria-label="Liquidity pools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 12l9 4 9-4"/><path d="M3 17l9 4 9-4"/></svg><span data-copy="lp">LP</span></button>
 <button type="button" data-view="scanner" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4M4 12h16"/></svg><span data-copy="scanner">Scanner</span></button>
 <button type="button" data-view="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v5l3 2"/></svg><span data-copy="history">History</span></button>
 <button type="button" data-view="learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v15M3 4h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5v14h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3z"/></svg><span data-copy="learn">Learn</span></button>
-<a href="/pools.html" class="nav-external"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 12l9 4 9-4"/><path d="M3 17l9 4 9-4"/></svg><span>Pool Explorer</span></a>
 </nav>
 <main>
 <div class="top" role="group" aria-label="Display preferences"><select id="theme-choice" aria-label="Color theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select><button id="en" type="button">English</button><button id="pcm" type="button">Pidgin</button></div>
+<section id="lp-panel" class="lp-explorer" hidden aria-labelledby="lp-title">
+  <div class="lp-heading">
+    <div><div class="lp-eyebrow">SOLANA · METEORA DLMM</div><h1 id="lp-title">Liquidity pools</h1><p>Explore pool liquidity, trading activity and active-bin observations before researching a liquidity strategy.</p></div>
+    <span class="lp-mode">READ-ONLY DATA</span>
+  </div>
+  <form class="lp-filters" id="filters">
+    <div class="lp-field lp-search"><label for="query">Search pool or token</label><input id="query" maxlength="120" placeholder="Pool address or token name"></div>
+    <div class="lp-field"><label for="sort">Sort by</label><select id="sort"><option value="volume">24h volume</option><option value="liquidity">Liquidity</option><option value="fees">Fees</option></select></div>
+    <div class="lp-field"><label for="pageSize">Results</label><select id="pageSize"><option>10</option><option selected>20</option><option>50</option></select></div>
+    <div class="lp-field"><label for="binWindow">Bins each side</label><select id="binWindow"><option value="">Choose window</option><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="50">50</option></select></div>
+    <button id="search" type="submit">Explore pools</button>
+  </form>
+  <div class="lp-metrics" aria-label="Pool explorer overview">
+    <article><small>Pools returned</small><strong id="count">—</strong></article>
+    <article><small>Data source</small><strong>Meteora API</strong></article>
+    <article><small>Mode</small><strong>Read-only</strong></article>
+  </div>
+  <div class="lp-results-heading"><h2>Pool discovery</h2><span id="status" role="status" aria-live="polite">Waiting for data</span></div>
+  <section id="results" class="lp-results" aria-live="polite"><div class="lp-notice">Loading public pool data…</div></section>
+  <div class="lp-pagination"><button id="prev" type="button" disabled>Previous</button><span id="pageLabel">Page 1</span><button id="next" type="button" disabled>Next</button></div>
+  <p class="lp-disclaimer">Pool data may be delayed, incomplete or unavailable. Liquidity and volume can change rapidly. This explorer does not calculate net LP returns, verify token safety or execute transactions. Always verify pool state on-chain before relying on it.</p>
+</section>
 <section id="scanner-panel" aria-label="Scanner"><div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><h1>Pool Shield</h1></div>
 <p class="tagline" id="tagline"></p><p class="lead" id="lead"></p>
 <div class="trust"><span id="t1"></span><span id="t2"></span><span id="t3"></span></div>
@@ -235,6 +303,7 @@ button{background:var(--action);color:var(--on-action)}button:hover{background:v
 <script defer src="/firebase-config.js"></script>
 <script defer src="/app.js"></script>
 <script defer src="/theme.js"></script>
+<script defer src="/pools.js"></script>
 <script defer src="/workspace.js"></script>
 <script type="module" src="/ai.js"></script>
 </body>
