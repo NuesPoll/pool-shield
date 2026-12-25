@@ -63,7 +63,7 @@ async function invoke(query = {}, method = "GET") {
   });
 
 
-  await test("history route forwards only documented timeframe parameters", async () => {
+  await test("history route forwards only documented OHLCV parameters", async () => {
     const originalFetch = global.fetch;
     let requested;
     global.fetch = async (url) => {
@@ -71,11 +71,11 @@ async function invoke(query = {}, method = "GET") {
       return { ok: true, json: async () => ({ data: [{ timestamp: 100, close: 2 }] }) };
     };
     try {
-      const res = await invoke({ address: ADDRESS, view: "ohlcv", timeframe: "1h", start_time: "100", end_time: "200", extra: "ignored" });
+      const res = await invoke({ address: ADDRESS, view: "ohlcv", resolution: "1h", from: "100", to: "200", extra: "ignored" });
       assert.equal(res.statusCode, 200);
-      assert.match(requested, /timeframe=1h/);
-      assert.match(requested, /start_time=100/);
-      assert.match(requested, /end_time=200/);
+      assert.match(requested, /resolution=1h/);
+      assert.match(requested, /from=100/);
+      assert.match(requested, /to=200/);
       assert.doesNotMatch(requested, /extra/);
     } finally { global.fetch = originalFetch; }
   });
