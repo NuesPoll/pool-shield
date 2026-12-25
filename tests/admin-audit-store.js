@@ -1,7 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
-const { appendAdminAuditEvent, verifyAdminAuditChain } = require("../lib/admin/audit-store");
+const { appendAdminAuditEvent, verifyAdminAuditChain, normalizeInput } = require("../lib/admin/audit-store");
 
 class FakePg {
   constructor() { this.rows = []; this.commands = []; this.clock = new Date("2026-12-25T10:00:00.000Z"); }
@@ -26,6 +26,16 @@ class FakePg {
 }
 
 (async () => {
+  const craftedMetadata = JSON.parse('{"__proto__":{"polluted":true},"constructor":{"safe":true}}');
+  const normalized = normalizeInput({
+    actorSubject: "admin-1", action: "audit:test", target: "metadata:test",
+    outcome: "success", requestId: "req-prototype", metadata: craftedMetadata
+  });
+  assert.equal(Object.prototype.hasOwnProperty.call(normalized.metadata, "__proto__"), true);
+  assert.equal(normalized.metadata.__proto__.polluted, true);
+  assert.equal(Object.prototype.polluted, undefined);
+  assert.equal(Object.prototype.hasOwnProperty.call(normalized.metadata, "constructor"), true);
+
   const db = new FakePg();
   const first = await appendAdminAuditEvent(db, {
     actorSubject: "admin-1", action: "risk:manage", target: "pool:abc",
