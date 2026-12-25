@@ -40,7 +40,7 @@ Complete these settings in the Supabase dashboard for Camel Fence:
 2. Set the access-token lifetime to 900 seconds or less so token lifetime and verifier policy agree.
 3. Enable and require MFA for all administrative accounts. Sensitive permissions require `aal2`.
 4. Provision only named administrators. Set server-managed `app_metadata` values such as:
-   - `roles: ["platform_admin"]` for the platform administrator (use only the minimum required role).
+   - `roles: ["super_admin"]` for the platform administrator (use only the minimum required role).
    - `account_status: "active"`.
 5. Never put roles, account status, or authorization flags in `user_metadata`.
 6. Test a normal user, a disabled account, a missing-role account, and an MFA-not-complete session. All must be denied by the admin API.
