@@ -60,7 +60,7 @@ assert.equal(typeof solanaWeb3.PublicKey, "function");
     rightBins: 1,
     cluster: "mainnet-beta",
     sdk,
-    kit
+    web3
   });
   assert.equal(valid.readOnly, true);
   assert.equal(valid.tokenXDecimals, 6);
