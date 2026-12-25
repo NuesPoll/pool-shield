@@ -44,7 +44,7 @@ class FakePg {
   db.rows[0].metadata.after = 99;
   const broken = await verifyAdminAuditChain(db);
   assert.equal(broken.valid, false);
-  assert.equal(broken.failedAt, 1);
+  assert.equal(broken.failedAt, "1");
   assert.equal(broken.reason, "event_hash_mismatch");
 
   await assert.rejects(() => appendAdminAuditEvent(db, {
