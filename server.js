@@ -64,10 +64,6 @@ const server = http.createServer((req, res) => {
   }).pipe(res);
 });
 
-if (require.main === module) {
-  server.listen(Number(process.env.PORT) || 3000, () => {
-    console.log("Pool Shield running on port " + (Number(process.env.PORT) || 3000));
-  });
-}
-
-module.exports = { server, parseQuery };
+server.listen(Number(process.env.PORT) || 3000, () => {
+  console.log("Pool Shield running on port " + (Number(process.env.PORT) || 3000));
+});
