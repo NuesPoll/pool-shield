@@ -10,7 +10,7 @@ Admin API handlers must also verify a signed OIDC access token and enforce a per
 - `lib/admin/route-guard.js`: bearer-token authentication followed by the deny-by-default RBAC and MFA policy in `lib/admin/authorization.js`.
 - `tests/admin-oidc.js`: cryptographic verification, expiry, audience, signature, role, bearer-token and MFA regression checks.
 
-The guard deliberately accepts no identity, role, or MFA values from request bodies or arbitrary headers. The OIDC provider must issue a signed `roles` claim (or configure another exact role-claim name) and an MFA assurance `acr` value.
+The guard deliberately accepts no identity, role, or MFA values from request bodies or arbitrary headers. The OIDC provider must issue a signed `roles` claim (or configure another exact role-claim name) and a signed MFA assurance claim. RS256 and ES256 are supported.
 
 ## Required server-only configuration
 
@@ -19,7 +19,7 @@ Configure these values in the **admin Vercel project only**:
 - `ADMIN_OIDC_ISSUER`: exact `iss` claim, including trailing slash if the provider uses one.
 - `ADMIN_OIDC_AUDIENCE`: exact API audience.
 - `ADMIN_OIDC_JWKS_URL`: provider's HTTPS JWKS endpoint.
-- `ADMIN_OIDC_MFA_ACR`: exact `acr` value issued only after the required MFA ceremony.
+- `ADMIN_OIDC_MFA_CLAIM`: claim containing the MFA assurance value (default `acr`).\n- `ADMIN_OIDC_MFA_VALUE`: exact assurance value issued only after the required MFA ceremony (e.g. `aal2` for Supabase Auth).
 
 Construct the verifier once in the admin server runtime:
 
@@ -31,7 +31,7 @@ const verifier = createOidcVerifier({
   issuer: process.env.ADMIN_OIDC_ISSUER,
   audience: process.env.ADMIN_OIDC_AUDIENCE,
   jwksUrl: process.env.ADMIN_OIDC_JWKS_URL,
-  mfaAcr: process.env.ADMIN_OIDC_MFA_ACR
+  mfaClaim: process.env.ADMIN_OIDC_MFA_CLAIM,\n  mfaValue: process.env.ADMIN_OIDC_MFA_VALUE
 });
 const requireAdminPermission = createAdminGuard(verifier);
 ```
