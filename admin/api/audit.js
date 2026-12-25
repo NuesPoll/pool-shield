@@ -76,9 +76,8 @@ function createAuditHandler(options = {}) {
             ORDER BY event_number DESC LIMIT $1`;
       const params = query.before ? [query.before, query.limit] : [query.limit];
       const result = await pool.query(sql, params);
-      const requestHeader = req.headers && req.headers["x-request-id"];
-      const requestId = typeof requestHeader === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(requestHeader)
-        ? requestHeader : crypto.randomUUID();
+      // Never trust a caller-supplied correlation ID as an audit identity.
+      const requestId = crypto.randomUUID();
       client = await pool.connect();
       await appendAdminAuditEvent(client, {
         actorSubject: principal.subject,
