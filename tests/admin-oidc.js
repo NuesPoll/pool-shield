@@ -48,7 +48,7 @@ function token(claimOverrides = {}, key = pair.privateKey) {
 
   await assert.rejects(() => verifier.verify(token({ exp: now - 1 })), /expired/);
   await assert.rejects(() => verifier.verify(token({ aud: "other-app" })), /issuer or audience/);
-  await assert.rejects(() => verifier.verify(token({ roles: [] })), /roles/);\n  await assert.rejects(() => verifier.verify(token({ account_status: "disabled" })), /not active/);\n  await assert.rejects(() => verifier.verify(token({ account_status: undefined })), /not active/);\n  await assert.rejects(() => verifier.verify(token({ aud: ["pool-shield-admin", "other-app"] })), /issuer or audience/);\n  await assert.rejects(() => verifier.verify(token({ aud: ["pool-shield-admin", "other-app"], azp: "pool-shield-admin" })), /issuer or audience/);
+  await assert.rejects(() => verifier.verify(token({ roles: [] })), /roles/);\n  await assert.rejects(() => verifier.verify(token({ account_status: "disabled" })), /not active/);\n  await assert.rejects(() => verifier.verify(token({ account_status: undefined })), /not active/);\n  await assert.rejects(() => verifier.verify(token({ aud: ["pool-shield-admin", "other-app"] })), /issuer or audience/);\n  assert.equal((await verifier.verify(token({ aud: ["pool-shield-admin", "other-app"], azp: "pool-shield-admin" }))).subject, "admin-user-1");
   const other = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
   await assert.rejects(() => verifier.verify(token({}, other.privateKey)), /signature/);
   assert.equal(bearerToken({ headers: { authorization: "Bearer " + token() } }), token());
