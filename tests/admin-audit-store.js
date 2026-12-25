@@ -35,8 +35,8 @@ class FakePg {
     actorSubject: "admin-2", action: "users:support", target: "user:xyz",
     outcome: "denied", requestId: "req-2", sourceIpHash: "a".repeat(64), metadata: { reason: "mfa_required" }
   });
-  assert.equal(first.eventNumber, 1);
-  assert.equal(second.eventNumber, 2);
+  assert.equal(first.eventNumber, "1");
+  assert.equal(second.eventNumber, "2");
   assert.notEqual(first.eventHash, second.eventHash);
   assert.ok(db.commands.includes("SELECT pg_advisory_xact_lock($1)"));
   assert.deepEqual(await verifyAdminAuditChain(db), { valid: true, checked: 2, headHash: second.eventHash });
