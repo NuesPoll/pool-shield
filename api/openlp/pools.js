@@ -38,6 +38,14 @@ module.exports = async (req, res) => {
     return res.status(405).json({ error: "Method not allowed." });
   }
 
+  const q = req.query || {};
+  const scalarKeys = ["address", "view", "resolution", "from", "to", "page", "pageSize", "query", "sortBy", "filterBy"];
+  for (const key of scalarKeys) {
+    if (q[key] !== undefined && typeof q[key] !== "string") {
+      return res.status(400).json({ error: "Invalid " + key + " parameter." });
+    }
+  }
+
   const forwarded = process.env.VERCEL ? req.headers["x-vercel-forwarded-for"] : null;
   const ip = String(forwarded || req.socket?.remoteAddress || "unknown").split(",")[0].trim().slice(0, 128);
   if (isRateLimited(ip)) {
