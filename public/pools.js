@@ -1,7 +1,7 @@
 "use strict";
 (() => {
   const $ = (id) => document.getElementById(id);
-  const state = { page: 1, pageSize: 20, query: "", sortBy: "volume", loading: false };
+  const state = { page: 1, pageSize: 20, query: "", sortBy: "volume", loading: false, binWindow: "" };
   const fmt = (value) => {
     const n = Number(value);
     if (!Number.isFinite(n)) return "—";
