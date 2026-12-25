@@ -20,11 +20,23 @@ test("every admin API route has an explicit server-side authorization boundary",
   const routes = collectJavaScript(apiRoot);
   assert.ok(routes.length > 0, "admin API route inventory must not be empty");
   for (const route of routes) {
+    const relative = path.relative(apiRoot, route).split(path.sep).join("/");
     const source = fs.readFileSync(route, "utf8");
+
+    // Public bootstrap config is needed before a user can authenticate. It may
+    // expose only the fixed Supabase project URL and publishable client key.
+    if (relative === "config.js") {
+      assert.match(source, /req\.method !== "GET"/, "config.js must be GET-only");
+      assert.match(source, /ADMIN_SUPABASE_PUBLISHABLE_KEY/, "config.js must expose only a publishable key");
+      assert.match(source, /chmcffyffulijnsgcnzd\.supabase\.co/, "config.js must pin the trusted Supabase origin");
+      assert.doesNotMatch(source, /service_role|secret_key|ADMIN_DATABASE_URL/i, "config.js must never expose server secrets");
+      continue;
+    }
+
     assert.match(
       source,
       /createAdminGuard|authorizeAdmin/,
-      path.relative(apiRoot, route) + " must enforce the trusted admin authorization layer"
+      relative + " must enforce the trusted admin authorization layer"
     );
   }
 });
