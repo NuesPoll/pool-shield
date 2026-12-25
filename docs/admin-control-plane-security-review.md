@@ -4,7 +4,7 @@
 
 The separate `pool-shield` Vercel project has Vercel SSO protection enabled for all deployments. The public application is a separate Vercel project and does not host the admin control plane.
 
-The admin interface is currently read-only. No endpoint is enabled to change risk settings, billing records, users, protocol configuration or wallet state.
+The admin interface is currently read-only. `GET /api/session` verifies a configured OIDC bearer token and returns a minimal session identity. No endpoint is enabled to change risk settings, billing records, users, protocol configuration or wallet state.
 
 ## Security foundations in this branch
 
