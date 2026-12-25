@@ -25,6 +25,9 @@ jobs:
           node --check api/openlp/pools.js
           node --check lib/scan.js
           node --check lib/openlp/meteora.js
+          node --check lib/solana/rpc-client.js
+          node --check lib/solana/rpc-fetch-adapter.js
+          node --check tests/solana-rpc-integration.js
           node --check lib/openlp/analytics.js
           node --check lib/openlp/bin-snapshot.js
       - name: Browser JavaScript syntax
