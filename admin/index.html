@@ -11,7 +11,43 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
-<div class="app-shell">
+<section class="auth-gate" id="auth-gate" aria-labelledby="auth-title">
+  <div class="auth-card">
+    <a class="brand auth-brand" href="/" aria-label="Pool Shield admin sign-in">
+      <span class="brand-mark" aria-hidden="true">P</span>
+      <span class="brand-name">POOL<span>SHIELD</span><small>PLATFORM CONTROL</small></span>
+    </a>
+    <div class="eyebrow auth-eyebrow">RESTRICTED ADMINISTRATION</div>
+    <h1 id="auth-title">Secure sign in</h1>
+    <p class="auth-intro">Authenticate with your invited administrator account. A verified authenticator factor is required before the control plane can open.</p>
+    <form id="admin-login-form" autocomplete="on">
+      <label for="admin-email">Administrator email</label>
+      <input id="admin-email" name="email" type="email" autocomplete="username" inputmode="email" required>
+      <label for="admin-password">Password</label>
+      <input id="admin-password" name="password" type="password" autocomplete="current-password" required>
+      <div id="mfa-enrollment" class="mfa-panel" hidden>
+        <h2>Set up an authenticator</h2>
+        <p>Scan this QR code with an authenticator app. Keep the setup secret private.</p>
+        <img id="mfa-qr" alt="Authenticator enrollment QR code">
+        <span class="secret-label">Manual setup key</span>
+        <code id="mfa-secret"></code>
+      </div>
+      <div id="mfa-verification" class="mfa-panel" hidden>
+        <label for="admin-totp-code">Authenticator verification code</label>
+        <input id="admin-totp-code" name="totp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" maxlength="8">
+      </div>
+      <p id="auth-status" class="auth-status" role="status" aria-live="polite" hidden></p>
+      <button class="button button-primary auth-submit" id="auth-submit" type="submit">Continue securely</button>
+    </form>
+    <div id="auth-complete" class="auth-complete" hidden>
+      <strong>Multi-factor authentication completed</strong>
+      <p>Your identity is verified. Administrative permissions must still be provisioned by an authorized owner.</p>
+      <button class="button" id="admin-signout" type="button">Sign out</button>
+    </div>
+    <p class="auth-footnote">No wallet keys are requested. Pool Shield administrators cannot sign or move user funds through this console.</p>
+  </div>
+</section>
+<div class="app-shell" hidden>
   <aside class="sidebar" aria-label="Primary navigation">
     <a class="brand" href="#overview" aria-label="Pool Shield admin home">
       <span class="brand-mark">P</span>
@@ -41,6 +77,8 @@
       </div>
       <div class="topbar-actions">
         <span class="environment"><i></i> CONTROL PLANE</span>
+        <span class="admin-identity"><strong id="admin-identity">—</strong><small id="admin-role">—</small></span>
+        <button class="button button-quiet" id="admin-signout" type="button">Sign out</button>
         <button class="button button-quiet" id="refresh-status" type="button">Reload console</button>
       </div>
     </header>
@@ -168,6 +206,7 @@
     <footer><strong>POOL SHIELD ADMIN</strong><span>Non-custodial operations · Secrets stay server-side · All financial records require reconciliation</span></footer>
   </main>
 </div>
+<script src="/auth.js" defer></script>
 <script src="/control-room.js" defer></script>
 </body>
 </html>
