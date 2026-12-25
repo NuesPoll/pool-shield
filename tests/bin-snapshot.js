@@ -1,7 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
-const { readBinWindow, normalizeBinWindow, valueBinWindowUsd, rawAmountToUi } = require("../lib/openlp/bin-snapshot");
+const { readBinWindow, normalizeBinWindow, valueBinWindowUsd, analyzeBinWindow, rawAmountToUi } = require("../lib/openlp/bin-snapshot");
 
 let passed = 0;
 async function test(name, fn) {
@@ -50,6 +50,11 @@ async function test(name, fn) {
     assert.equal(valued.bins[0].liquidityUsd, 5);
     assert.equal(valued.valuation.priceAgeMs, 30_000);
     assert.equal(valued.coverage.complete, false);
+    const report = analyzeBinWindow(valued);
+    assert.equal(report.scope, "observed_active_bin_window");
+    assert.equal(report.effectiveBinCount, 1);
+    assert.equal(report.activeBinLiquidityShare, 1);
+    assert.equal(report.coverageComplete, false);
   });
 
   await test("blocks stale or future price observations", async () => {
@@ -93,6 +98,20 @@ async function test(name, fn) {
       maxAgeMs: 60_000,
       asOfMs: Date.parse("2026-12-25T00:00:30.000Z")
     }), /exceeds supported numeric precision/);
+  });
+
+  await test("refuses distribution metrics without valid per-bin prices", async () => {
+    const snapshot = normalizeBinWindow({
+      activeBin: 7,
+      bins: [{ binId: 7, xAmount: 1n, yAmount: 1n }]
+    }, { tokenXDecimals: 0, tokenYDecimals: 0 });
+    const valued = valueBinWindowUsd(snapshot, {
+      tokenXUsd: 1, tokenYUsd: 1,
+      observedAt: "2026-12-25T00:00:00.000Z",
+      maxAgeMs: 60_000,
+      asOfMs: Date.parse("2026-12-25T00:00:30.000Z")
+    });
+    assert.throws(() => analyzeBinWindow(valued), /analysis failed/);
   });
 
   process.stdout.write("\\n" + passed + " bin snapshot tests passed.\\n");
