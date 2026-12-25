@@ -30,6 +30,8 @@ jobs:
           node --check tests/billing.js
           node --check lib/admin/authorization.js
           node --check tests/admin-authorization.js
+          node --check lib/solana/rpc-client.js
+          node --check tests/solana-rpc.js
       - name: Browser JavaScript syntax
         run: |
           node --check public/theme.js
