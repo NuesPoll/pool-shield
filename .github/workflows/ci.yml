@@ -8,24 +8,28 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Scanner unit tests
-        run: npm test
-      - name: API regression tests
-        run: node tests/api.js
-      - name: Server JavaScript syntax
+      - name: Install (no third-party dependencies)
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Unit and API tests
+        run: npm test && node tests/api.js
+      - name: Server and analytics syntax
         run: |
           node --check server.js
           node --check api/scan.js
+          node --check api/openlp/pools.js
           node --check lib/scan.js
+          node --check lib/openlp/meteora.js
+          node --check lib/openlp/analytics.js
       - name: Browser JavaScript syntax
         run: |
           node --check public/theme.js
           node --check public/workspace.js
           node --check public/app.js
+          node --check public/pools.js
           node --input-type=module --check < public/ai.js
