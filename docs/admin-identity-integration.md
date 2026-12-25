@@ -1,0 +1,51 @@
+# Pool Shield admin identity integration
+
+## Security model
+
+The admin deployment remains protected by Vercel Deployment Protection. That protection is a perimeter control; it is not the application's authorization system.
+
+Admin API handlers must also verify a signed OIDC access token and enforce a permission on every request. The reusable implementation is:
+
+- `lib/admin/oidc.js`: RS256 JWT verification against an HTTPS JWKS endpoint, exact issuer/audience validation, expiry/not-before checks, subject validation, bounded JWKS caching and key rotation refresh.
+- `lib/admin/route-guard.js`: bearer-token authentication followed by the deny-by-default RBAC and MFA policy in `lib/admin/authorization.js`.
+- `tests/admin-oidc.js`: cryptographic verification, expiry, audience, signature, role, bearer-token and MFA regression checks.
+
+The guard deliberately accepts no identity, role, or MFA values from request bodies or arbitrary headers. The OIDC provider must issue a signed `roles` claim (or configure another exact role-claim name) and an MFA assurance `acr` value.
+
+## Required server-only configuration
+
+Configure these values in the **admin Vercel project only**:
+
+- `ADMIN_OIDC_ISSUER`: exact `iss` claim, including trailing slash if the provider uses one.
+- `ADMIN_OIDC_AUDIENCE`: exact API audience.
+- `ADMIN_OIDC_JWKS_URL`: provider's HTTPS JWKS endpoint.
+- `ADMIN_OIDC_MFA_ACR`: exact `acr` value issued only after the required MFA ceremony.
+
+Construct the verifier once in the admin server runtime:
+
+```js
+const { createOidcVerifier } = require("../lib/admin/oidc");
+const { createAdminGuard } = require("../lib/admin/route-guard");
+
+const verifier = createOidcVerifier({
+  issuer: process.env.ADMIN_OIDC_ISSUER,
+  audience: process.env.ADMIN_OIDC_AUDIENCE,
+  jwksUrl: process.env.ADMIN_OIDC_JWKS_URL,
+  mfaAcr: process.env.ADMIN_OIDC_MFA_ACR
+});
+const requireAdminPermission = createAdminGuard(verifier);
+```
+
+Every privileged API handler must call the guard with its narrow permission before reading or mutating protected data. Sensitive permissions require the configured MFA `acr`. A missing or invalid configuration must fail startup rather than bypass verification.
+
+## Provider integration gate
+
+This is a generic OIDC verifier, not a completed connection to a selected identity provider. Before production:
+
+1. Select and configure the identity provider and ensure it issues short-lived signed access tokens for the admin API audience.
+2. Configure role assignment and the MFA assurance claim in the provider.
+3. Use the guard in every admin API handler; add a route inventory test that fails when a handler is unguarded.
+4. Test key rotation, revoked/disabled accounts, session expiry, replay/revocation policy and direct API access.
+5. Keep Vercel Deployment Protection enabled as a second perimeter layer.
+
+No admin mutation API is enabled by this change. Do not create one without applying the guard and a durable audit sink.
