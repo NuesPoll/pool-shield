@@ -1,0 +1,80 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const crypto = require("node:crypto");
+const { createOidcVerifier, bearerToken } = require("../lib/admin/oidc");
+const { createAdminGuard } = require("../lib/admin/route-guard");
+
+const pair = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
+const jwk = { ...pair.publicKey.export({ format: "jwk" }), kid: "test-key", alg: "RS256", use: "sig" };
+const now = 1900000000;
+function token(claimOverrides = {}, key = pair.privateKey) {
+  const header = Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT", kid: "test-key" })).toString("base64url");
+  const claims = Buffer.from(JSON.stringify({
+    iss: "https://identity.example/",
+    aud: "pool-shield-admin",
+    sub: "admin-user-1",
+    exp: now + 300,
+    iat: now,
+    roles: ["super_admin"],
+    acr: "urn:pool-shield:mfa",
+    ...claimOverrides
+  })).toString("base64url");
+  const input = header + "." + claims;
+  return input + "." + crypto.sign("RSA-SHA256", Buffer.from(input), key).toString("base64url");
+}
+
+(async () => {
+  let keyFetches = 0;
+  const verifier = createOidcVerifier({
+    issuer: "https://identity.example/",
+    audience: "pool-shield-admin",
+    jwksUrl: "https://identity.example/.well-known/jwks.json",
+    mfaAcr: "urn:pool-shield:mfa",
+    now: () => now,
+    fetchImpl: async () => {
+      keyFetches++;
+      return { ok: true, json: async () => ({ keys: [jwk] }) };
+    }
+  });
+  const principal = await verifier.verify(token());
+  assert.equal(principal.verified, true);
+  assert.equal(principal.subject, "admin-user-1");
+  assert.equal(principal.mfaVerified, true);
+  assert.deepEqual(principal.roles, ["super_admin"]);
+  assert.equal(keyFetches, 1);
+  await verifier.verify(token());
+  assert.equal(keyFetches, 1);
+
+  await assert.rejects(() => verifier.verify(token({ exp: now - 1 })), /expired/);
+  await assert.rejects(() => verifier.verify(token({ aud: "other-app" })), /issuer or audience/);
+  await assert.rejects(() => verifier.verify(token({ roles: [] })), /roles/);
+  const other = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
+  await assert.rejects(() => verifier.verify(token({}, other.privateKey)), /signature/);
+  assert.equal(bearerToken({ headers: { authorization: "Bearer " + token() } }), token());
+  assert.equal(bearerToken({ headers: { authorization: "Basic abc" } }), null);
+
+  const guard = createAdminGuard(verifier);
+  const makeResponse = () => ({
+    headers: {}, statusCode: 200, body: null,
+    setHeader(k, v) { this.headers[k] = v; },
+    status(code) { this.statusCode = code; return this; },
+    json(value) { this.body = value; return this; }
+  });
+  const denied = makeResponse();
+  const missing = await guard({ headers: {} }, denied, "platform:read");
+  assert.equal(missing, null);
+  assert.equal(denied.statusCode, 401);
+
+  const allowed = makeResponse();
+  const verified = await guard({ headers: { authorization: "Bearer " + token() } }, allowed, "billing:manage");
+  assert.equal(verified.subject, "admin-user-1");
+  assert.equal(allowed.body, null);
+
+  const noMfaToken = token({ acr: "urn:pool-shield:single-factor" });
+  const mfaDenied = makeResponse();
+  await guard({ headers: { authorization: "Bearer " + noMfaToken } }, mfaDenied, "billing:manage");
+  assert.equal(mfaDenied.statusCode, 403);
+  assert.equal(mfaDenied.body.code, "mfa_required");
+  console.log("Admin OIDC and route-guard checks passed");
+})().catch(error => { console.error(error); process.exitCode = 1; });
