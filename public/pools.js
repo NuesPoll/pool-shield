@@ -54,7 +54,16 @@
         link.href = "https://solscan.io/account/" + encodeURIComponent(address);
         link.target = "_blank"; link.rel = "noopener noreferrer"; foot.append(link);
       } else foot.append(el("span", "Address unavailable"));
-      card.append(head, stats, foot); root.append(card);
+      const actions = el("div", null, "bin-controls");
+      const inspect = el("button", "Inspect active bins");
+      inspect.type = "button";
+      inspect.disabled = !address || !state.binWindow;
+      const binResult = el("section", null, "bin-result");
+      binResult.hidden = true;
+      binResult.setAttribute("aria-live", "polite");
+      inspect.addEventListener("click", () => inspectBins(String(address), binResult, inspect));
+      actions.append(inspect);
+      card.append(head, stats, foot, actions, binResult); root.append(card);
     }
   }
   async function load() {
@@ -86,6 +95,7 @@
     state.query = $("query").value.trim().slice(0, 120);
     state.sortBy = $("sort").value;
     state.pageSize = Number($("pageSize").value);
+    state.binWindow = $("binWindow").value;
     state.page = 1; load();
   });
   $("prev").addEventListener("click", () => { if (state.page > 1) { state.page--; load(); } });
