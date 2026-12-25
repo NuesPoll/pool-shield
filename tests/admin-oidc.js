@@ -76,5 +76,36 @@ function token(claimOverrides = {}, key = pair.privateKey) {
   await guard({ headers: { authorization: "Bearer " + noMfaToken } }, mfaDenied, "billing:manage");
   assert.equal(mfaDenied.statusCode, 403);
   assert.equal(mfaDenied.body.code, "mfa_required");
+
+  const ecPair = crypto.generateKeyPairSync("ec", { namedCurve: "prime256v1" });
+  const ecJwk = { ...ecPair.publicKey.export({ format: "jwk" }), kid: "ec-key", alg: "ES256", use: "sig" };
+  const ecHeader = Buffer.from(JSON.stringify({ alg: "ES256", typ: "JWT", kid: "ec-key" })).toString("base64url");
+  const ecClaims = Buffer.from(JSON.stringify({
+    iss: "https://supabase.example/auth/v1",
+    aud: "authenticated",
+    sub: "supabase-admin",
+    exp: now + 300,
+    iat: now,
+    roles: ["security_admin"],
+    aal: "aal2"
+  })).toString("base64url");
+  const ecInput = ecHeader + "." + ecClaims;
+  const ecToken = ecInput + "." + crypto.sign("sha256", Buffer.from(ecInput), {
+    key: ecPair.privateKey, dsaEncoding: "ieee-p1363"
+  }).toString("base64url");
+  const ecVerifier = createOidcVerifier({
+    issuer: "https://supabase.example/auth/v1",
+    audience: "authenticated",
+    jwksUrl: "https://supabase.example/auth/v1/.well-known/jwks.json",
+    roleClaim: "roles",
+    mfaClaim: "aal",
+    mfaValue: "aal2",
+    now: () => now,
+    fetchImpl: async () => ({ ok: true, json: async () => ({ keys: [ecJwk] }) })
+  });
+  const ecPrincipal = await ecVerifier.verify(ecToken);
+  assert.equal(ecPrincipal.subject, "supabase-admin");
+  assert.equal(ecPrincipal.mfaVerified, true);
+
   console.log("Admin OIDC and route-guard checks passed");
 })().catch(error => { console.error(error); process.exitCode = 1; });
