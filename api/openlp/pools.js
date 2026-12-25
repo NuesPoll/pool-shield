@@ -1,6 +1,6 @@
 "use strict";
 
-const { listPools, getPool, getPoolHistory, InputValidationError } = require("../../lib/openlp/meteora");
+const { listPools, getPool, getPoolHistory, listPoolGroups, getPoolGroup, getProtocolMetrics, InputValidationError } = require("../../lib/openlp/meteora");
 
 const hits = new Map();
 const WINDOW_MS = 60_000;
@@ -39,7 +39,7 @@ module.exports = async (req, res) => {
   }
 
   const q = req.query || {};
-  const scalarKeys = ["address", "view", "resolution", "from", "to", "page", "pageSize", "query", "sortBy", "filterBy"];
+  const scalarKeys = ["address", "view", "resolution", "from", "to", "page", "pageSize", "query", "sortBy", "filterBy", "group"];
   for (const key of scalarKeys) {
     if (q[key] !== undefined && typeof q[key] !== "string") {
       return res.status(400).json({ error: "Invalid " + key + " parameter." });
