@@ -4,6 +4,7 @@ const {
   listPools, getPool, getPoolHistory, listPoolGroups, getPoolGroup,
   getProtocolMetrics, InputValidationError
 } = require("../../lib/openlp/meteora");
+const { checkSharedRateLimit } = require("../../lib/security/shared-rate-limit");
 
 const hits = new Map();
 const WINDOW_MS = 60_000;
@@ -57,6 +58,10 @@ module.exports = async (req, res) => {
   }
 
   try {
+    if (await checkSharedRateLimit({ namespace: "pools", identifier: ip, limit: LIMIT, windowMs: WINDOW_MS })) {
+      res.setHeader("Retry-After", "60");
+      return res.status(429).json({ error: "Too many pool-data requests. Wait a minute and try again." });
+    }
     if (q.view === "protocol-metrics") {
       return res.status(200).json(await getProtocolMetrics());
     }
