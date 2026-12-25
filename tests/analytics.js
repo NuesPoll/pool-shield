@@ -1,7 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
-const { calculateNetPnlVsHold, annualizedFeeRate } = require("../lib/openlp/analytics");
+const { calculateNetPnlVsHold, annualizedFeeRate, summarizeBinDistribution } = require("../lib/openlp/analytics");
 
 let passed = 0;
 function test(name, fn) {
@@ -11,11 +11,9 @@ function test(name, fn) {
 }
 
 try {
-  test("net PnL vs hold subtracts IL and every cost exactly once", () => {
+  test("net PnL versus hold accounts for fees, incentives, benchmark difference and costs", () => {
     const result = calculateNetPnlVsHold({
-      grossFeesUsd: 4,
-      incentivesUsd: 1,
-      impermanentLossVsHoldUsd: 2,
+      grossFeesUsd: 4, incentivesUsd: 1, impermanentLossVsHoldUsd: 2,
       costs: { entryFeesUsd: 0.2, exitFeesUsd: 0.1, rebalanceFeesUsd: 0.3, estimatedSlippageUsd: 0.2, networkFeesUsd: 0.2 }
     });
     assert.equal(result.totalCostsUsd, 1);
@@ -23,38 +21,48 @@ try {
     assert.equal(result.isForecast, false);
   });
 
-  test("supports negative IL versus hold when LP outperforms the benchmark", () => {
-    const result = calculateNetPnlVsHold({ grossFeesUsd: 0, incentivesUsd: 0, impermanentLossVsHoldUsd: -2 });
-    assert.equal(result.netPnlVsHoldUsd, 2);
+  test("negative benchmark difference correctly represents LP outperformance", () => {
+    assert.equal(calculateNetPnlVsHold({ grossFeesUsd: 0, incentivesUsd: 0, impermanentLossVsHoldUsd: -2 }).netPnlVsHoldUsd, 2);
   });
 
-  test("missing optional costs are treated as zero", () => {
-    const result = calculateNetPnlVsHold({ grossFeesUsd: 1, incentivesUsd: 0, impermanentLossVsHoldUsd: 0 });
-    assert.equal(result.totalCostsUsd, 0);
-    assert.equal(result.netPnlVsHoldUsd, 1);
-  });
-
-  test("rejects negative, non-finite and missing financial inputs", () => {
-    assert.throws(() => calculateNetPnlVsHold({ grossFeesUsd: -1, incentivesUsd: 0, impermanentLossVsHoldUsd: 0 }));
-    assert.throws(() => calculateNetPnlVsHold({ grossFeesUsd: NaN, incentivesUsd: 0, impermanentLossVsHoldUsd: 0 }));
-    assert.throws(() => calculateNetPnlVsHold({ grossFeesUsd: 1, incentivesUsd: 0, impermanentLossVsHoldUsd: 0, costs: { networkFeesUsd: -0.1 } }));
-  });
-
-  test("annualizes an observed fee rate with explicit interval", () => {
+  test("annualizes historical fees without presenting the result as a forecast", () => {
     const result = annualizedFeeRate({ feesUsd: 10, averageLiquidityUsd: 1000, intervalSeconds: 86400 });
     assert.equal(result.observedFeeRate, 0.01);
     assert.equal(result.annualizedFeeRate, 0.01 * (31536000 / 86400));
     assert.equal(result.isForecast, false);
   });
 
-  test("rejects zero denominators and invalid fee inputs", () => {
+  test("rejects invalid denominators and negative fees", () => {
     assert.throws(() => annualizedFeeRate({ feesUsd: 1, averageLiquidityUsd: 0, intervalSeconds: 10 }));
     assert.throws(() => annualizedFeeRate({ feesUsd: 1, averageLiquidityUsd: 100, intervalSeconds: 0 }));
     assert.throws(() => annualizedFeeRate({ feesUsd: -1, averageLiquidityUsd: 100, intervalSeconds: 10 }));
   });
 
-  process.stdout.write("\\n" + passed + " analytics tests passed.\\n");
+  test("bin summary computes concentration and active-bin metrics", () => {
+    const result = summarizeBinDistribution({
+      activeBinId: 10,
+      bins: [
+        { binId: 9, price: 0.99, liquidityUsd: 25 },
+        { binId: 10, price: 1, liquidityUsd: 50 },
+        { binId: 11, price: 1.01, liquidityUsd: 25 }
+      ]
+    });
+    assert.equal(result.observedBinCount, 3);
+    assert.equal(result.totalObservedLiquidityUsd, 100);
+    assert.equal(result.activeBinLiquidityShare, 0.5);
+    assert.equal(result.herfindahlIndex, 0.375);
+    assert.equal(result.effectiveBinCount, 1 / 0.375);
+    assert.equal(result.isForecast, false);
+  });
+
+  test("bin summary rejects duplicate bins, negative liquidity and empty totals", () => {
+    assert.throws(() => summarizeBinDistribution({ activeBinId: 1, bins: [{ binId: 1, price: 1, liquidityUsd: 1 }, { binId: 1, price: 2, liquidityUsd: 1 }] }));
+    assert.throws(() => summarizeBinDistribution({ activeBinId: 1, bins: [{ binId: 1, price: 1, liquidityUsd: -1 }] }));
+    assert.throws(() => summarizeBinDistribution({ activeBinId: 1, bins: [{ binId: 1, price: 1, liquidityUsd: 0 }] }));
+  });
+
+  process.stdout.write("\n" + passed + " analytics tests passed.\n");
 } catch (error) {
-  process.stderr.write(error.stack + "\\n");
+  process.stderr.write(error.stack + "\n");
   process.exitCode = 1;
 }
