@@ -3,11 +3,11 @@
 const assert = require("node:assert/strict");
 const { fetchDlmmBinWindow, resolveRpcUrl } = require("../lib/openlp/dlmm-client");
 const meteoraSdk = require("@meteora-ag/dlmm");
-const solanaKit = require("@solana/kit");
+const solanaWeb3 = require("@solana/web3.js");
 const DLMM = meteoraSdk.default || meteoraSdk;
 assert.equal(typeof DLMM.create, "function");
-assert.equal(typeof solanaKit.createSolanaRpc, "function");
-assert.equal(typeof solanaKit.address, "function");
+assert.equal(typeof solanaWeb3.Connection, "function");
+assert.equal(typeof solanaWeb3.PublicKey, "function");
 
 (async () => {
   assert.throws(() => resolveRpcUrl("http://localhost:8899"), /HTTPS/);
@@ -17,6 +17,8 @@ assert.equal(typeof solanaKit.address, "function");
   let created;
   let createCalls = 0;
   let rpcUrlUsed;
+  let connectionCreated = 0;
+  let publicKeyCreated = 0;
   const fakePool = {
     tokenX: { mint: { address: "TokenX", data: { decimals: 6 } } },
     tokenY: { mint: { address: "TokenY", data: { decimals: 9 } } },
@@ -30,9 +32,13 @@ assert.equal(typeof solanaKit.address, "function");
     created = { rpc, address, options };
     return fakePool;
   } } };
-  const kit = {
-    createSolanaRpc: url => { rpcUrlUsed = url; return { transport: "read-only-rpc" }; },
-    address: value => "validated:" + value
+  const web3 = {
+    Connection: class {
+      constructor(url, commitment) { rpcUrlUsed = url; this.commitment = commitment; connectionCreated++; }
+    },
+    PublicKey: class {
+      constructor(value) { this.value = value; publicKeyCreated++; }
+    }
   };
   const result = await fetchDlmmBinWindow({
     poolAddress: "So11111111111111111111111111111111111111112",
@@ -41,7 +47,7 @@ assert.equal(typeof solanaKit.address, "function");
     rightBins: 0,
     cluster: "mainnet-beta",
     sdk,
-    kit
+    web3
   }).then(() => { throw new Error("zero-width window must be rejected"); }, error => error);
   assert.match(result.message, /non-empty active-bin window/);
   assert.equal(createCalls, 0);
@@ -63,7 +69,9 @@ assert.equal(typeof solanaKit.address, "function");
   assert.equal(valid.coverage.complete, false);
   assert.equal(createCalls, 1);
   assert.equal(rpcUrlUsed, "https://rpc.example.com/");
-  assert.equal(created.address, "validated:So11111111111111111111111111111111111111112");
+  assert.equal(created.address.value, "So11111111111111111111111111111111111111112");
+  assert.equal(connectionCreated, 1);
+  assert.equal(publicKeyCreated, 1);
   assert.equal(created.options.cluster, "mainnet-beta");
   console.log("DLMM client integration checks passed");
 })().catch(error => {
