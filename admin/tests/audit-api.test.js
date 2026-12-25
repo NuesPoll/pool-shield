@@ -67,7 +67,9 @@ test("audit API requires audit:read and writes a server-authenticated read event
   assert.equal(res.body.nextBefore, "8");
   assert.match(queries[0].sql, /FROM public\.admin_audit_events/);
   assert.deepEqual(queries[0].params, [10]);
-  assert.ok(client.commands.some(sql => sql.includes("INSERT INTO public.admin_audit_events")));\n  assert.match(client.insertParams[7], /^[0-9a-f-]{36}$/i);\n  assert.notEqual(client.insertParams[7], "caller-controlled-id");
+  assert.ok(client.commands.some(sql => sql.includes("INSERT INTO public.admin_audit_events")));
+  assert.match(client.insertParams[7], /^[0-9a-f-]{36}$/i);
+  assert.notEqual(client.insertParams[7], "caller-controlled-id");
   assert.ok(client.commands.includes("COMMIT"));
   assert.equal(client.released, true);
   assert.equal(res.headers["Cache-Control"], "no-store");
