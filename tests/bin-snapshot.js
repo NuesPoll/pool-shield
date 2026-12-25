@@ -1,0 +1,87 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const { readBinWindow, normalizeBinWindow, valueBinWindowUsd, rawAmountToUi } = require("../lib/openlp/bin-snapshot");
+
+let passed = 0;
+async function test(name, fn) {
+  await fn();
+  passed++;
+  process.stdout.write("PASS " + name + "\n");
+}
+
+(async () => {
+  await test("reads a bounded active-bin window from an injected SDK client", async () => {
+    let args;
+    const pool = {
+      getBinsAroundActiveBin: async (left, right) => {
+        args = [left, right];
+        return {
+          activeBin: 100,
+          bins: [
+            { binId: 99, xAmount: 1_000_000n, yAmount: 0n, price: "0.99", pricePerToken: "0.99" },
+            { binId: 100, xAmount: 0n, yAmount: 2_000_000n, price: "1", pricePerToken: "1" },
+            { binId: 101, xAmount: 500_000n, yAmount: 500_000n, price: "1.01", pricePerToken: "1.01" }
+          ]
+        };
+      }
+    };
+    const result = await readBinWindow(pool, { leftBins: 1, rightBins: 1, tokenXDecimals: 6, tokenYDecimals: 6 });
+    assert.deepEqual(args, [1, 1]);
+    assert.equal(result.activeBinId, 100);
+    assert.equal(result.observedBinCount, 3);
+    assert.equal(result.bins[0].xAmount, 1);
+    assert.equal(result.bins[1].yAmount, 2);
+    assert.equal(result.coverage.complete, false);
+    assert.equal(result.valuation.status, "unvalued");
+  });
+
+  await test("values bins only with fresh, explicit USD prices", async () => {
+    const snapshot = normalizeBinWindow({
+      activeBin: 5,
+      bins: [{ binId: 5, xAmount: 1_500_000n, yAmount: 2_000_000n, price: "1", pricePerToken: "1" }]
+    }, { tokenXDecimals: 6, tokenYDecimals: 6 });
+    const valued = valueBinWindowUsd(snapshot, {
+      tokenXUsd: 2, tokenYUsd: 1,
+      observedAt: "2026-12-25T00:00:00.000Z",
+      maxAgeMs: 60_000,
+      asOfMs: Date.parse("2026-12-25T00:00:30.000Z")
+    });
+    assert.equal(valued.bins[0].liquidityUsd, 5);
+    assert.equal(valued.valuation.priceAgeMs, 30_000);
+    assert.equal(valued.coverage.complete, false);
+  });
+
+  await test("blocks stale or future price observations", async () => {
+    const snapshot = normalizeBinWindow({
+      activeBin: 5,
+      bins: [{ binId: 5, xAmount: 1n, yAmount: 1n }]
+    }, { tokenXDecimals: 0, tokenYDecimals: 0 });
+    assert.throws(() => valueBinWindowUsd(snapshot, {
+      tokenXUsd: 1, tokenYUsd: 1,
+      observedAt: "2026-12-24T00:00:00.000Z",
+      maxAgeMs: 1000,
+      asOfMs: Date.parse("2026-12-25T00:00:00.000Z")
+    }), /stale or from the future/);
+    assert.throws(() => valueBinWindowUsd(snapshot, {
+      tokenXUsd: 1, tokenYUsd: 1,
+      observedAt: "2026-12-25T00:00:01.000Z",
+      maxAgeMs: 1000,
+      asOfMs: Date.parse("2026-12-25T00:00:00.000Z")
+    }), /stale or from the future/);
+  });
+
+  await test("rejects malformed SDK snapshots, duplicate bins and unsafe windows", async () => {
+    assert.throws(() => normalizeBinWindow({ activeBin: "5", bins: [] }, { tokenXDecimals: 0, tokenYDecimals: 0 }));
+    assert.throws(() => normalizeBinWindow({
+      activeBin: 5, bins: [{ binId: 5, xAmount: 1n, yAmount: 1n }, { binId: 5, xAmount: 1n, yAmount: 1n }]
+    }, { tokenXDecimals: 0, tokenYDecimals: 0 }));
+    assert.throws(() => readBinWindow({ getBinsAroundActiveBin: async () => ({}) }, { leftBins: 351, rightBins: 0, tokenXDecimals: 0, tokenYDecimals: 0 }));
+    assert.throws(() => rawAmountToUi(-1n, 0, "amount"));
+  });
+
+  process.stdout.write("\\n" + passed + " bin snapshot tests passed.\\n");
+})().catch(error => {
+  process.stderr.write(error.stack + "\\n");
+  process.exitCode = 1;
+});
