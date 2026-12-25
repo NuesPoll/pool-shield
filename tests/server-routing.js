@@ -40,6 +40,9 @@ async function waitForServer(url, child) {
     assert.equal(home.status, 200);
     assert.match(home.headers.get("content-type"), /text\/html/);
 
+    const malformedPath = await fetch(base + "/%E0%A4%A");
+    assert.equal(malformedPath.status, 400, "Malformed percent-encoding must be rejected without crashing the server.");
+
     const poolPage = await fetch(base + "/pools.html");
     assert.equal(poolPage.status, 200);
     assert.match(await poolPage.text(), /Pool Explorer/);
