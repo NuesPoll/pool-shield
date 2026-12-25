@@ -33,7 +33,8 @@ try {
   test("enforces least privilege across admin roles", () => {
     assert.equal(authorizeAdmin(principal(), "risk:read").allowed, true);
     assert.equal(authorizeAdmin(principal(), "billing:read").allowed, false);
-    assert.equal(authorizeAdmin(principal({ roles: ["support_admin"] }), "users:support").allowed, true);
+    assert.equal(authorizeAdmin(principal({ roles: ["support_admin"] }), "users:support").reason, "mfa_required");
+    assert.equal(authorizeAdmin(principal({ roles: ["support_admin"], mfaVerified: true }), "users:support").allowed, true);
     assert.equal(authorizeAdmin(principal({ roles: ["support_admin"] }), "access:manage").allowed, false);
     assert.equal(authorizeAdmin(principal({ roles: ["read_only_auditor"] }), "revenue:read").allowed, true);
     assert.equal(authorizeAdmin(principal({ roles: ["read_only_auditor"] }), "billing:manage").allowed, false);
