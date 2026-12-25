@@ -136,3 +136,13 @@ The admin UI must not invent metrics. Until a backend integration exists, displa
 - Claiming universal protocol or pool coverage without a validated indexer.
 - Displaying estimated or stale values as verified live metrics.
 - Treating a risk score as a guarantee of safety or performance.
+
+
+## Implemented domain primitives on the admin feature branch
+
+The current feature branch now includes:
+- `lib/admin/authorization.js`: a deny-by-default RBAC policy for the documented roles, with MFA required for sensitive permissions. It accepts only a principal marked as verified by a future trusted authentication adapter; it does not authenticate request headers or browser claims.
+- `lib/billing/ledger.js`: pure validation primitives for matching a server-observed finalized Solana USDC transfer to a pending invoice, balanced integer-unit journal entries, and constant-time HMAC-SHA256 verification over raw webhook bytes.
+- Offline regression tests for the above modules, wired into `npm test` and CI syntax checks.
+
+These are domain primitives, not complete production integrations. A trusted identity/token-verification adapter, persistent database constraints and transactions, RPC transaction parser, payment-provider-specific webhook adapters, durable invoice state machine, signature/event uniqueness constraints, reconciliation jobs and end-to-end tests are still required before money or admin mutations are enabled. The HMAC helper is only for providers whose documented scheme is HMAC-SHA256 over the exact raw body; each provider must have its own adapter and documented verification rules.
