@@ -181,6 +181,19 @@ button{background:var(--action);color:var(--on-action)}button:hover{background:v
 .print-report{display:none}@media print{@page{margin:14mm}body{background:white!important;color:#17271e!important}body> :not(.print-report){display:none!important}.print-report{display:block!important;font:10pt/1.35 system-ui,sans-serif;overflow-wrap:anywhere}.print-report h1{font-size:19pt}.print-report h2{font-size:14pt}.print-report h3{font-size:11pt;break-after:avoid}.print-report p{margin:5pt 0}.print-holder{break-inside:avoid;margin:3pt 0}.print-holder progress{display:block;width:100%;height:6pt;accent-color:#286b48}}
 .holder-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.85rem;font-variant-numeric:tabular-nums}.holder-table th,.holder-table td{text-align:left;padding:10px 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.holder-table thead th{color:var(--muted);font-weight:600}.holder-table th:first-child{width:9%}.holder-table th:nth-child(2){width:34%}.holder-table th:nth-child(3){width:27%}.holder-table td:last-child,.holder-table th:last-child{text-align:right}.holder-table a{color:var(--aqua)}
 
+/* Preserve the original desktop navigation order; prioritize LP on compact screens. */
+@media(min-width:761px){
+.workspace-nav [data-view="scanner"]{order:0}
+.workspace-nav [data-view="history"]{order:1}
+.workspace-nav [data-view="learn"]{order:2}
+.workspace-nav [data-view="lp"]{order:3}
+}
+@media(max-width:760px){
+.workspace-nav [data-view="lp"]{order:0}
+.workspace-nav [data-view="scanner"]{order:1}
+.workspace-nav [data-view="history"]{order:2}
+.workspace-nav [data-view="learn"]{order:3}
+}
 /* First-class liquidity-pool workspace. Scoped to avoid changing scanner styling. */
 .lp-explorer{color:var(--deep)}
 .lp-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:2px 0 20px}
