@@ -16,7 +16,8 @@ function createSessionHandler(options = {}) {
         accountStatusClaim: env.ADMIN_OIDC_ACCOUNT_STATUS_CLAIM,
         accountActiveValue: env.ADMIN_OIDC_ACTIVE_VALUE,
         mfaClaim: env.ADMIN_OIDC_MFA_CLAIM,
-        mfaValue: env.ADMIN_OIDC_MFA_VALUE
+        mfaValue: env.ADMIN_OIDC_MFA_VALUE,
+        maxTokenAgeSec: env.ADMIN_OIDC_MAX_TOKEN_AGE_SECONDS ? Number(env.ADMIN_OIDC_MAX_TOKEN_AGE_SECONDS) : undefined
       });
     } catch {
       verifier = null;
