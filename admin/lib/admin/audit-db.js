@@ -20,7 +20,7 @@ function parseAuditDatabaseUrl(value) {
   }
   if (url.search || url.hash) throw new Error("Audit database URL must not contain query parameters or fragments.");
   const port = Number(url.port || 5432);
-  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Audit database port is invalid.");
+  if (port !== 5432) throw new Error("Audit database must use the Supabase Session pooler port 5432.");
   return Object.freeze({
     host: hostname,
     port,
