@@ -17,6 +17,7 @@ function token(claimOverrides = {}, key = pair.privateKey) {
     exp: now + 300,
     iat: now,
     roles: ["super_admin"],
+    account_status: "active",
     acr: "urn:pool-shield:mfa",
     ...claimOverrides
   })).toString("base64url");
@@ -49,6 +50,10 @@ function token(claimOverrides = {}, key = pair.privateKey) {
   await assert.rejects(() => verifier.verify(token({ exp: now - 1 })), /expired/);
   await assert.rejects(() => verifier.verify(token({ aud: "other-app" })), /issuer or audience/);
   await assert.rejects(() => verifier.verify(token({ roles: [] })), /roles/);
+  await assert.rejects(() => verifier.verify(token({ account_status: "disabled" })), /not active/);
+  await assert.rejects(() => verifier.verify(token({ account_status: undefined })), /not active/);
+  await assert.rejects(() => verifier.verify(token({ aud: ["pool-shield-admin", "other-app"] })), /issuer or audience/);
+  assert.equal((await verifier.verify(token({ aud: ["pool-shield-admin", "other-app"], azp: "pool-shield-admin" }))).subject, "admin-user-1");
   const other = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
   await assert.rejects(() => verifier.verify(token({}, other.privateKey)), /signature/);
   assert.equal(bearerToken({ headers: { authorization: "Bearer " + token() } }), token());
@@ -76,5 +81,37 @@ function token(claimOverrides = {}, key = pair.privateKey) {
   await guard({ headers: { authorization: "Bearer " + noMfaToken } }, mfaDenied, "billing:manage");
   assert.equal(mfaDenied.statusCode, 403);
   assert.equal(mfaDenied.body.code, "mfa_required");
+
+  const ecPair = crypto.generateKeyPairSync("ec", { namedCurve: "prime256v1" });
+  const ecJwk = { ...ecPair.publicKey.export({ format: "jwk" }), kid: "ec-key", alg: "ES256", use: "sig" };
+  const ecHeader = Buffer.from(JSON.stringify({ alg: "ES256", typ: "JWT", kid: "ec-key" })).toString("base64url");
+  const ecClaims = Buffer.from(JSON.stringify({
+    iss: "https://supabase.example/auth/v1",
+    aud: "authenticated",
+    sub: "supabase-admin",
+    exp: now + 300,
+    iat: now,
+    app_metadata: { roles: ["security_admin"], account_status: "active" },
+    aal: "aal2"
+  })).toString("base64url");
+  const ecInput = ecHeader + "." + ecClaims;
+  const ecToken = ecInput + "." + crypto.sign("sha256", Buffer.from(ecInput), {
+    key: ecPair.privateKey, dsaEncoding: "ieee-p1363"
+  }).toString("base64url");
+  const ecVerifier = createOidcVerifier({
+    issuer: "https://supabase.example/auth/v1",
+    audience: "authenticated",
+    jwksUrl: "https://supabase.example/auth/v1/.well-known/jwks.json",
+    roleClaim: "app_metadata.roles",
+    accountStatusClaim: "app_metadata.account_status",
+    mfaClaim: "aal",
+    mfaValue: "aal2",
+    now: () => now,
+    fetchImpl: async () => ({ ok: true, text: async () => JSON.stringify({ keys: [ecJwk] }) })
+  });
+  const ecPrincipal = await ecVerifier.verify(ecToken);
+  assert.equal(ecPrincipal.subject, "supabase-admin");
+  assert.equal(ecPrincipal.mfaVerified, true);
+
   console.log("Admin OIDC and route-guard checks passed");
 })().catch(error => { console.error(error); process.exitCode = 1; });
