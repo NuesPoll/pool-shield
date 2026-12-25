@@ -50,7 +50,10 @@ async function waitForServer(url, child) {
     const duplicate = await fetch(base + "/api/openlp/pools?page=1&page=2");
     assert.equal(duplicate.status, 400, "Repeated query parameters must remain arrays and be rejected.");
 
-    const admin = await fetch(base + "/admin/");
+
+    const binWindow = await fetch(base + "/api/openlp/bin-window?address=bad&leftBins=1&rightBins=1");
+    assert.equal(binWindow.status, 400, "DLMM bin-window route must be dispatched to its validating API handler.");
+\n    const admin = await fetch(base + "/admin/");
     assert.equal(admin.status, 404, "The public application must not serve the private admin application.");
 
     console.log("Server routing integration checks passed");
