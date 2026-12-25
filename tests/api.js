@@ -28,7 +28,7 @@ async function request(method, query, ip = "127.0.0.1", instance = handler) {
   process.env.UPSTASH_REDIS_REST_URL="https://redis.example.invalid";
   process.env.UPSTASH_REDIS_REST_TOKEN="mock-only";
   global.fetch=async (url,options)=>{
-    assert.equal(url,process.env.UPSTASH_REDIS_REST_URL);
+    assert.equal(url,new URL(process.env.UPSTASH_REDIS_REST_URL).toString());
     assert.equal(options.redirect,"error");
     assert.equal(JSON.parse(options.body)[0],"EVAL");
     return {ok:true,json:async()=>({result:121})};
@@ -43,7 +43,7 @@ async function request(method, query, ip = "127.0.0.1", instance = handler) {
   process.env.KV_REST_API_URL="https://redis.example.invalid";
   process.env.KV_REST_API_TOKEN="mock-only";
   global.fetch=async(url,options)=>{
-    assert.equal(url,process.env.KV_REST_API_URL);
+    assert.equal(url,new URL(process.env.KV_REST_API_URL).toString());
     assert.equal(options.headers.Authorization,"Bearer mock-only");
     return {ok:true,json:async()=>({result:1})};
   };
