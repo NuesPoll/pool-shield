@@ -21,7 +21,7 @@ const { checkSharedRateLimit, configuration } = require("../lib/security/shared-
     }
   });
   assert.equal(blocked, true);
-  assert.equal(request.url, env.UPSTASH_REDIS_REST_URL);
+  assert.equal(request.url, new URL(env.UPSTASH_REDIS_REST_URL).toString());
   assert.equal(request.options.headers.Authorization, "Bearer server-secret");
   assert.equal(request.options.redirect, "error");
   const command = JSON.parse(request.options.body);
