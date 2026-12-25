@@ -20,7 +20,7 @@ Firebase AI Logic is configured to prefer on-device inference with cloud fallbac
 
 Deploy to Vercel with `SOLANA_CLUSTER` and `SOLANA_RPC_URL` configured as server-side environment variables on the public `pool-shield-lautech` project. Configure Firebase and reCAPTCHA Enterprise for the deployment hostname. Keep App Check enforcement enabled. The private `pool-shield` project must retain `admin/` as its Root Directory and Vercel Authentication enabled.
 
-Optional distributed rate limiting requires both UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN as server-side environment variables. Without them, the API uses a best-effort per-instance limiter. Never expose these credentials to browser code.
+Distributed rate limiting across scanner, pool explorer and active-bin APIs requires both UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN (or the compatible Vercel KV variables) as server-side environment variables. Without them, APIs use bounded best-effort per-instance limits. If configured but unavailable, requests fail closed. Never expose these credentials to browser code. See docs/shared-api-rate-limits.md.
 
 ## Limitations
 
