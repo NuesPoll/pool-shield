@@ -21,6 +21,30 @@
     if (cls) node.className = cls;
     return node;
   };
+  async function readJsonResponse(response, serviceName) {
+    const contentType = response.headers.get("content-type") || "";
+    const body = await response.text();
+    let payload = null;
+    if (body) {
+      try {
+        payload = JSON.parse(body);
+      } catch {
+        const status = response.status || "unknown";
+        if (!response.ok) {
+          throw new Error(serviceName + " is unavailable (HTTP " + status + "). The server did not return its expected JSON response. Please retry shortly.");
+        }
+        throw new Error(serviceName + " returned an unreadable response. Please retry shortly.");
+      }
+    }
+    if (!response.ok) {
+      const message = payload && typeof payload.error === "string" ? payload.error : "";
+      throw new Error(message || serviceName + " is temporarily unavailable (HTTP " + response.status + "). Please retry shortly.");
+    }
+    if (!contentType.toLowerCase().includes("application/json") || !payload || typeof payload !== "object" || Array.isArray(payload)) {
+      throw new Error(serviceName + " returned an unexpected response. Please retry shortly.");
+    }
+    return payload;
+  }
   function render(items, responseTime) {
     const root = $("results");
     root.replaceChildren();
@@ -84,8 +108,7 @@
       const response = await fetch("/api/openlp/bin-window?" + params.toString(), {
         headers: { Accept: "application/json" }, cache: "no-store", credentials: "same-origin"
       });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload && typeof payload.error === "string" ? payload.error : "Bin data is temporarily unavailable.");
+      const payload = await readJsonResponse(response, "Active-bin data service");
       if (!payload || !Array.isArray(payload.bins) || payload.bins.length === 0) throw new Error("The provider returned no bin observations.");
       completed = true;
       const heading = el("div", "Active bin " + payload.activeBinId + " · " + payload.observedBinCount + " bins observed");
@@ -119,9 +142,8 @@
     if (state.query) params.set("query", state.query);
     try {
       const response = await fetch("/api/openlp/pools?" + params.toString(), { headers: { Accept: "application/json" }, cache: "no-store", credentials: "same-origin" });
-      const payload = await response.json();
+      const payload = await readJsonResponse(response, "Pool data service");
       if (requestId !== state.requestId) return;
-      if (!response.ok) throw new Error(payload && typeof payload.error === "string" ? payload.error : "Pool data is temporarily unavailable.");
       const data = Array.isArray(payload.data) ? payload.data : [];
       render(data, payload.observedAt);
       const responseTime = Date.parse(payload.observedAt || "");
