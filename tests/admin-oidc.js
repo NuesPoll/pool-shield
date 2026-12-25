@@ -91,8 +91,7 @@ function token(claimOverrides = {}, key = pair.privateKey) {
     sub: "supabase-admin",
     exp: now + 300,
     iat: now,
-    roles: ["security_admin"],
-    account_status: "active",
+    app_metadata: { roles: ["security_admin"], account_status: "active" },
     aal: "aal2"
   })).toString("base64url");
   const ecInput = ecHeader + "." + ecClaims;
@@ -103,7 +102,8 @@ function token(claimOverrides = {}, key = pair.privateKey) {
     issuer: "https://supabase.example/auth/v1",
     audience: "authenticated",
     jwksUrl: "https://supabase.example/auth/v1/.well-known/jwks.json",
-    roleClaim: "roles",
+    roleClaim: "app_metadata.roles",
+    accountStatusClaim: "app_metadata.account_status",
     mfaClaim: "aal",
     mfaValue: "aal2",
     now: () => now,
