@@ -6,7 +6,7 @@ const { createAuditHandler, parseQuery } = require("../api/audit");
 
 class FakeClient {
   constructor() { this.commands = []; this.insertParams = null; this.released = false; }
-  async query(sql) {
+  async query(sql, params) {
     this.commands.push(sql);
     if (sql === "BEGIN" || sql === "COMMIT" || sql === "ROLLBACK") return { rows: [] };
     if (sql.includes("pg_advisory_xact_lock")) return { rows: [] };
