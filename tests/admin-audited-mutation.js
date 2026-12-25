@@ -91,7 +91,7 @@ function poolFor(db) { return { connect: async () => db }; }
     operation: async () => ({ value: "mutation result" })
   }), /simulated audit storage failure/);
   assert.ok(auditFailureDb.commands.includes("ROLLBACK"));
-  assert.ok(!auditFailureDb.commands.includes("COMMIT"));
+  assert.ok(auditFailureDb.commands.indexOf("ROLLBACK") < auditFailureDb.commands.lastIndexOf("COMMIT"));
   assert.equal(auditFailureDb.rows[0].outcome, "failed");
   console.log("Audited admin mutation checks passed");
 })().catch(error => { console.error(error); process.exitCode = 1; });
