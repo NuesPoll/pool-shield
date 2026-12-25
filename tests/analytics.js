@@ -23,6 +23,11 @@ try {
     assert.equal(result.isForecast, false);
   });
 
+  test("supports negative IL versus hold when LP outperforms the benchmark", () => {
+    const result = calculateNetPnlVsHold({ grossFeesUsd: 0, incentivesUsd: 0, impermanentLossVsHoldUsd: -2 });
+    assert.equal(result.netPnlVsHoldUsd, 2);
+  });
+
   test("missing optional costs are treated as zero", () => {
     const result = calculateNetPnlVsHold({ grossFeesUsd: 1, incentivesUsd: 0, impermanentLossVsHoldUsd: 0 });
     assert.equal(result.totalCostsUsd, 0);
