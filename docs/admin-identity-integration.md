@@ -6,7 +6,7 @@ The admin deployment remains protected by Vercel Deployment Protection. That pro
 
 Admin API handlers must also verify a signed Supabase Auth access token and enforce a permission on every request. The reusable implementation is:
 
-- `lib/admin/oidc.js`: RS256/ES256 JWT verification against an HTTPS JWKS endpoint, exact issuer/audience validation, mandatory issued-at and expiry checks, 15-minute maximum token age, subject validation, bounded JWKS caching and key rotation refresh.
+- `lib/admin/oidc.js`: RS256/ES256 JWT verification against an HTTPS JWKS endpoint, strict `typ: JWT`, RSA keys of at least 2048 bits, P-256-only ES256, exact issuer/audience validation, mandatory issued-at and expiry checks, 15-minute maximum token age, subject validation, bounded JWKS caching and key-rotation refresh.
 - `lib/admin/route-guard.js`: bearer-token authentication followed by deny-by-default RBAC and MFA policy in `lib/admin/authorization.js`.
 - `tests/admin-oidc.js`: cryptographic verification, expiry, audience, signature, role, bearer-token and MFA regression checks.
 
@@ -83,7 +83,7 @@ Before production:
 2. Configure the Auth settings and provision the first administrator out-of-band.
 3. Implement a browser login/session flow that does not place refresh tokens in localStorage. Prefer secure, HttpOnly, SameSite cookies with CSRF/origin protection, or a reviewed Supabase SSR integration.
 4. Wire the bounded PostgreSQL connection pool to the deployed audit table using a least-privilege server-only database role.
-5. Use the guard in every admin API handler; add a route inventory test that fails when a handler is unguarded.
+5. Use the guard in every admin API handler; add a route inventory test that fails when a handler is unguarded. Run `npm run test:db --prefix admin` from the repository root after configuring the Preview-only `ADMIN_DATABASE_URL`; it verifies the restricted role, append-only permissions and hash chain while writing one clearly labeled smoke-test event.
 6. Test key rotation, disabled/revoked accounts, session expiry, MFA enforcement, direct API access, audit append failure and transaction rollback.
 7. Keep Vercel Deployment Protection enabled as a second perimeter layer.
 
