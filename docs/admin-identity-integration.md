@@ -22,6 +22,7 @@ Configure these values in the **admin Vercel project only**:
 - `ADMIN_OIDC_ROLE_CLAIM`: dot-path to the server-managed roles claim (default `roles`).
 - `ADMIN_OIDC_ACCOUNT_STATUS_CLAIM`: dot-path to the server-managed account status claim (default `account_status`).
 - `ADMIN_OIDC_ACTIVE_VALUE`: required active-account value (default `active`).
+- `ADMIN_OIDC_MAX_TOKEN_AGE_SECONDS`: maximum token age/lifetime in seconds (default `900`, permitted range `60`–`3600`).
 - `ADMIN_OIDC_MFA_CLAIM`: dot-path to the MFA assurance claim (default `acr`).
 - `ADMIN_OIDC_MFA_VALUE`: exact assurance value issued only after the required MFA ceremony (e.g. `aal2` for Supabase Auth).
 
