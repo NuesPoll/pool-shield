@@ -17,6 +17,7 @@ assert.equal(typeof solanaWeb3.PublicKey, "function");
   let created;
   let createCalls = 0;
   let rpcUrlUsed;
+  let connectionConfig;
   let connectionCreated = 0;
   let publicKeyCreated = 0;
   const fakePool = {
@@ -34,7 +35,7 @@ assert.equal(typeof solanaWeb3.PublicKey, "function");
   } } };
   const web3 = {
     Connection: class {
-      constructor(url, commitment) { rpcUrlUsed = url; this.commitment = commitment; connectionCreated++; }
+      constructor(url, config) { rpcUrlUsed = url; connectionConfig = config; connectionCreated++; }
     },
     PublicKey: class {
       constructor(value) { this.value = value; publicKeyCreated++; }
@@ -71,6 +72,9 @@ assert.equal(typeof solanaWeb3.PublicKey, "function");
   assert.equal(rpcUrlUsed, "https://rpc.example.com/");
   assert.equal(created.address.value, "So11111111111111111111111111111111111111112");
   assert.equal(connectionCreated, 1);
+  assert.equal(typeof connectionConfig.fetch, "function");
+  assert.equal(connectionConfig.commitment, "confirmed");
+  assert.equal(valid.rpcFailoverEnabled, true);
   assert.equal(publicKeyCreated, 1);
   assert.equal(created.options.cluster, "mainnet-beta");
   console.log("DLMM client integration checks passed");
