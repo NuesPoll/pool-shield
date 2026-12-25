@@ -51,9 +51,9 @@ module.exports = async (req, res) => {
       if (q.view === "ohlcv" || q.view === "volume-history") {
         const kind = q.view === "ohlcv" ? "ohlcv" : "volume/history";
         const result = await getPoolHistory(q.address, kind, {
-          timeframe: q.timeframe,
-          start_time: q.start_time,
-          end_time: q.end_time
+          resolution: q.resolution,
+          from: q.from,
+          to: q.to
         });
         return res.status(200).json(result);
       }
