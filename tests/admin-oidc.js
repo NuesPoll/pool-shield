@@ -85,6 +85,25 @@ function token(claimOverrides = {}, key = pair.privateKey) {
   assert.equal(mfaDenied.statusCode, 403);
   assert.equal(mfaDenied.body.code, "mfa_required");
 
+  assert.throws(() => createOidcVerifier({
+    issuer: "https://identity.example/",
+    audience: "pool-shield-admin",
+    jwksUrl: "https://attacker.example/.well-known/jwks.json"
+  }), /issuer origin/);
+  assert.throws(() => createOidcVerifier({
+    issuer: "http://identity.example/",
+    audience: "pool-shield-admin",
+    jwksUrl: "http://identity.example/.well-known/jwks.json"
+  }), /HTTPS URL/);
+  const duplicateKidVerifier = createOidcVerifier({
+    issuer: "https://identity.example/",
+    audience: "pool-shield-admin",
+    jwksUrl: "https://identity.example/.well-known/jwks.json",
+    now: () => now,
+    fetchImpl: async () => ({ ok: true, json: async () => ({ keys: [jwk, jwk] }) })
+  });
+  await assert.rejects(() => duplicateKidVerifier.verify(token()), /duplicate signing key identifiers/);
+
   const ecPair = crypto.generateKeyPairSync("ec", { namedCurve: "prime256v1" });
   const ecJwk = { ...ecPair.publicKey.export({ format: "jwk" }), kid: "ec-key", alg: "ES256", use: "sig" };
   const ecHeader = Buffer.from(JSON.stringify({ alg: "ES256", typ: "JWT", kid: "ec-key" })).toString("base64url");
