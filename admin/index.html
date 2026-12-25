@@ -29,7 +29,7 @@
     </nav>
     <div class="sidebar-footer">
       <span class="status-indicator"></span>
-      <div><strong>Protected workspace</strong><small>Vercel Authentication required</small></div>
+      <div><strong>Protected workspace</strong><small>Vercel SSO protection</small></div>
     </div>
   </aside>
 
@@ -41,7 +41,7 @@
       </div>
       <div class="topbar-actions">
         <span class="environment"><i></i> CONTROL PLANE</span>
-        <button class="button button-quiet" id="refresh-status" type="button">Refresh view</button>
+        <button class="button button-quiet" id="refresh-status" type="button">Reload console</button>
       </div>
     </header>
 
@@ -50,7 +50,7 @@
         <div class="eyebrow">PLATFORM OPERATIONS</div>
         <h2>See the system.<br><em>Protect the liquidity.</em></h2>
         <p>One control plane for pool intelligence, platform security, infrastructure and revenue. Live figures appear only after their source integrations are connected and verified.</p>
-        <div class="welcome-tags"><span>NON-CUSTODIAL</span><span>READ-ONLY BY DEFAULT</span><span>AUDITABLE OPERATIONS</span></div>
+        <div class="welcome-tags"><span>NON-CUSTODIAL</span><span>READ-ONLY BY DEFAULT</span><span>AUDIT LOGGING REQUIRED</span></div>
       </div>
       <div class="control-state">
         <div class="state-orbit"><span>PS</span></div>
@@ -66,10 +66,10 @@
         <span class="muted-note" id="last-refreshed">Awaiting connected data sources</span>
       </div>
       <div class="stat-grid">
-        <article class="stat-card"><span>Monitored pools</span><strong>—</strong><small>Pool index not connected</small></article>
-        <article class="stat-card"><span>Active alerts</span><strong>—</strong><small>Alert service not connected</small></article>
-        <article class="stat-card"><span>Platform revenue</span><strong>—</strong><small>Payment ledger not connected</small></article>
-        <article class="stat-card"><span>Service health</span><strong class="value-pending">Pending</strong><small>Health checks not connected</small></article>
+        <article class="stat-card"><span>Monitored pools</span><strong>—</strong><small>No verified pool index</small></article>
+        <article class="stat-card"><span>Active alerts</span><strong>—</strong><small>No verified alert feed</small></article>
+        <article class="stat-card"><span>Platform revenue</span><strong>—</strong><small>No verified payment ledger</small></article>
+        <article class="stat-card"><span>Service health</span><strong class="value-unavailable">Unavailable</strong><small>No live health telemetry</small></article>
       </div>
     </section>
 
@@ -77,19 +77,19 @@
       <div class="section-heading"><div><div class="eyebrow">DATA OPERATIONS</div><h2>Pool operations</h2></div><span class="section-code">01 / INTELLIGENCE</span></div>
       <div class="feature-grid">
         <article class="feature-card">
-          <div class="feature-top"><span class="feature-icon">01</span><span class="tag tag-pending">Integration pending</span></div>
+          <div class="feature-top"><span class="feature-icon">01</span><span class="tag tag-state">Unavailable</span></div>
           <h3>Pool registry</h3><p>Search and inspect supported pools, protocol identity, token pair, pool state and last verified observation.</p>
           <a class="text-link" href="https://pool-shield-lautech.vercel.app" target="_blank" rel="noopener noreferrer">Open public application ↗</a>
         </article>
         <article class="feature-card">
-          <div class="feature-top"><span class="feature-icon">02</span><span class="tag tag-pending">Integration pending</span></div>
+          <div class="feature-top"><span class="feature-icon">02</span><span class="tag tag-state">Unavailable</span></div>
           <h3>Liquidity surveillance</h3><p>Track observed liquidity changes, active-bin coverage, concentration and unusual pool movements.</p>
-          <span class="text-link muted-link">Monitoring feed not connected</span>
+          <span class="text-link muted-link">No monitoring source configured</span>
         </article>
         <article class="feature-card">
-          <div class="feature-top"><span class="feature-icon">03</span><span class="tag tag-pending">Integration pending</span></div>
+          <div class="feature-top"><span class="feature-icon">03</span><span class="tag tag-state">Unavailable</span></div>
           <h3>Protocol adapters</h3><p>Manage supported protocol integrations through versioned adapters and validated normalized data contracts.</p>
-          <span class="text-link muted-link">Adapter registry not connected</span>
+          <span class="text-link muted-link">No adapter registry configured</span>
         </article>
       </div>
     </section>
@@ -97,11 +97,11 @@
     <section class="section" id="risk">
       <div class="section-heading"><div><div class="eyebrow">DEFENCE &amp; INVESTIGATION</div><h2>Risk and security</h2></div><span class="section-code">02 / PROTECTION</span></div>
       <div class="split-panel">
-        <div class="panel-copy"><h3>Evidence before escalation</h3><p>Investigations should distinguish verified on-chain observations, third-party reports, derived estimates and unknown information. A risk signal is not a safety guarantee.</p><div class="inline-status"><i class="status-dot pending"></i> Risk event stream not connected</div></div>
+        <div class="panel-copy"><h3>Evidence before escalation</h3><p>Investigations should distinguish verified on-chain observations, third-party reports, derived estimates and unknown information. A risk signal is not a safety guarantee.</p><div class="inline-status"><i class="status-dot unavailable"></i> No risk-event source configured</div></div>
         <div class="check-list">
-          <div><span>Pool anomaly detection</span><b>Not connected</b></div>
-          <div><span>Liquidity movement alerts</span><b>Not connected</b></div>
-          <div><span>Abuse and incident reports</span><b>Not connected</b></div>
+          <div><span>Pool anomaly detection</span><b>Unavailable</b></div>
+          <div><span>Liquidity movement alerts</span><b>Unavailable</b></div>
+          <div><span>Abuse and incident reports</span><b>Unavailable</b></div>
           <div><span>Admin access review</span><b>Vercel SSO boundary</b></div>
         </div>
       </div>
@@ -114,18 +114,18 @@
           <div class="revenue-heading"><span class="feature-icon">US</span><div><h3>On-chain USDC</h3><small>Solana platform fee collection</small></div></div>
           <strong class="revenue-value">— <small>USDC</small></strong>
           <p>Revenue from disclosed platform charges paid on Solana. Reconcile confirmed transactions against the internal payment ledger before recognizing revenue.</p>
-          <span class="tag tag-pending">Wallet and ledger not configured</span>
+          <span class="tag tag-state">Ledger source unavailable</span>
         </article>
         <article class="revenue-card">
           <div class="revenue-heading"><span class="feature-icon">FI</span><div><h3>Fiat subscriptions</h3><small>Conventional payment providers</small></div></div>
           <strong class="revenue-value">— <small>NGN / USD</small></strong>
           <p>Subscription and API-plan payments through an integrated payment provider. Verify provider webhooks and reconcile settlement records.</p>
-          <span class="tag tag-pending">Payment provider not connected</span>
+          <span class="tag tag-state">No payment provider configured</span>
         </article>
       </div>
       <div class="ledger-panel">
         <div class="ledger-heading"><div><h3>Revenue ledger</h3><p>Only verified and reconciled payment events should appear here.</p></div><span class="tag tag-neutral">No live financial data</span></div>
-        <div class="table-wrap"><table><thead><tr><th>Source</th><th>Reference</th><th>Amount</th><th>Status</th><th>Received</th></tr></thead><tbody><tr><td colspan="5" class="empty-cell">Ledger integration is not configured. No revenue figures are being fabricated.</td></tr></tbody></table></div>
+        <div class="table-wrap"><table><thead><tr><th>Source</th><th>Reference</th><th>Amount</th><th>Status</th><th>Received</th></tr></thead><tbody><tr><td colspan="5" class="empty-cell">No verified ledger data is available. Revenue is not estimated.</td></tr></tbody></table></div>
       </div>
     </section>
 
@@ -133,12 +133,12 @@
       <div class="section-heading"><div><div class="eyebrow">COMMERCIAL CONFIGURATION</div><h2>Plans and payment controls</h2></div><span class="section-code">04 / BILLING</span></div>
       <div class="feature-grid two-col">
         <article class="feature-card">
-          <div class="feature-top"><span class="feature-icon">PL</span><span class="tag tag-pending">Not configured</span></div>
+          <div class="feature-top"><span class="feature-icon">PL</span><span class="tag tag-state">Unavailable</span></div>
           <h3>Subscription plans</h3><p>Define free, premium and professional/API entitlements, billing intervals, usage limits and published pricing.</p>
           <ul class="plain-list"><li>Free public analytics</li><li>Premium intelligence and alerts</li><li>Professional API access</li></ul>
         </article>
         <article class="feature-card">
-          <div class="feature-top"><span class="feature-icon">TX</span><span class="tag tag-pending">Not configured</span></div>
+          <div class="feature-top"><span class="feature-icon">TX</span><span class="tag tag-state">Unavailable</span></div>
           <h3>Transaction service fees</h3><p>Configure optional, explicitly disclosed service charges for user-authorized liquidity operations. Never silently deduct from LP positions.</p>
           <ul class="plain-list"><li>Fee preview before signing</li><li>Separate platform fee recipient</li><li>On-chain reconciliation and refunds policy</li></ul>
         </article>
@@ -149,10 +149,10 @@
     <section class="section" id="infrastructure">
       <div class="section-heading"><div><div class="eyebrow">SERVICE RELIABILITY</div><h2>Infrastructure</h2></div><span class="section-code">05 / OPERATIONS</span></div>
       <div class="infra-grid">
-        <article class="infra-card"><span class="infra-label">SOLANA RPC</span><h3>Helius</h3><p>Primary provider</p><span class="tag tag-pending">Health check pending</span></article>
-        <article class="infra-card"><span class="infra-label">SOLANA RPC</span><h3>Alchemy</h3><p>Failover provider</p><span class="tag tag-pending">Health check pending</span></article>
-        <article class="infra-card"><span class="infra-label">DATA PIPELINE</span><h3>Pool ingestion</h3><p>Protocol adapter and snapshot jobs</p><span class="tag tag-pending">Telemetry pending</span></article>
-        <article class="infra-card"><span class="infra-label">APPLICATION</span><h3>API services</h3><p>Availability, latency and rate limits</p><span class="tag tag-pending">Telemetry pending</span></article>
+        <article class="infra-card"><span class="infra-label">SOLANA RPC</span><h3>Helius</h3><p>Primary provider</p><span class="tag tag-state">Not verified</span></article>
+        <article class="infra-card"><span class="infra-label">SOLANA RPC</span><h3>Alchemy</h3><p>Failover provider</p><span class="tag tag-state">Not verified</span></article>
+        <article class="infra-card"><span class="infra-label">DATA PIPELINE</span><h3>Pool ingestion</h3><p>Protocol adapter and snapshot jobs</p><span class="tag tag-state">Unavailable</span></article>
+        <article class="infra-card"><span class="infra-label">APPLICATION</span><h3>API services</h3><p>Availability, latency and rate limits</p><span class="tag tag-state">Unavailable</span></article>
       </div>
       <p class="security-note">Provider credentials are configured in protected deployment environment variables or a secrets manager—not in this browser interface.</p>
     </section>
@@ -160,7 +160,7 @@
     <section class="section" id="audit">
       <div class="section-heading"><div><div class="eyebrow">ACCOUNTABILITY</div><h2>Administrative audit trail</h2></div><span class="section-code">06 / GOVERNANCE</span></div>
       <div class="ledger-panel">
-        <div class="ledger-heading"><div><h3>Recent privileged actions</h3><p>Role changes, pricing changes, payout configuration and security operations.</p></div><span class="tag tag-pending">Audit service pending</span></div>
+        <div class="ledger-heading"><div><h3>Recent privileged actions</h3><p>Role changes, pricing changes, payout configuration and security operations.</p></div><span class="tag tag-state">Unavailable</span></div>
         <div class="table-wrap"><table><thead><tr><th>Actor</th><th>Action</th><th>Target</th><th>Timestamp</th><th>Result</th></tr></thead><tbody><tr><td colspan="5" class="empty-cell">No audit service is connected. Administrative mutations must not be enabled until durable audit logging is available.</td></tr></tbody></table></div>
       </div>
     </section>
