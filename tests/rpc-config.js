@@ -21,6 +21,7 @@ try {
 
   assert.equal(_rpcUrlFromEnv({ HELIUS_RPC_URL: "https://helius.example", SOLANA_RPC_URL: "https://solana.example", ALCHEMY_RPC_URL: "https://alchemy.example" }), "https://helius.example/");
   assert.equal(_rpcUrlFromEnv({ SOLANA_RPC_URL: "https://solana.example", ALCHEMY_RPC_URL: "https://alchemy.example" }), "https://solana.example/");
+  assert.equal(_rpcUrlFromEnv({ HELIUS_RPC_URL: " ", SOLANA_RPC_URL: "https://solana.example" }), "https://solana.example/");
   assert.equal(_rpcUrlFromEnv({ ALCHEMY_RPC_URL: "https://alchemy.example" }), "https://alchemy.example/");
   assert.equal(_rpcUrlFromEnv({ RPC_URL: "https://legacy.example" }), "https://legacy.example/");
 
