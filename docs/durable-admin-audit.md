@@ -24,10 +24,13 @@ The store accepts a PostgreSQL client implementing `query`. `appendAdminAuditEve
 - RLS is enabled and forced; direct `anon` and `authenticated` access is denied. Verification confirmed those roles cannot SELECT or INSERT.
 - Supabase's security, performance and health checks completed. The only security finding is an informational notice that the intentionally policy-less, backend-only table has RLS enabled without a client policy.
 - The separate Vercel admin root now includes a pinned PostgreSQL driver, a bounded server-side connection pool, a restricted-role URL validator, a schema-qualified audit store and a read-only `GET /api/audit` endpoint guarded by `audit:read`.
-- The audit endpoint writes a server-derived `audit:read` event after each successful read; it never accepts actor, action, target or outcome values from the browser.
+- The audit endpoint writes a server-derived `audit:read` event after each successful read; request IDs are generated server-side, and actor/action/target/outcome values are never accepted from the browser.
+- The root and separate admin application copies of the OIDC verifier, RBAC, route guard and audit store are kept byte-for-byte synchronized. A route-inventory test requires every admin API route to include the authorization layer.
+- The OIDC verifier rejects non-JWT token types, RSA keys below 2048 bits and ES256 keys that are not P-256; regression tests run against the deployed admin copy.
 - The dedicated `pool_shield_audit_writer` role has login enabled, `public` schema usage, SELECT/INSERT table privileges and matching RLS policies. Live database inspection confirmed UPDATE, DELETE and TRUNCATE privileges are false, and role creation, database creation, RLS bypass, superuser and replication are disabled.
 - The database credential has been reset for the dedicated role. The Vercel `ADMIN_DATABASE_URL` Preview variable is not yet configured, and no real application connection or live write test has been performed.
 - The admin UI does not yet have a completed Supabase sign-in/session-token flow. The audit API remains unavailable until identity and database configuration are complete.
+- `admin/scripts/audit-db-smoke.js` provides a Preview-only live check of the restricted role, SELECT/INSERT-only privileges, append and full-chain verification. It writes one clearly labeled smoke-test event and must be run only after `ADMIN_DATABASE_URL` is configured.
 - No privileged admin mutation route has been enabled.
 
 ## Required before enabling admin mutations
@@ -35,7 +38,7 @@ The store accepts a PostgreSQL client implementing `query`. `appendAdminAuditEve
 1. Store the dedicated role's connection URI only in the separate admin Vercel project's Preview environment as an encrypted `ADMIN_DATABASE_URL`; use the Supabase Session pooler and the `pool_shield_audit_writer.<project-ref>` username. URL-encode reserved password characters. Never use `postgres`, `service_role` or a browser-exposed key.
 2. Confirm the deployment installs `admin/package.json` dependencies and that `pg` connects using TLS certificate verification.
 3. Complete the Supabase Auth sign-in/session flow and verify asymmetric JWT signing, JWKS, active account status and MFA claims before allowing the audit endpoint to be used.
-4. Run the admin CI tests and a real Preview-only database smoke test for SELECT, append, RLS denial, append-only triggers and hash-chain verification.
+4. Run the admin CI tests and `npm run test:db --prefix admin` against Preview. The live smoke test verifies role privileges, appends a labeled test event and verifies the full hash chain; separately test that anon/authenticated roles remain denied and UPDATE/DELETE/TRUNCATE triggers reject mutation.
 5. Use `runAuditedAdminMutation` for every future privileged database change, with server-defined action/target values and narrow permissions.
 6. Fail closed for privileged mutations if the audit append fails.
 7. Never log raw IP addresses, credentials, wallet secrets, full payment payloads or bearer tokens.
