@@ -76,8 +76,23 @@ async function test(name, fn) {
     assert.throws(() => normalizeBinWindow({
       activeBin: 5, bins: [{ binId: 5, xAmount: 1n, yAmount: 1n }, { binId: 5, xAmount: 1n, yAmount: 1n }]
     }, { tokenXDecimals: 0, tokenYDecimals: 0 }));
-    assert.throws(() => readBinWindow({ getBinsAroundActiveBin: async () => ({}) }, { leftBins: 351, rightBins: 0, tokenXDecimals: 0, tokenYDecimals: 0 }));
+    await assert.rejects(() => readBinWindow({ getBinsAroundActiveBin: async () => ({}) }, { leftBins: 351, rightBins: 0, tokenXDecimals: 0, tokenYDecimals: 0 }));
     assert.throws(() => rawAmountToUi(-1n, 0, "amount"));
+  });
+
+
+  await test("preserves raw integer valuation and rejects values outside exact numeric bounds", async () => {
+    const snapshot = normalizeBinWindow({
+      activeBin: 1,
+      bins: [{ binId: 1, xAmount: 9_007_199_254_740_992n, yAmount: 0n }]
+    }, { tokenXDecimals: 0, tokenYDecimals: 0 });
+    assert.equal(snapshot.bins[0].xAmountRaw, "9007199254740992");
+    assert.throws(() => valueBinWindowUsd(snapshot, {
+      tokenXUsd: 1, tokenYUsd: 1,
+      observedAt: "2026-12-25T00:00:00.000Z",
+      maxAgeMs: 60_000,
+      asOfMs: Date.parse("2026-12-25T00:00:30.000Z")
+    }), /exceeds supported numeric precision/);
   });
 
   process.stdout.write("\\n" + passed + " bin snapshot tests passed.\\n");
