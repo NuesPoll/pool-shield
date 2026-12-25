@@ -14,13 +14,13 @@ class FakePg {
       return { rows: row ? [{ event_number: row.event_number, event_hash: row.event_hash }] : [] };
     }
     if (sql.includes("SELECT clock_timestamp")) return { rows: [{ occurred_at: this.clock }] };
-    if (sql.includes("INSERT INTO admin_audit_events")) {
+    if (sql.includes("INSERT INTO public.admin_audit_events")) {
       const [event_number,id,occurred_at,actor_subject,action,target,outcome,request_id,source_ip_hash,metadata,previous_hash,event_hash] = params;
       this.rows.push({ event_number,id,occurred_at,actor_subject,action,target,outcome,request_id,source_ip_hash,metadata:JSON.parse(metadata),previous_hash,event_hash });
       this.clock = new Date(this.clock.getTime() + 1000);
       return { rows: [] };
     }
-    if (sql.includes("FROM admin_audit_events ORDER BY event_number ASC")) return { rows: this.rows };
+    if (sql.includes("FROM public.admin_audit_events ORDER BY event_number ASC")) return { rows: this.rows };
     throw new Error("Unexpected SQL: " + sql);
   }
 }
