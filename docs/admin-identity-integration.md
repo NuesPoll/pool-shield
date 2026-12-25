@@ -10,7 +10,7 @@ Admin API handlers must also verify a signed OIDC access token and enforce a per
 - `lib/admin/route-guard.js`: bearer-token authentication followed by the deny-by-default RBAC and MFA policy in `lib/admin/authorization.js`.
 - `tests/admin-oidc.js`: cryptographic verification, expiry, audience, signature, role, bearer-token and MFA regression checks.
 
-The guard deliberately accepts no identity, role, or MFA values from request bodies or arbitrary headers. The OIDC provider must issue a signed `roles` claim (or configure another exact role-claim name) and a signed MFA assurance claim. RS256 and ES256 are supported.
+The guard deliberately accepts no identity, role, or MFA values from request bodies or arbitrary headers. The OIDC provider must issue signed `roles` and `account_status: "active"` claims (or configure the exact claim names/values in the verifier), plus a signed MFA assurance claim. For tokens with multiple audiences, `azp` must equal the configured API audience. RS256 and ES256 are supported.
 
 ## Required server-only configuration
 
