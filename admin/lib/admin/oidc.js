@@ -81,7 +81,8 @@ function createOidcVerifier(options = {}) {
     if (parts.length !== 3) throw new Error("Malformed identity token.");
     const header = parseJsonPart(parts[0]);
     const claims = parseJsonPart(parts[1]);
-    if (!header || !["RS256", "ES256"].includes(header.alg) || typeof header.kid !== "string" || header.crit) {
+    if (!header || header.typ !== "JWT" || !["RS256", "ES256"].includes(header.alg) ||
+        typeof header.kid !== "string" || header.crit) {
       throw new Error("Unsupported identity token signing algorithm.");
     }
     let candidates = await keys();
@@ -95,6 +96,15 @@ function createOidcVerifier(options = {}) {
     try {
       if (jwk.alg && jwk.alg !== header.alg) throw new Error("Signing algorithm mismatch.");
       const publicKey = crypto.createPublicKey({ key: jwk, format: "jwk" });
+      const keyDetails = publicKey.asymmetricKeyDetails || {};
+      if (header.alg === "RS256" &&
+          (publicKey.asymmetricKeyType !== "rsa" || !Number.isInteger(keyDetails.modulusLength) || keyDetails.modulusLength < 2048)) {
+        throw new Error("RSA signing keys must be at least 2048 bits.");
+      }
+      if (header.alg === "ES256" &&
+          (publicKey.asymmetricKeyType !== "ec" || keyDetails.namedCurve !== "prime256v1")) {
+        throw new Error("ES256 signing keys must use P-256.");
+      }
       const signingInput = Buffer.from(parts[0] + "." + parts[1]);
       const signature = decodePart(parts[2]);
       signatureValid = header.alg === "RS256"
