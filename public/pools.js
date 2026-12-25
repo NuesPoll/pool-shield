@@ -27,6 +27,12 @@
     }
     return null;
   };
+  const metricValue = (value, window = "24h") => {
+    if (value && typeof value === "object" && !Array.isArray(value)) {
+      return first(value, [window]);
+    }
+    return value;
+  };
   const short = (s) => typeof s === "string" && s.length > 14 ? s.slice(0,6) + "…" + s.slice(-5) : (s || "Unknown");
   const el = (tag, text, cls) => {
     const node = document.createElement(tag);
@@ -72,8 +78,8 @@
       const name = first(p, ["name", "pool_name", "pair_name", "token_pair"]) || "Meteora DLMM pool";
       const symbol = first(p, ["symbol", "pair_symbol"]);
       const liquidity = first(p, ["liquidity", "liquidity_usd", "liquidityUsd", "tvl", "tvl_usd"]);
-      const volume = first(p, ["volume_24h", "volume24h", "volume", "trade_volume_24h"]);
-      const fees = first(p, ["fee_24h", "fees_24h", "fees24h", "fee_volume_24h"]);
+      const volume = metricValue(first(p, ["volume_24h", "volume24h", "volume", "trade_volume_24h"]));
+      const fees = metricValue(first(p, ["fee_24h", "fees_24h", "fees24h", "fee_volume_24h", "fees"]));
       const available = [liquidity, volume, fees].filter(value => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value)) && Number(value) >= 0).length;
       const card = el("article", null, "pool lp-pool-card");
       const head = el("div", null, "pool-head");
@@ -105,7 +111,7 @@
       
       const foot = el("div", null, "pool-foot");
       const receivedAt = Date.parse(responseTime || "");
-      foot.append(el("span", Number.isFinite(receivedAt) ? "Data observed · " + new Date(receivedAt).toLocaleTimeString() : "Observation time unavailable"));
+      foot.append(el("span", Number.isFinite(receivedAt) ? "API response · " + new Date(receivedAt).toLocaleTimeString() : "API response time unavailable"));
       if (address && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(address))) {
         const link = el("a", "View on Solscan ↗");
         link.href = "https://solscan.io/account/" + encodeURIComponent(address);
