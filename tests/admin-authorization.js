@@ -1,0 +1,59 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const { authorizeAdmin } = require("../lib/admin/authorization");
+
+const principal = (patch = {}) => ({
+  verified: true,
+  subject: "admin-user-1",
+  status: "active",
+  roles: ["security_admin"],
+  mfaVerified: false,
+  ...patch
+});
+let passed = 0;
+function test(name, fn) {
+  fn();
+  passed++;
+  process.stdout.write("PASS " + name + "\n");
+}
+
+try {
+  test("denies missing, unverified and malformed principals", () => {
+    assert.equal(authorizeAdmin(null, "platform:read").reason, "authentication_required");
+    assert.equal(authorizeAdmin(principal({ verified: false }), "platform:read").allowed, false);
+    assert.equal(authorizeAdmin(principal({ subject: "" }), "platform:read").reason, "invalid_principal");
+  });
+
+  test("denies suspended accounts and unknown roles", () => {
+    assert.equal(authorizeAdmin(principal({ status: "suspended" }), "risk:read").reason, "account_not_active");
+    assert.equal(authorizeAdmin(principal({ roles: ["security_admin", "owner"] }), "risk:read").reason, "unknown_role");
+  });
+
+  test("enforces least privilege across admin roles", () => {
+    assert.equal(authorizeAdmin(principal(), "risk:read").allowed, true);
+    assert.equal(authorizeAdmin(principal(), "billing:read").allowed, false);
+    assert.equal(authorizeAdmin(principal({ roles: ["support_admin"] }), "users:support").reason, "mfa_required");
+    assert.equal(authorizeAdmin(principal({ roles: ["support_admin"], mfaVerified: true }), "users:support").allowed, true);
+    assert.equal(authorizeAdmin(principal({ roles: ["support_admin"] }), "access:manage").allowed, false);
+    assert.equal(authorizeAdmin(principal({ roles: ["read_only_auditor"] }), "revenue:read").allowed, true);
+    assert.equal(authorizeAdmin(principal({ roles: ["read_only_auditor"] }), "billing:manage").allowed, false);
+  });
+
+  test("requires MFA for sensitive administrative mutations", () => {
+    assert.equal(authorizeAdmin(principal(), "risk:manage").reason, "mfa_required");
+    assert.equal(authorizeAdmin(principal({ mfaVerified: true }), "risk:manage").allowed, true);
+    assert.equal(authorizeAdmin(principal({ roles: ["super_admin"] }), "access:manage").reason, "mfa_required");
+    assert.equal(authorizeAdmin(principal({ roles: ["super_admin"], mfaVerified: true }), "access:manage").allowed, true);
+  });
+
+  test("does not grant unknown permissions or trust wildcard roles", () => {
+    assert.equal(authorizeAdmin(principal(), "*").reason, "unknown_permission");
+    assert.equal(authorizeAdmin(principal({ roles: ["*"] }), "platform:read").reason, "unknown_role");
+  });
+
+  process.stdout.write("\\n" + passed + " admin authorization tests passed.\\n");
+} catch (error) {
+  process.stderr.write(error.stack + "\\n");
+  process.exitCode = 1;
+}
