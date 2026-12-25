@@ -1,7 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
-const { fetchDlmmBinWindow, resolveRpcUrl } = require("../lib/openlp/dlmm-client");
+const { fetchDlmmBinWindow, resolveRpcUrl, resolveRpcConfig, resolveCluster } = require("../lib/openlp/dlmm-client");
 const meteoraSdk = require("@meteora-ag/dlmm");
 const solanaWeb3 = require("@solana/web3.js");
 const DLMM = meteoraSdk.default || meteoraSdk;
@@ -13,6 +13,12 @@ assert.equal(typeof solanaWeb3.PublicKey, "function");
   assert.throws(() => resolveRpcUrl("http://localhost:8899"), /HTTPS/);
   assert.throws(() => resolveRpcUrl("https://user:secret@example.com"), /credentials/);
   assert.equal(resolveRpcUrl("https://rpc.example.com"), "https://rpc.example.com/");
+  assert.deepEqual(resolveRpcConfig({}, { RPC_URL: "https://legacy.example" }), { primaryRpcUrl: "https://legacy.example/", fallbackRpcUrl: null });
+  assert.deepEqual(resolveRpcConfig({}, { HELIUS_RPC_URL: "https://helius.example", ALCHEMY_RPC_URL: "https://alchemy.example" }), { primaryRpcUrl: "https://helius.example/", fallbackRpcUrl: "https://alchemy.example/" });
+  assert.deepEqual(resolveRpcConfig({}, { ALCHEMY_RPC_URL: "https://alchemy.example" }), { primaryRpcUrl: "https://alchemy.example/", fallbackRpcUrl: null });
+  assert.equal(resolveCluster({}, {}), "mainnet-beta");
+  assert.equal(resolveCluster({}, { SOLANA_CLUSTER: "devnet" }), "devnet");
+  assert.throws(() => resolveCluster({}, { SOLANA_CLUSTER: "testnet" }), /mainnet-beta or devnet/);
 
   let created;
   let createCalls = 0;
