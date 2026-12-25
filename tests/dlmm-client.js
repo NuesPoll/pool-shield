@@ -2,6 +2,12 @@
 
 const assert = require("node:assert/strict");
 const { fetchDlmmBinWindow, resolveRpcUrl } = require("../lib/openlp/dlmm-client");
+const meteoraSdk = require("@meteora-ag/dlmm");
+const solanaKit = require("@solana/kit");
+const DLMM = meteoraSdk.default || meteoraSdk;
+assert.equal(typeof DLMM.create, "function");
+assert.equal(typeof solanaKit.createSolanaRpc, "function");
+assert.equal(typeof solanaKit.address, "function");
 
 (async () => {
   assert.throws(() => resolveRpcUrl("http://localhost:8899"), /HTTPS/);
