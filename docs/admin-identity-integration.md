@@ -57,3 +57,8 @@ This is a generic OIDC verifier, not a completed connection to a selected identi
 5. Keep Vercel Deployment Protection enabled as a second perimeter layer.
 
 No admin mutation API is enabled by this change. Do not create one without applying the guard and a durable audit sink.
+
+
+## Admin session endpoint
+
+The admin deployment exposes `GET /api/session`. It accepts a bearer access token from the configured identity provider, verifies it with the OIDC verifier, checks `platform:read`, and returns only the authenticated subject, assigned roles and MFA assurance state. It is read-only and does not issue tokens or enable privileged mutations. The browser identity client must obtain the provider token and send it in the `Authorization: Bearer` header.
