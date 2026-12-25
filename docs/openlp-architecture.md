@@ -49,3 +49,14 @@ Report gross fees, incentives, impermanent loss versus the hold benchmark, entry
 ## Parameters intentionally not decided
 
 Capital allocation, maximum exposure, drawdown halt, pool eligibility thresholds, rebalance triggers, fee/slippage assumptions, and strategy-specific bin ranges remain TBD until supported by user inputs, formulas, or documented empirical testing.
+
+
+## Accounting contract
+
+For a position valuation interval, net PnL versus the passive-hold benchmark is:
+
+`gross fees + incentives - impermanent loss versus hold - entry costs - exit costs - rebalance costs - slippage - network fees`.
+
+The analytics helper accepts IL as an input; it does not apply a constant-product IL formula to DLMM positions. A valid DLMM IL calculation requires valuing the actual position token composition and the hold benchmark at the same timestamps and prices. Missing valuation inputs must remain unknown, not be silently set to zero.
+
+Historical fee-rate annualisation is `observed fees / average liquidity × (year seconds / observation seconds)`. It is a descriptive annualisation of the measured interval, not a forecast, guaranteed APY, or net LP return. It is sensitive to the representativeness of the chosen interval.
