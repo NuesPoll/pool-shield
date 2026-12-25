@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore Solana Meteora DLMM pools with transparent, read-only market data.">
+<meta name="theme-color" content="#0A3D62">
+<title>Pool Explorer | Pool Shield</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light;--ink:#102f46;--muted:#587184;--bg:#f3f8f8;--surface:#fff;--line:#d8e5e8;--accent:#087e8b;--soft:#e6f3f2;--danger:#a43b30}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}a{color:var(--accent)}button,input,select{font:inherit}button{border:0;border-radius:9px;padding:11px 16px;background:var(--ink);color:#fff;font-weight:650;cursor:pointer}button:disabled{opacity:.55;cursor:wait}:focus-visible{outline:3px solid #1a9aa8;outline-offset:3px}
+header{background:#fff;border-bottom:1px solid var(--line)}.bar{max-width:1180px;margin:auto;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-weight:800;letter-spacing:-.03em;font-size:20px}.brand span{color:var(--accent)}nav{display:flex;gap:16px;flex-wrap:wrap}nav a{text-decoration:none;font-weight:600}
+main{max-width:1180px;margin:34px auto;padding:0 22px}.intro{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:24px}.eyebrow{text-transform:uppercase;letter-spacing:.1em;font-size:11px;font-weight:800;color:var(--accent)}h1{font-size:clamp(28px,4vw,42px);line-height:1.1;letter-spacing:-.04em;margin:8px 0}.sub{max-width:670px;color:var(--muted);margin:8px 0 0}.status{font-size:12px;color:var(--muted);white-space:nowrap}
+.panel,.metric,.pool{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px #183e4d08}.filters{padding:16px;display:grid;grid-template-columns:minmax(200px,1.5fr) minmax(130px,.7fr) minmax(130px,.7fr) auto;gap:10px;margin-bottom:18px}.field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:0 0 5px}.field input,.field select{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}.metric{padding:16px}.metric small{color:var(--muted);font-weight:650}.metric strong{display:block;font-size:23px;letter-spacing:-.03em;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pool{padding:18px;min-width:0}.pool-head{display:flex;justify-content:space-between;gap:12px;align-items:start}.pair{font-size:16px;font-weight:800;overflow-wrap:anywhere}.address{font:11px ui-monospace,monospace;color:var(--muted);overflow-wrap:anywhere;margin-top:4px}.chip{background:var(--soft);color:#12636c;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:750;white-space:nowrap}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}.stats div{background:#f7fafb;border-radius:8px;padding:9px;min-width:0}.stats small{display:block;color:var(--muted);font-size:10px}.stats b{font-size:14px;overflow-wrap:anywhere}.pool-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:12px;font-size:12px;color:var(--muted)}.pool-foot a{font-weight:700;text-decoration:none}
+.notice{padding:18px;color:var(--muted);text-align:center}.error{color:var(--danger)}.pagination{display:flex;justify-content:center;gap:10px;align-items:center;padding:22px}.disclaimer{margin:22px 0;color:var(--muted);font-size:12px;max-width:850px}
+@media(max-width:760px){.intro{display:block}.status{margin-top:10px}.filters{grid-template-columns:1fr 1fr}.filters .search{grid-column:1/-1}.filters button{align-self:end}.grid{grid-template-columns:1fr}}
+@media(max-width:420px){main{padding:0 14px}.bar{padding:14px}.metrics{gap:7px}.metric{padding:11px}.metric strong{font-size:18px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{padding:12px}}
+</style>
+</head>
+<body>
+<header><div class="bar"><a class="brand" href="/" style="text-decoration:none;color:inherit">POOL <span>SHIELD</span></a><nav aria-label="Main navigation"><a href="/">Scanner</a><a href="/pools.html" aria-current="page">Pool Explorer</a><a href="/learn.html">Learn</a><a href="/methodology">Methodology</a></nav></div></header>
+<main>
+<section class="intro"><div><div class="eyebrow">Solana · Meteora DLMM</div><h1>Pool Explorer</h1><p class="sub">Explore public pool data before researching a liquidity strategy. Market activity and liquidity snapshots are observations—not forecasts, safety approvals or expected returns.</p></div><div class="status" id="status" role="status" aria-live="polite">Waiting for data</div></section>
+<form class="panel filters" id="filters">
+<div class="field search"><label for="query">Search pool or token</label><input id="query" maxlength="120" placeholder="Pool address or token name"></div>
+<div class="field"><label for="sort">Sort by</label><select id="sort"><option value="volume">24h volume</option><option value="liquidity">Liquidity</option><option value="fees">Fees</option></select></div>
+<div class="field"><label for="pageSize">Results</label><select id="pageSize"><option>10</option><option selected>20</option><option>50</option></select></div>
+<button id="search" type="submit">Explore pools</button>
+</form>
+<section class="metrics" aria-label="Explorer overview"><article class="metric"><small>Pools returned</small><strong id="count">—</strong></article><article class="metric"><small>Data source</small><strong style="font-size:16px">Meteora API</strong></article><article class="metric"><small>Mode</small><strong style="font-size:16px">Read-only</strong></article></section>
+<section id="results" class="grid" aria-live="polite"><div class="panel notice">Loading public pool data…</div></section>
+<div class="pagination"><button id="prev" type="button" class="secondary" disabled>Previous</button><span id="pageLabel">Page 1</span><button id="next" type="button" disabled>Next</button></div>
+<p class="disclaimer">Data may be delayed, incomplete or unavailable. Liquidity and volume can change rapidly. This explorer does not calculate net LP returns, verify token safety, or execute transactions. Always verify pool state on-chain before relying on it.</p>
+</main>
+<script defer src="/pools.js"></script>
+</body></html>
