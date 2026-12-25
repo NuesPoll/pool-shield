@@ -8,28 +8,45 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install (no third-party dependencies)
+      - name: Install dependencies
         run: npm install --ignore-scripts --no-audit --no-fund
       - name: Unit and API tests
         run: npm test && node tests/api.js
-      - name: Server and analytics syntax
+      - name: Server and security syntax
         run: |
           node --check server.js
           node --check api/scan.js
           node --check api/openlp/pools.js
+          node --check api/openlp/bin-window.js
           node --check lib/scan.js
           node --check lib/openlp/meteora.js
           node --check lib/openlp/analytics.js
+          node --check lib/openlp/bin-snapshot.js
+          node --check lib/openlp/dlmm-client.js
+          node --check lib/security/shared-rate-limit.js
+          node --check lib/solana/rpc-client.js
+          node --check lib/solana/rpc-fetch-adapter.js
+          node --check lib/billing/ledger.js
+          node --check lib/admin/authorization.js
+          node --check lib/admin/oidc.js
+          node --check lib/admin/route-guard.js
+          node --check lib/admin/audit-store.js
+          node --check lib/admin/audited-mutation.js
+          node --check admin/api/session.js
+          node --check admin/lib/admin/authorization.js
+          node --check admin/lib/admin/oidc.js
+          node --check admin/lib/admin/route-guard.js
       - name: Browser JavaScript syntax
         run: |
           node --check public/theme.js
           node --check public/workspace.js
           node --check public/app.js
           node --check public/pools.js
+          node --check admin/control-room.js
           node --input-type=module --check < public/ai.js
