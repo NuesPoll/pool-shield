@@ -4,13 +4,13 @@ A read-only Solana token risk analysis tool with English and Nigerian Pidgin exp
 
 ## Run locally
 
-Requires Node.js 22 recommended (18+ minimum). No npm dependencies are declared.
+Requires Node.js 22. Install the pinned dependencies with `npm install`.
 
 ```sh
 node server.js
 ```
 
-Open http://localhost:3000. The scanner uses a public RPC by default. Optionally set RPC_URL in your environment. On Windows, start.bat can configure a local RPC URL. Never commit rpc.txt or private credentials.
+Open http://localhost:3000. The token scanner and OpenLP DLMM data adapter use server-side RPC configuration. For the DLMM adapter, set `SOLANA_CLUSTER` and `SOLANA_RPC_URL` as server-only environment variables. Never commit RPC URLs containing provider credentials, `rpc.txt`, or private credentials.
 
 ## AI explanations
 
@@ -18,7 +18,7 @@ Firebase AI Logic is configured to prefer on-device inference with cloud fallbac
 
 ## Deployment
 
-Deploy to Vercel with RPC_URL as an optional server-side environment variable. Configure Firebase and reCAPTCHA Enterprise for the deployment hostname. Keep App Check enforcement enabled.
+Deploy to Vercel with `SOLANA_CLUSTER` and `SOLANA_RPC_URL` configured as server-side environment variables on the public `pool-shield-lautech` project. Configure Firebase and reCAPTCHA Enterprise for the deployment hostname. Keep App Check enforcement enabled. The private `pool-shield` project must retain `admin/` as its Root Directory and Vercel Authentication enabled.
 
 Optional distributed rate limiting requires both UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN as server-side environment variables. Without them, the API uses a best-effort per-instance limiter. Never expose these credentials to browser code.
 
