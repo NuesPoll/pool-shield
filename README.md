@@ -48,3 +48,8 @@ GitHub Actions runs these checks on pushes and pull requests. Live integration t
 - Desktop inference source and offline behavior are tested, or explicitly marked unverified.
 - Review branch protection and required checks before merging.
 - Verify production after release; retain the previous working deployment for rollback.
+
+
+## Security review
+
+See [the public data-plane security review guide](docs/public-data-plane-security-review.md) for endpoint controls, configuration and verification steps.
