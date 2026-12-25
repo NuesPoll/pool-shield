@@ -28,6 +28,8 @@ jobs:
           node --check lib/openlp/analytics.js
           node --check lib/billing/ledger.js
           node --check tests/billing.js
+          node --check lib/admin/authorization.js
+          node --check tests/admin-authorization.js
       - name: Browser JavaScript syntax
         run: |
           node --check public/theme.js
