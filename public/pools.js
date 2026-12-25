@@ -4,8 +4,21 @@
   const state = { page: 1, pageSize: 20, query: "", sortBy: "volume", loading: false, requestId: 0, binWindow: "" };
   const fmt = (value) => {
     const n = Number(value);
-    if (!Number.isFinite(n)) return "—";
-    return new Intl.NumberFormat("en-US", { notation: Math.abs(n) >= 10000 ? "compact" : "standard", maximumFractionDigits: 2 }).format(n);
+    if (!Number.isFinite(n) || n < 0) return "—";
+    return new Intl.NumberFormat("en-US", {
+      notation: n >= 10000 ? "compact" : "standard",
+      maximumFractionDigits: n >= 10000 ? 2 : 3
+    }).format(n);
+  };
+  const fmtUsd = (value) => {
+    if (value === null || value === undefined || value === "") return "—";
+    const n = Number(value);
+    if (!Number.isFinite(n) || n < 0) return "—";
+    return new Intl.NumberFormat("en-US", {
+      style: "currency", currency: "USD",
+      notation: n >= 10000 ? "compact" : "standard",
+      maximumFractionDigits: n >= 10000 ? 2 : (n < 1 ? 4 : 2)
+    }).format(n);
   };
   const first = (obj, keys) => {
     for (const key of keys) {
@@ -50,7 +63,7 @@
     root.replaceChildren();
     $("count").textContent = fmt(items.length);
     if (!items.length) {
-      root.append(el("div", "No pools matched this query. Try a different search.", "panel notice"));
+      root.append(el("div", "No pools matched this query. Try a different search.", "lp-notice"));
       return;
     }
     for (const raw of items) {
@@ -61,24 +74,44 @@
       const liquidity = first(p, ["liquidity", "liquidity_usd", "liquidityUsd", "tvl", "tvl_usd"]);
       const volume = first(p, ["volume_24h", "volume24h", "volume", "trade_volume_24h"]);
       const fees = first(p, ["fee_24h", "fees_24h", "fees24h", "fee_volume_24h"]);
-      const card = el("article", null, "pool");
+      const available = [liquidity, volume, fees].filter(value => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value)) && Number(value) >= 0).length;
+      const card = el("article", null, "pool lp-pool-card");
       const head = el("div", null, "pool-head");
-      const info = el("div");
+      const info = el("div", null, "lp-pool-identity");
       info.append(el("div", name + (symbol ? " · " + symbol : ""), "pair"));
       info.append(el("div", address ? short(String(address)) : "Pool address not provided", "address"));
-      head.append(info, el("span", "DLMM", "chip"));
-      const stats = el("div", null, "stats");
-      for (const [label, value] of [["Liquidity", liquidity], ["24h volume", volume], ["24h fees", fees]]) {
-        const cell = el("div"); cell.append(el("small", label), el("b", value === null ? "—" : "$" + fmt(value))); stats.append(cell);
+      const coverage = el("span", available + "/3 metrics", "chip lp-coverage");
+      coverage.setAttribute("aria-label", available + " of 3 market metrics available");
+      head.append(info, coverage);
+
+      const stats = el("div", null, "stats lp-pool-stats");
+      for (const [key, label, value] of [
+        ["liquidity", "Liquidity", liquidity],
+        ["volume", "24h volume", volume],
+        ["fees", "24h fees", fees]
+      ]) {
+        const cell = el("div", null, "lp-metric lp-metric-" + key);
+        cell.append(el("small", label), el("b", fmtUsd(value)));
+        if (value === null || value === undefined || value === "" || !Number.isFinite(Number(value)) || Number(value) < 0) {
+          cell.setAttribute("data-availability", "unavailable");
+        }
+        stats.append(cell);
       }
+
+      const context = el("div", null, "lp-risk-context");
+      const contextHead = el("div", null, "lp-context-heading");
+      contextHead.append(el("strong", "Risk assessment"), el("span", "Not assessed"));
+      context.append(contextHead, el("p", "These market metrics do not establish token safety, liquidity-lock status or impermanent-loss exposure."));
+      
       const foot = el("div", null, "pool-foot");
       const receivedAt = Date.parse(responseTime || "");
-      foot.append(el("span", Number.isFinite(receivedAt) ? "API response · " + new Date(receivedAt).toLocaleTimeString() : "Response time unavailable"));
+      foot.append(el("span", Number.isFinite(receivedAt) ? "Data observed · " + new Date(receivedAt).toLocaleTimeString() : "Observation time unavailable"));
       if (address && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(address))) {
         const link = el("a", "View on Solscan ↗");
         link.href = "https://solscan.io/account/" + encodeURIComponent(address);
         link.target = "_blank"; link.rel = "noopener noreferrer"; foot.append(link);
-      } else foot.append(el("span", "Address unavailable"));
+      } else foot.append(el("span", "Explorer link unavailable"));
+
       const actions = el("div", null, "bin-controls");
       const inspect = el("button", "Inspect active bins");
       inspect.type = "button";
@@ -88,7 +121,8 @@
       binResult.setAttribute("aria-live", "polite");
       inspect.addEventListener("click", () => inspectBins(String(address), binResult, inspect));
       actions.append(inspect);
-      card.append(head, stats, foot, actions, binResult); root.append(card);
+      card.append(head, stats, context, foot, actions, binResult);
+      root.append(card);
     }
   }
   async function inspectBins(address, root, button) {
