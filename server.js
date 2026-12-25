@@ -6,6 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const scanHandler = require("./api/scan");
 const openLpPoolsHandler = require("./api/openlp/pools");
+const openLpBinWindowHandler = require("./api/openlp/bin-window");
 
 const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png" };
 const root = path.resolve(__dirname, "public");
@@ -39,10 +40,10 @@ const server = http.createServer((req, res) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
 
-  if (url.pathname === "/api/scan" || url.pathname === "/api/openlp/pools") {
+  if (url.pathname === "/api/scan" || url.pathname === "/api/openlp/pools" || url.pathname === "/api/openlp/bin-window") {
     req.query = parseQuery(url.searchParams);
     attachResponseHelpers(res);
-    const handler = url.pathname === "/api/scan" ? scanHandler : openLpPoolsHandler;
+    const handler = url.pathname === "/api/scan" ? scanHandler : (url.pathname === "/api/openlp/pools" ? openLpPoolsHandler : openLpBinWindowHandler);
     return handler(req, res);
   }
 
