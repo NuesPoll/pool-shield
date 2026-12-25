@@ -66,6 +66,43 @@
       card.append(head, stats, foot, actions, binResult); root.append(card);
     }
   }
+  async function inspectBins(address, root, button) {
+    if (!state.binWindow) {
+      root.hidden = false;
+      root.replaceChildren(el("p", "Choose a bin window above first.", "notice"));
+      return;
+    }
+    button.disabled = true;
+    button.textContent = "Reading on-chain bins…";
+    root.hidden = false;
+    root.replaceChildren(el("p", "Requesting a read-only active-bin snapshot…", "notice"));
+    try {
+      const count = Number(state.binWindow);
+      const params = new URLSearchParams({ address, leftBins: String(count), rightBins: String(count) });
+      const response = await fetch("/api/openlp/bin-window?" + params.toString(), {
+        headers: { Accept: "application/json" }, cache: "no-store", credentials: "same-origin"
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload && typeof payload.error === "string" ? payload.error : "Bin data is temporarily unavailable.");
+      const heading = el("div", "Active bin " + payload.activeBinId + " · " + payload.observedBinCount + " bins observed");
+      const warning = el("p", payload.coverage && payload.coverage.warning ? payload.coverage.warning : "Incomplete bin coverage.", "bin-warning");
+      const rows = el("div");
+      for (const bin of (Array.isArray(payload.bins) ? payload.bins : [])) {
+        const row = el("div", null, "bin-row");
+        row.append(el("span", "Bin " + bin.binId), el("span", "X " + String(bin.xAmountRaw)),
+          el("span", "Y " + String(bin.yAmountRaw)),
+          el("span", bin.pricePerToken ? "Price " + bin.pricePerToken : "Price unavailable"));
+        rows.append(row);
+      }
+      root.replaceChildren(heading, warning, rows, el("p", "Raw token units only. USD valuation is withheld until fresh, timestamped token prices are supplied.", "bin-note"));
+      $("status").textContent = "On-chain bin snapshot · " + new Date(payload.observedAt).toLocaleTimeString();
+    } catch (error) {
+      root.replaceChildren(el("p", error.message || "Unable to inspect bin data.", "notice error"));
+    } finally {
+      button.disabled = false;
+      button.textContent = "Refresh bin snapshot";
+    }
+  }
   async function load() {
     if (state.loading) return;
     state.loading = true; $("search").disabled = true;
