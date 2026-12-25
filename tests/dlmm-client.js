@@ -9,6 +9,7 @@ const { fetchDlmmBinWindow, resolveRpcUrl } = require("../lib/openlp/dlmm-client
   assert.equal(resolveRpcUrl("https://rpc.example.com"), "https://rpc.example.com/");
 
   let created;
+  let createCalls = 0;
   let rpcUrlUsed;
   const fakePool = {
     tokenX: { mint: { address: "TokenX", data: { decimals: 6 } } },
@@ -19,6 +20,7 @@ const { fetchDlmmBinWindow, resolveRpcUrl } = require("../lib/openlp/dlmm-client
     })
   };
   const sdk = { default: { create: async (rpc, address, options) => {
+    createCalls++;
     created = { rpc, address, options };
     return fakePool;
   } } };
@@ -31,19 +33,20 @@ const { fetchDlmmBinWindow, resolveRpcUrl } = require("../lib/openlp/dlmm-client
     rpcUrl: "https://rpc.example.com",
     leftBins: 0,
     rightBins: 0,
+    cluster: "mainnet-beta",
     sdk,
     kit
   }).then(() => { throw new Error("zero-width window must be rejected"); }, error => error);
-  assert.match(result.message, /At least one side/);
-  assert.equal(rpcUrlUsed, "https://rpc.example.com/");
-  assert.equal(created.address, "validated:So11111111111111111111111111111111111111112");
-  assert.equal(created.options.cluster, "mainnet-beta");
+  assert.match(result.message, /non-empty active-bin window/);
+  assert.equal(createCalls, 0);
+  assert.equal(rpcUrlUsed, undefined);
 
   const valid = await fetchDlmmBinWindow({
     poolAddress: "So11111111111111111111111111111111111111112",
     rpcUrl: "https://rpc.example.com",
     leftBins: 1,
     rightBins: 1,
+    cluster: "mainnet-beta",
     sdk,
     kit
   });
@@ -52,6 +55,10 @@ const { fetchDlmmBinWindow, resolveRpcUrl } = require("../lib/openlp/dlmm-client
   assert.equal(valid.tokenYDecimals, 9);
   assert.equal(valid.bins[0].xAmount, 1);
   assert.equal(valid.coverage.complete, false);
+  assert.equal(createCalls, 1);
+  assert.equal(rpcUrlUsed, "https://rpc.example.com/");
+  assert.equal(created.address, "validated:So11111111111111111111111111111111111111112");
+  assert.equal(created.options.cluster, "mainnet-beta");
   console.log("DLMM client integration checks passed");
 })().catch(error => {
   console.error(error);
