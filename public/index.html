@@ -317,7 +317,7 @@ a{transition:color .15s ease}
 .lp-results{gap:14px}
 .lp-results .pool,.lp-pool-card{border-color:var(--line);border-radius:var(--radius-card);box-shadow:var(--shadow-card);transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}
 .lp-results .pool:hover,.lp-pool-card:hover{border-color:color-mix(in srgb,var(--aqua) 45%,var(--line));box-shadow:var(--shadow-soft)}
-.lp-pool-stats .lp-metric{background:var(--surface-soft);border-color:var(--line)}
+.lp-pool-stats .lp-metric{background:var(--tile);border-color:var(--line)}
 .lp-pool-stats .lp-metric small,.lp-results .stats small{color:var(--muted)}
 .lp-pool-stats .lp-metric[data-availability="unavailable"] b{color:var(--muted)}
 .lp-risk-context{background:var(--surface-soft);border-color:var(--line)}
@@ -623,6 +623,9 @@ body{background:var(--tile);color:var(--deep)}
 .lp-watch-remove,.lp-watch-save{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--surface);color:var(--aqua);font-weight:700;font-size:.72rem}
 .lp-watch-remove:hover,.lp-watch-save:hover{border-color:var(--aqua)}
 .lp-watch-save[aria-pressed="true"]{color:var(--ok);border-color:var(--ok)}
+.lp-watch-actions{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.lp-watch-open{font-size:.72rem;font-weight:700;color:var(--aqua);text-decoration:none}
+.lp-watch-open:hover{text-decoration:underline}
 </style>
 </head>
 <body class="workspace">
