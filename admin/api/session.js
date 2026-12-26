@@ -2,6 +2,9 @@
 
 const { createOidcVerifier, bearerToken } = require("../lib/admin/oidc");
 const { authorizeAdmin } = require("../lib/admin/authorization");
+const { checkSharedRateLimit } = require("../../lib/security/shared-rate-limit");
+const SESSION_LIMIT = 20;
+const SESSION_WINDOW_MS = 60000;
 
 function createSessionHandler(options = {}) {
   const env = options.env || process.env;
@@ -35,6 +38,28 @@ function createSessionHandler(options = {}) {
     }
     if (!verifier) {
       return res.status(503).json({ error: "Admin identity provider is not configured." });
+    }
+    const forwarded = process.env.VERCEL ? req.headers["x-vercel-forwarded-for"] : null;
+    const identifier = String(forwarded || req.socket?.remoteAddress || "unknown")
+      .split(",")[0].trim().slice(0, 128);
+    let rateLimited;
+    try {
+      rateLimited = await (options.checkSharedRateLimit || checkSharedRateLimit)({
+        env,
+        namespace: "admin-session",
+        identifier,
+        limit: SESSION_LIMIT,
+        windowMs: SESSION_WINDOW_MS
+      });
+    } catch {
+      return res.status(503).json({ error: "Admin request protection is temporarily unavailable." });
+    }
+    if (rateLimited === true) {
+      res.setHeader("Retry-After", "60");
+      return res.status(429).json({ error: "Too many sign-in verification requests. Wait a minute and try again." });
+    }
+    if (rateLimited !== false) {
+      return res.status(503).json({ error: "Admin request protection is not configured." });
     }
     const token = bearerToken(req);
     if (!token) {
