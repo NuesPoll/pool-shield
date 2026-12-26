@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { createPoolsHandler, normalizePool } = require("../api/pools");
+const { createPoolsHandler, normalizePool, readBoundedBody } = require("../api/pools");
 
 function response() {
   return {
@@ -95,4 +95,26 @@ test("pool registry rejects writes, caller query strings, and upstream failures"
   await handler({ method: "GET", url: "/api/pools", headers: {} }, unavailable);
   assert.equal(unavailable.statusCode, 503);
   assert.doesNotMatch(JSON.stringify(unavailable.body), /Not found/);
+});
+
+test("pool proxy bounds streamed upstream response bodies", async () => {
+  let cancelled = false;
+  const chunks = [Buffer.from("1234"), Buffer.from("5678")];
+  let index = 0;
+  const response = {
+    body: {
+      getReader() {
+        return {
+          async read() {
+            if (index >= chunks.length) return { done: true };
+            return { done: false, value: chunks[index++] };
+          },
+          async cancel() { cancelled = true; },
+          releaseLock() {}
+        };
+      }
+    }
+  };
+  await assert.rejects(() => readBoundedBody(response, 6), /too large/);
+  assert.equal(cancelled, true);
 });
