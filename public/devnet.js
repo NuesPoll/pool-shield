@@ -60,6 +60,15 @@
       button.disabled = false;
     }
   });
+  let verifiedPoolAddress = null;
+  const positionForm = document.getElementById("devnet-position-form");
+  const minBinInput = document.getElementById("devnet-min-bin");
+  const maxBinInput = document.getElementById("devnet-max-bin");
+  const strategyInput = document.getElementById("devnet-strategy");
+  const quoteButton = document.getElementById("devnet-position-quote");
+  const quoteResult = document.getElementById("devnet-position-result");
+  const quoteCost = document.getElementById("devnet-position-cost");
+  const quoteDetails = document.getElementById("devnet-position-details");
   const poolInput = document.getElementById("devnet-pool-address");
   const poolButton = document.getElementById("devnet-pool-check");
   const poolResult = document.getElementById("devnet-pool-result");
@@ -91,6 +100,11 @@
         if (data.cluster !== "devnet" || data.readOnly !== true || !data.activeBin) {
           throw new Error("The pool response did not pass Devnet safety checks.");
         }
+        verifiedPoolAddress = data.poolAddress;
+        minBinInput.value = String(data.activeBin.binId - 10);
+        maxBinInput.value = String(data.activeBin.binId + 10);
+        positionForm.hidden = false;
+        quoteResult.hidden = true;
         poolTitle.textContent = "Verified Meteora DLMM pool · Devnet";
         poolMeta.textContent = "Pool: " + data.poolAddress + " · Bin step: " + (data.binStep || "Unavailable");
         poolMints.textContent = "Token X: " + data.tokenXMint + " (" + data.tokenXDecimals + " decimals) · Token Y: " + data.tokenYMint + " (" + data.tokenYDecimals + " decimals)";
@@ -104,6 +118,38 @@
       } finally {
         poolButton.disabled = false;
       }
+    });
+  }
+
+  if (positionForm && minBinInput && maxBinInput && strategyInput && quoteButton && quoteResult && quoteCost && quoteDetails) {
+    quoteButton.addEventListener("click", async () => {
+      if (!verifiedPoolAddress) { status.textContent = "Load and verify a Devnet pool first."; return; }
+      const minBinId = Number(minBinInput.value), maxBinId = Number(maxBinInput.value);
+      if (!Number.isSafeInteger(minBinId) || !Number.isSafeInteger(maxBinId) || minBinId > maxBinId) {
+        status.textContent = "Enter valid minimum and maximum bin IDs.";
+        return;
+      }
+      quoteButton.disabled = true;
+      quoteResult.hidden = true;
+      status.textContent = "Estimating position rent and bin-array costs…";
+      try {
+        const qs = new URLSearchParams({ address: verifiedPoolAddress, minBinId: String(minBinId), maxBinId: String(maxBinId), strategy: strategyInput.value });
+        const response = await fetch("/api/openlp/devnet-position-quote?" + qs.toString(), {
+          method: "GET", headers: { accept: "application/json" }, cache: "no-store",
+          redirect: "error", signal: AbortSignal.timeout(20000)
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data && data.error ? data.error : "Position estimate failed.");
+        if (data.cluster !== "devnet" || data.readOnly !== true || data.transactionCreated !== false || !data.quote) {
+          throw new Error("The position estimate did not pass Devnet safety checks.");
+        }
+        quoteCost.textContent = "Estimated position rent: " + Number(data.estimatedRentSol).toFixed(6) + " SOL";
+        quoteDetails.textContent = data.quote.positionCount + " position(s) · " + data.quote.binArraysCount + " bin array(s) · " + data.quote.transactionCount + " estimated transaction group(s).";
+        quoteResult.hidden = false;
+        status.textContent = "Meteora returned a Devnet-only cost estimate. No transaction was built or sent.";
+      } catch (error) {
+        status.textContent = error && typeof error.message === "string" ? error.message : "Could not estimate LP position costs.";
+      } finally { quoteButton.disabled = false; }
     });
   }
 
