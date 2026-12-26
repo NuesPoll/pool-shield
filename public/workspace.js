@@ -33,6 +33,21 @@ window.scrollTo(0,0);
 document.dispatchEvent(new CustomEvent("pool-shield:view",{detail:{view}}));
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));
+
+const shareButton=document.getElementById("share-pool-shield"),shareStatus=document.getElementById("share-status");
+if(shareButton&&shareStatus){
+shareButton.addEventListener("click",async()=>{
+const shareData={title:"Pool Shield",text:"Explore Solana liquidity pools and inspect on-chain evidence with Pool Shield.",url:window.location.href};
+try{
+if(typeof navigator.share==="function"){await navigator.share(shareData);shareStatus.textContent="Share sheet opened."}
+else if(navigator.clipboard&&typeof navigator.clipboard.writeText==="function"){await navigator.clipboard.writeText(shareData.url);shareStatus.textContent="Pool Shield link copied."}
+else{shareStatus.textContent="Copy the page link from your browser address bar."}
+}catch(error){
+if(!error||error.name!=="AbortError")shareStatus.textContent="Sharing is unavailable. Copy the page link from your browser address bar.";
+}
+});
+}
+
 const recent=document.getElementById("recent");
 function empty(){document.getElementById("history-empty").hidden=recent.children.length>0}
 new MutationObserver(empty).observe(recent,{childList:true});
