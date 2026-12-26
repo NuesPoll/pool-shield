@@ -4,13 +4,14 @@
 
 - Repository: `NuesPoll/pool-shield`
 - Branch: `feature/devnet-lp-execution`
-- Latest security-code review commit: `40a62f55ffa1fa094aab1ab07f171b3f56c89fba`
-- CI: GitHub Actions run 906 completed successfully on that code commit (unit/API tests, dependency audit, admin API tests, server/security syntax and browser JavaScript syntax all passed).
-- Follow-up documentation commit: `987d1df9fcced3b3769c04ecc13183b206f7dd86`.
+- Latest security-code review commit: `146f969ebd74f766b1519e1c60c9c8348b28708a`
+- CI: GitHub Actions run 912 completed successfully on that commit (unit/API tests, dependency audit, admin API tests, server/security syntax and browser JavaScript syntax all passed).
+- Earlier audit-rate-limit code commit: `40a62f55ffa1fa094aab1ab07f171b3f56c89fba`; follow-up documentation commit: `987d1df9fcced3b3769c04ecc13183b206f7dd86`.
 - Audit endpoint protection: shared Upstash/KV rate limiting is required; 30 reads per verified admin subject per 60 seconds. The endpoint fails closed with HTTP 503 if the shared limiter is not configured or unavailable, and returns HTTP 429 when exceeded.
+- MFA: every protected admin permission, including read-only access and audit reads, now requires a verified MFA claim. The public bootstrap configuration endpoint remains available to initiate sign-in.
 - Deployment: the latest commits are not yet deployed. Both Vercel checks currently fail because the Vercel account has reached its build-rate limit. Do not treat an older Preview URL as containing this review commit.
 
-The code commit above is the latest code change covered by CI run 906. Documentation-only commits may follow it; confirm the branch HEAD before basing a final report on it.
+The code commit above is the latest security-policy change covered by CI run 912. Documentation-only commits may follow it; confirm the branch HEAD before basing a final report on it.
 
 ## Product scope
 
@@ -92,7 +93,7 @@ npm test --prefix admin
 
 CI also runs production dependency audits, admin API tests, server/security syntax checks and browser JavaScript syntax checks.
 
-GitHub Actions run 906 passed on code commit `40a62f55ffa1fa094aab1ab07f171b3f56c89fba`. Re-run all checks on the exact final review SHA if further code changes are made.
+GitHub Actions run 912 passed on code commit `146f969ebd74f766b1519e1c60c9c8348b28708a`. Re-run all checks on the exact final review SHA if further code changes are made.
 
 ## Review deliverables requested
 
