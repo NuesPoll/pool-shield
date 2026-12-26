@@ -58,7 +58,7 @@ for (const vulnerability of accepted) {
   );
 }
 
-if (unexpected.length > 0 || (result.status !== 0 && accepted.length === 0)) {
+if (unexpected.length > 0 || (result.status !== 0 && result.status !== 1) || (result.status === 1 && accepted.length === 0)) {
   process.stderr.write("Unapproved production dependency vulnerabilities were found:\n");
   for (const vulnerability of unexpected) {
     process.stderr.write(
