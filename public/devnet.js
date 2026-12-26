@@ -71,6 +71,7 @@
   let verifiedWalletAddress = null;
   let walletVerificationGeneration = 0;
   let poolLoadGeneration = 0;
+  let positionInputGeneration = 0;
   let pendingPositionSimulation = null;
   const positionForm = document.getElementById("devnet-position-form");
   const minBinInput = document.getElementById("devnet-min-bin");
@@ -96,6 +97,7 @@
   if (poolInput) {
     poolInput.addEventListener("input", () => {
       poolLoadGeneration++;
+      positionInputGeneration++;
       verifiedPoolAddress = null;
       pendingPositionSimulation = null;
       if (positionForm) positionForm.hidden = true;
@@ -208,6 +210,16 @@
       const userAddress = wallet && wallet.getPublicKey();
       const provider = wallet && wallet.getProvider();
       const simulationWalletGeneration = walletVerificationGeneration;
+      const simulationPoolGeneration = poolLoadGeneration;
+      const simulationInputGeneration = positionInputGeneration;
+      const simulationRequest = {
+        poolAddress: verifiedPoolAddress,
+        amountX: amountXInput.value.trim(),
+        amountY: amountYInput.value.trim(),
+        minBinId: Number(minBinInput.value),
+        maxBinId: Number(maxBinInput.value),
+        strategy: strategyInput.value
+      };
       if (!verifiedWalletAddress || !userAddress || userAddress !== verifiedWalletAddress) {
         status.textContent = "Connect your wallet and verify it on Devnet before simulating.";
         return;
@@ -226,13 +238,13 @@
           redirect: "error",
           signal: AbortSignal.timeout(30000),
           body: JSON.stringify({
-            address: verifiedPoolAddress,
+            address: simulationRequest.poolAddress,
             userAddress,
-            amountX: amountXInput.value.trim(),
-            amountY: amountYInput.value.trim(),
-            minBinId: Number(minBinInput.value),
-            maxBinId: Number(maxBinInput.value),
-            strategy: strategyInput.value
+            amountX: simulationRequest.amountX,
+            amountY: simulationRequest.amountY,
+            minBinId: simulationRequest.minBinId,
+            maxBinId: simulationRequest.maxBinId,
+            strategy: simulationRequest.strategy
           })
         });
         const data = await response.json();
@@ -241,17 +253,28 @@
             currentWallet.getProvider() !== provider || currentWallet.getPublicKey() !== userAddress) {
           throw new Error("Wallet changed during simulation. Verify the current wallet and run the simulation again.");
         }
+        if (simulationPoolGeneration !== poolLoadGeneration ||
+            simulationInputGeneration !== positionInputGeneration ||
+            verifiedPoolAddress !== simulationRequest.poolAddress ||
+            amountXInput.value.trim() !== simulationRequest.amountX ||
+            amountYInput.value.trim() !== simulationRequest.amountY ||
+            Number(minBinInput.value) !== simulationRequest.minBinId ||
+            Number(maxBinInput.value) !== simulationRequest.maxBinId ||
+            strategyInput.value !== simulationRequest.strategy) {
+          throw new Error("Pool or position settings changed during simulation. Run a fresh simulation.");
+        }
         if (!response.ok) throw new Error(data && data.error ? data.error : "LP simulation failed.");
         if (data.cluster !== "devnet" || data.simulationPassed !== true ||
             data.transactionSent !== false || data.walletMustApprove !== true ||
-            typeof data.transactionBase64 !== "string") {
+            data.poolAddress !== simulationRequest.poolAddress || data.userAddress !== userAddress ||
+            typeof data.transactionBase64 !== "string" || data.transactionBase64.length > 1500000) {
           throw new Error("The simulation response did not pass the Devnet safety checks.");
         }
         pendingPositionSimulation = data;
         const fee = data.feeLamports === null ? "Fee estimate unavailable" : (data.feeLamports / 1000000000).toFixed(6) + " SOL estimated network fee";
-        simulationSummary.textContent = "Pool: " + verifiedPoolAddress + " · " + data.strategy +
+        simulationSummary.textContent = "Pool: " + simulationRequest.poolAddress + " · " + data.strategy +
           " · bins " + data.minBinId + "–" + data.maxBinId +
-          " · Token X " + amountXInput.value.trim() + " / Token Y " + amountYInput.value.trim() +
+          " · Token X " + simulationRequest.amountX + " / Token Y " + simulationRequest.amountY +
           " · position " + data.positionAddress + " · " + fee + " · " +
           (data.computeUnitsConsumed === null ? "Compute usage unavailable" : data.computeUnitsConsumed + " compute units") +
           ". Review in wallet is the next stage.";
@@ -269,6 +292,7 @@
         quoteResult.hidden = true;
       });
       input.addEventListener("change", () => {
+        positionInputGeneration++;
         pendingPositionSimulation = null;
         simulationResult.hidden = true;
         quoteResult.hidden = true;
