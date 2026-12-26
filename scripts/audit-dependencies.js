@@ -36,7 +36,7 @@ function run() {
 
   const result = spawnSync("npm", args, { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
   if (result.error) {
-    process.stderr.write("Dependency audit could not start: " + result.error.message + "\\n");
+    process.stderr.write("Dependency audit could not start: " + result.error.message + "\n");
     process.exitCode = 2;
     return;
   }
@@ -45,7 +45,7 @@ function run() {
   try {
     report = JSON.parse(result.stdout || "");
   } catch {
-    process.stderr.write("Dependency audit returned invalid JSON.\\n");
+    process.stderr.write("Dependency audit returned invalid JSON.\n");
     if (result.stderr) process.stderr.write(result.stderr);
     process.exitCode = 2;
     return;
@@ -55,26 +55,26 @@ function run() {
   for (const vulnerability of evaluation.accepted) {
     process.stdout.write(
       "ACCEPTED, TRACKED UPSTREAM ADVISORY: " + vulnerability.name +
-      " (" + vulnerability.severity + ") — documented Solana dependency chain\\n"
+      " (" + vulnerability.severity + ") — documented Solana dependency chain\n"
     );
   }
 
   if (evaluation.failed) {
-    process.stderr.write("Unapproved production dependency vulnerabilities or audit errors were found:\\n");
+    process.stderr.write("Unapproved production dependency vulnerabilities or audit errors were found:\n");
     for (const vulnerability of evaluation.unexpected) {
       process.stderr.write(
         "- " + vulnerability.name + " (" + vulnerability.severity + "): " +
-        (vulnerability.via || []).map(item => typeof item === "object" ? item.title : item).join("; ") + "\\n"
+        (vulnerability.via || []).map(item => typeof item === "object" ? item.title : item).join("; ") + "\n"
       );
     }
-    if (evaluation.operationalFailure) process.stderr.write("npm audit exited with status " + result.status + ".\\n");
+    if (evaluation.operationalFailure) process.stderr.write("npm audit exited with status " + result.status + ".\n");
     process.exitCode = 1;
     return;
   }
 
   process.stdout.write(
     "Production dependency audit passed. " +
-    evaluation.accepted.length + " explicitly documented upstream exception(s).\\n"
+    evaluation.accepted.length + " explicitly documented upstream exception(s).\n"
   );
 }
 
