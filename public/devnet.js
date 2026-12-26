@@ -45,6 +45,11 @@
         throw new Error("The RPC endpoint did not identify as Solana Devnet. No transaction is permitted.");
       }
       const result = await rpc("getBalance", [publicKey, { commitment: "confirmed" }]);
+      const currentWallet = window.poolShieldWallet;
+      if (verificationGeneration !== walletVerificationGeneration || !currentWallet ||
+          currentWallet.getProvider() !== provider || currentWallet.getPublicKey() !== publicKey) {
+        throw new Error("Wallet changed during verification. Please verify the current wallet again.");
+      }
       if (!result || !Number.isSafeInteger(result.value) || result.value < 0) {
         throw new Error("The wallet balance response was invalid.");
       }
@@ -63,6 +68,8 @@
   });
   let verifiedPoolAddress = null;
   let verifiedWalletAddress = null;
+  let walletVerificationGeneration = 0;
+  let poolLoadGeneration = 0;
   let pendingPositionSimulation = null;
   const positionForm = document.getElementById("devnet-position-form");
   const minBinInput = document.getElementById("devnet-min-bin");
@@ -87,6 +94,7 @@
 
   if (poolInput) {
     poolInput.addEventListener("input", () => {
+      poolLoadGeneration++;
       verifiedPoolAddress = null;
       pendingPositionSimulation = null;
       if (positionForm) positionForm.hidden = true;
@@ -103,6 +111,7 @@
         status.textContent = "Enter a Meteora DLMM pool address on Devnet.";
         return;
       }
+      const loadGeneration = ++poolLoadGeneration;
       poolButton.disabled = true;
       poolButton.textContent = "Loading pool…";
       poolResult.hidden = true;
@@ -117,6 +126,7 @@
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data && data.error ? data.error : "Devnet pool check failed.");
+        if (loadGeneration !== poolLoadGeneration || poolInput.value.trim() !== address) return;
         if (data.cluster !== "devnet" || data.readOnly !== true || !data.activeBin) {
           throw new Error("The pool response did not pass Devnet safety checks.");
         }
@@ -195,6 +205,8 @@
     simulateButton.addEventListener("click", async () => {
       const wallet = window.poolShieldWallet;
       const userAddress = wallet && wallet.getPublicKey();
+      const provider = wallet && wallet.getProvider();
+      const simulationWalletGeneration = walletVerificationGeneration;
       if (!verifiedWalletAddress || !userAddress || userAddress !== verifiedWalletAddress) {
         status.textContent = "Connect your wallet and verify it on Devnet before simulating.";
         return;
@@ -223,6 +235,11 @@
           })
         });
         const data = await response.json();
+        const currentWallet = window.poolShieldWallet;
+        if (simulationWalletGeneration !== walletVerificationGeneration || !currentWallet ||
+            currentWallet.getProvider() !== provider || currentWallet.getPublicKey() !== userAddress) {
+          throw new Error("Wallet changed during simulation. Verify the current wallet and run the simulation again.");
+        }
         if (!response.ok) throw new Error(data && data.error ? data.error : "LP simulation failed.");
         if (data.cluster !== "devnet" || data.simulationPassed !== true ||
             data.transactionSent !== false || data.walletMustApprove !== true ||
@@ -260,6 +277,7 @@
 
   if (window.poolShieldWallet && typeof window.poolShieldWallet.onChange === "function") {
     window.poolShieldWallet.onChange(() => {
+      walletVerificationGeneration++;
       verifiedWalletAddress = null;
       pendingPositionSimulation = null;
       simulationResult.hidden = true;
