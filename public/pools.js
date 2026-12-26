@@ -7,8 +7,14 @@
     try {
       const value = JSON.parse(localStorage.getItem(WATCH_KEY) || "[]");
       if (!Array.isArray(value)) return [];
-      return value.filter(item => item && typeof item.address === "string" && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(item.address))
-        .slice(0, 50);
+      return value
+        .filter(item => item && typeof item.address === "string" && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(item.address))
+        .slice(0, 50)
+        .map(item => ({
+          address: item.address,
+          name: typeof item.name === "string" ? item.name.slice(0, 100) : "Meteora DLMM pool",
+          symbol: typeof item.symbol === "string" ? item.symbol.slice(0, 40) : ""
+        }));
     } catch { return []; }
   };
   let watchlist = readWatchlist();
@@ -321,6 +327,12 @@
   $("prev").addEventListener("click", () => { if (!state.loading && state.page > 1) { state.page--; load(); } });
   $("next").addEventListener("click", () => { if (!state.loading && !$("next").disabled) { state.page++; load(); } });
   renderWatchlist();
+  window.addEventListener("storage", event => {
+    if (event.key !== WATCH_KEY && event.key !== null) return;
+    watchlist = readWatchlist();
+    renderWatchlist();
+    updateWatchButtons();
+  });
   let initialized = false;
   function init() {
     if (initialized) return;
