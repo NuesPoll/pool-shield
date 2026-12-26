@@ -41,11 +41,13 @@ function createOidcVerifier(options = {}) {
   const accountStatusClaim = options.accountStatusClaim || "account_status";
   const accountActiveValue = options.accountActiveValue || "active";
   const maxTokenAgeSec = options.maxTokenAgeSec ?? 900;
+  const maxTokenLifetimeSec = options.maxTokenLifetimeSec ?? 3600;
   if (!audience || typeof audience !== "string") {
     throw new Error("OIDC issuer and audience must be explicitly configured.");
   }
   if (typeof fetchImpl !== "function" || !Number.isSafeInteger(cacheMs) || cacheMs < 1000 || cacheMs > 3600000 ||
-      !Number.isSafeInteger(maxTokenAgeSec) || maxTokenAgeSec < 60 || maxTokenAgeSec > 3600) {
+      !Number.isSafeInteger(maxTokenAgeSec) || maxTokenAgeSec < 60 || maxTokenAgeSec > 3600 ||
+      !Number.isSafeInteger(maxTokenLifetimeSec) || maxTokenLifetimeSec < 60 || maxTokenLifetimeSec > 604800) {
     throw new Error("Invalid OIDC verifier configuration.");
   }
   let cachedKeys = null;
@@ -126,7 +128,7 @@ function createOidcVerifier(options = {}) {
     }
     if (!Number.isFinite(claims.exp) || claims.exp <= current ||
         !Number.isFinite(claims.iat) || claims.iat > current + 60 ||
-        current - claims.iat > maxTokenAgeSec || claims.exp - claims.iat > maxTokenAgeSec ||
+        current - claims.iat > maxTokenAgeSec || claims.exp - claims.iat > maxTokenLifetimeSec ||
         (claims.nbf !== undefined && (!Number.isFinite(claims.nbf) || claims.nbf > current))) {
       throw new Error("Identity token is expired or not yet valid.");
     }
