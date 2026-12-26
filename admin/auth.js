@@ -133,13 +133,26 @@
           ["limit", "before"].some(key => target.searchParams.getAll(key).length > 1)) {
         throw new Error("This admin API operation is not permitted.");
       }
-      return fetch(target.pathname + target.search, {
+      const request = () => fetch(target.pathname + target.search, {
         method: "GET",
         headers: { Authorization: "Bearer " + accessToken, Accept: "application/json" },
         cache: "no-store",
         credentials: "same-origin",
         redirect: "error"
       });
+      let response = await request();
+      if (response.status === 401 && refreshToken) {
+        try {
+          await refreshAccessToken();
+          response = await request();
+        } catch {
+          accessToken = null;
+          refreshToken = null;
+          delete window.poolShieldAdminApi;
+          throw new Error("Your admin session expired. Sign in again to continue.");
+        }
+      }
+      return response;
     };
     window.dispatchEvent(new CustomEvent("poolshield:admin-authenticated"));
   }
