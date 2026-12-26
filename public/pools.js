@@ -32,6 +32,12 @@
       const info = el("div");
       info.append(el("strong", item.name || "Meteora DLMM pool"));
       info.append(el("small", short(item.address) + (item.symbol ? " · " + item.symbol : "")));
+      const actions = el("div", null, "lp-watch-actions");
+      const explorer = el("a", "Open explorer", "lp-watch-open");
+      explorer.href = "https://solscan.io/account/" + encodeURIComponent(item.address);
+      explorer.target = "_blank";
+      explorer.rel = "noopener noreferrer";
+      explorer.setAttribute("aria-label", "Open " + (item.name || "pool") + " on Solscan in a new tab");
       const remove = el("button", "Remove", "lp-watch-remove");
       remove.type = "button";
       remove.setAttribute("aria-label", "Remove " + (item.name || "pool") + " from watchlist");
@@ -43,7 +49,8 @@
         renderWatchlist();
         updateWatchButtons();
       });
-      row.append(info, remove);
+      actions.append(explorer, remove);
+      row.append(info, actions);
       root.append(row);
     }
   }
