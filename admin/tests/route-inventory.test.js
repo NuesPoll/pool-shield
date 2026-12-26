@@ -46,3 +46,13 @@ test("every admin API route has an explicit server-side authorization boundary",
     assert.ok(PERMISSIONS.includes(permissionMatch[1]), relative + " must use a registered permission");
   }
 });
+
+test("shared admin security modules remain byte-for-byte synchronized", () => {
+  const rootModules = path.join(__dirname, "..", "..", "lib", "admin");
+  const adminModules = path.join(__dirname, "..", "lib", "admin");
+  for (const filename of ["oidc.js", "authorization.js", "route-guard.js"]) {
+    const rootSource = fs.readFileSync(path.join(rootModules, filename), "utf8");
+    const adminSource = fs.readFileSync(path.join(adminModules, filename), "utf8");
+    assert.equal(adminSource, rootSource, filename + " must not drift between public and admin bundles");
+  }
+});
