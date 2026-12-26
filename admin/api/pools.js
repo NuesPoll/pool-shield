@@ -27,6 +27,34 @@ function safeText(value, maxLength, fallback = null) {
   return clean && clean.length <= maxLength && !/[\u0000-\u001f]/.test(clean) ? clean : fallback;
 }
 
+async function readBoundedBody(response, maxBytes) {
+  const reader = response.body && typeof response.body.getReader === "function"
+    ? response.body.getReader() : null;
+  if (!reader) {
+    const raw = await response.text();
+    if (Buffer.byteLength(raw, "utf8") > maxBytes) throw new Error("Upstream pool response too large.");
+    return raw;
+  }
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const item = await reader.read();
+      if (item.done) break;
+      const chunk = Buffer.from(item.value);
+      total += chunk.length;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error("Upstream pool response too large.");
+      }
+      chunks.push(chunk);
+    }
+  } finally {
+    if (typeof reader.releaseLock === "function") reader.releaseLock();
+  }
+  return Buffer.concat(chunks, total).toString("utf8");
+}
+
 function normalizePool(pool) {
   if (!pool || typeof pool !== "object" || Array.isArray(pool)) return null;
   const rawAddress = first(pool, ["address", "pool_address", "public_key", "poolAddress"]);
@@ -91,8 +119,7 @@ function createPoolsHandler(options = {}) {
       });
       const length = Number(upstream.headers && upstream.headers.get && upstream.headers.get("content-length") || 0);
       if (!upstream.ok || length > 1_500_000) throw new Error("Upstream pool service unavailable.");
-      const raw = await upstream.text();
-      if (Buffer.byteLength(raw, "utf8") > 1_500_000) throw new Error("Upstream pool response too large.");
+      const raw = await readBoundedBody(upstream, 1_500_000);
       const payload = JSON.parse(raw);
       if (!payload || !Array.isArray(payload.data) || payload.data.length > 25) {
         throw new Error("Upstream pool response invalid.");
