@@ -212,11 +212,13 @@
       const context = el("div", null, "lp-risk-context");
       const contextHead = el("div", null, "lp-context-heading");
       contextHead.append(el("strong", "Risk assessment"), el("span", "Not assessed"));
-      context.append(contextHead, el("p", "The 24h fee-to-liquidity figure is a historical snapshot ratio, not APR or expected return. These metrics do not establish token safety, liquidity-lock status or impermanent-loss exposure."));
+      context.append(contextHead, el("p", "The 24h fee-to-liquidity figure is a simple historical snapshot ratio, not APR, yield or expected return. The fetch time is not a verified timestamp for each metric. These metrics do not establish token safety, liquidity-lock status or impermanent-loss exposure."));
       
       const foot = el("div", null, "pool-foot");
       const receivedAt = Date.parse(responseTime || "");
-      foot.append(el("span", Number.isFinite(receivedAt) ? "API response · " + new Date(receivedAt).toLocaleTimeString() : "API response time unavailable"));
+      const fetched = el("span", Number.isFinite(receivedAt) ? "Fetched from Meteora · " + new Date(receivedAt).toLocaleTimeString() : "Fetch time unavailable");
+      fetched.title = "This is when Pool Shield received the API response, not a verified timestamp for each underlying market metric.";
+      foot.append(fetched);
       if (address && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(address))) {
         const link = el("a", "View on Solscan ↗");
         link.href = "https://solscan.io/account/" + encodeURIComponent(address);
