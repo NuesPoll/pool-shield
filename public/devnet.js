@@ -104,6 +104,7 @@
         return;
       }
       poolButton.disabled = true;
+      poolButton.textContent = "Loading pool…";
       poolResult.hidden = true;
       status.textContent = "Loading pool state from Meteora on Devnet…";
       try {
@@ -142,6 +143,7 @@
           : "Could not load this Devnet pool.";
       } finally {
         poolButton.disabled = false;
+        poolButton.textContent = "Load pool";
       }
     });
   }
@@ -155,6 +157,7 @@
         return;
       }
       quoteButton.disabled = true;
+      quoteButton.textContent = "Estimating…";
       quoteResult.hidden = true;
       status.textContent = "Estimating position rent and bin-array costs…";
       try {
@@ -174,7 +177,7 @@
         status.textContent = "Meteora returned a Devnet-only cost estimate. No transaction was built or sent.";
       } catch (error) {
         status.textContent = error && typeof error.message === "string" ? error.message : "Could not estimate LP position costs.";
-      } finally { quoteButton.disabled = false; }
+      } finally { quoteButton.disabled = false; quoteButton.textContent = "Estimate costs"; }
     });
   }
 
@@ -188,6 +191,7 @@
       }
       if (!verifiedPoolAddress) { status.textContent = "Load a Meteora Devnet pool first."; return; }
       simulateButton.disabled = true;
+      simulateButton.textContent = "Simulating…";
       simulationResult.hidden = true;
       pendingPositionSimulation = null;
       status.textContent = "Building and simulating the LP deposit on Devnet…";
@@ -227,17 +231,19 @@
         status.textContent = "Devnet simulation passed. Transaction is prepared, but nothing has been signed or sent.";
       } catch (error) {
         status.textContent = error && typeof error.message === "string" ? error.message : "Could not simulate this LP deposit.";
-      } finally { simulateButton.disabled = false; }
+      } finally { simulateButton.disabled = false; simulateButton.textContent = "Simulate deposit"; }
     });
     [amountXInput, amountYInput, minBinInput, maxBinInput, strategyInput].forEach(input => {
       if (!input) return;
       input.addEventListener("input", () => {
         pendingPositionSimulation = null;
         simulationResult.hidden = true;
+        quoteResult.hidden = true;
       });
       input.addEventListener("change", () => {
         pendingPositionSimulation = null;
         simulationResult.hidden = true;
+        quoteResult.hidden = true;
       });
     });
   }
