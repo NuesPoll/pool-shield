@@ -461,7 +461,14 @@ footer a{font-weight:650}
     <label for="devnet-min-bin">Minimum bin ID</label><input id="devnet-min-bin" type="number" step="1" inputmode="numeric">
     <label for="devnet-max-bin">Maximum bin ID</label><input id="devnet-max-bin" type="number" step="1" inputmode="numeric">
     <label for="devnet-strategy">Liquidity strategy</label><select id="devnet-strategy"><option value="Spot">Spot</option><option value="Curve">Curve</option><option value="BidAsk">Bid / Ask</option></select>
+    <label for="devnet-amount-x">Token X amount</label><input id="devnet-amount-x" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+    <label for="devnet-amount-y">Token Y amount</label><input id="devnet-amount-y" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
     <button type="button" class="btn" id="devnet-position-quote">Estimate LP position costs</button>
+    <button type="button" class="btn" id="devnet-position-simulate">Simulate this LP deposit</button>
+    <div id="devnet-simulation-result" class="vcard info" hidden aria-live="polite">
+      <strong>Devnet simulation passed</strong><p id="devnet-simulation-summary"></p>
+      <p class="lp-disclaimer">The transaction is prepared but not sent. Wallet approval and broadcast are not enabled yet.</p>
+    </div>
     <div id="devnet-position-result" class="vcard info" hidden aria-live="polite">
       <strong>Devnet position estimate</strong><p id="devnet-position-cost"></p><p id="devnet-position-details"></p>
       <p class="lp-disclaimer">Estimate only. Token deposits, token-account rent and final network fees are excluded. No transaction has been created or sent.</p>
