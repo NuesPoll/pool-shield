@@ -57,7 +57,7 @@ try {
     assert.throws(() => verifyUsdcPayment(invoice, transfer, { now: 1900000000000, seenSignatures: new Set([transfer.signature]) }), /already been credited/);
     assert.throws(() => verifyUsdcPayment(invoice, { ...transfer, signature: "not-a-signature" }, { now: 1900000000000 }), /signature format/);
     assert.equal(isSolanaSignature("1".repeat(64)), true);
-    assert.equal(isSolanaSignature("5".repeat(87)), false, "87 base58 characters must not be accepted as an 87-byte signature");
+    assert.equal(isSolanaSignature("1".repeat(65)), false, "a 65-byte decoded signature must be rejected");
     assert.equal(isSolanaSignature("1".repeat(63)), false);
   });
 
