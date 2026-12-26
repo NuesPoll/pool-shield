@@ -611,6 +611,18 @@ body{background:var(--tile);color:var(--deep)}
 #share-status{max-width:180px;color:var(--muted);font-size:.68rem}
 @media(max-width:760px){.lp-heading-actions{justify-content:flex-start;margin-top:10px}.lp-heading-actions #share-status{max-width:100%}}
 
+
+.lp-watchlist{margin:18px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.lp-watchlist-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lp-watchlist-head h2{font-size:1rem;margin:0}
+.lp-watchlist-head p{margin:3px 0 0;color:var(--muted);font-size:.78rem}
+.lp-watchlist-items{display:grid;gap:8px;margin-top:12px}
+.lp-watch-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface-soft)}
+.lp-watch-item strong{display:block;font-size:.82rem;overflow-wrap:anywhere}
+.lp-watch-item small{display:block;color:var(--muted);font-size:.7rem}
+.lp-watch-remove,.lp-watch-save{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--surface);color:var(--aqua);font-weight:700;font-size:.72rem}
+.lp-watch-remove:hover,.lp-watch-save:hover{border-color:var(--aqua)}
+.lp-watch-save[aria-pressed="true"]{color:var(--ok);border-color:var(--ok)}
 </style>
 </head>
 <body class="workspace">
@@ -651,6 +663,10 @@ body{background:var(--tile);color:var(--deep)}
     <article><small>Data source</small><strong>Meteora API</strong></article>
     <article><small>Mode</small><strong>Read-only</strong></article>
   </div>
+  <section id="lp-watchlist" class="lp-watchlist" aria-labelledby="lp-watchlist-title">
+    <div class="lp-watchlist-head"><div><h2 id="lp-watchlist-title">My watchlist</h2><p>Saved on this device only. No wallet details are stored.</p></div><span id="lp-watchlist-count" class="lp-mode">0 SAVED</span></div>
+    <div id="lp-watchlist-items" class="lp-watchlist-items"><p class="muted">No saved pools yet. Save a pool to keep it close.</p></div>
+  </section>
   <div class="lp-results-heading"><h2>Pool discovery</h2><span id="status" role="status" aria-live="polite">Waiting for data</span></div>
   <section id="results" class="lp-results" aria-live="polite"><div class="lp-notice">Loading public pool data…</div></section>
   <div class="lp-pagination"><button id="prev" type="button" disabled>Previous</button><span id="pageLabel">Page 1</span><button id="next" type="button" disabled>Next</button></div>
