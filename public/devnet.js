@@ -60,6 +60,53 @@
       button.disabled = false;
     }
   });
+  const poolInput = document.getElementById("devnet-pool-address");
+  const poolButton = document.getElementById("devnet-pool-check");
+  const poolResult = document.getElementById("devnet-pool-result");
+  const poolTitle = document.getElementById("devnet-pool-title");
+  const poolMeta = document.getElementById("devnet-pool-meta");
+  const poolMints = document.getElementById("devnet-pool-mints");
+  const poolActive = document.getElementById("devnet-pool-active");
+
+  if (poolInput && poolButton && poolResult && poolTitle && poolMeta && poolMints && poolActive) {
+    poolButton.addEventListener("click", async () => {
+      const address = poolInput.value.trim();
+      if (!address) {
+        status.textContent = "Enter a Meteora DLMM pool address on Devnet.";
+        return;
+      }
+      poolButton.disabled = true;
+      poolResult.hidden = true;
+      status.textContent = "Loading pool state from Meteora on Devnet…";
+      try {
+        const response = await fetch("/api/openlp/devnet-pool?address=" + encodeURIComponent(address), {
+          method: "GET",
+          headers: { accept: "application/json" },
+          cache: "no-store",
+          redirect: "error",
+          signal: AbortSignal.timeout(15000)
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data && data.error ? data.error : "Devnet pool check failed.");
+        if (data.cluster !== "devnet" || data.readOnly !== true || !data.activeBin) {
+          throw new Error("The pool response did not pass Devnet safety checks.");
+        }
+        poolTitle.textContent = "Verified Meteora DLMM pool · Devnet";
+        poolMeta.textContent = "Pool: " + data.poolAddress + " · Bin step: " + (data.binStep || "Unavailable");
+        poolMints.textContent = "Token X: " + data.tokenXMint + " (" + data.tokenXDecimals + " decimals) · Token Y: " + data.tokenYMint + " (" + data.tokenYDecimals + " decimals)";
+        poolActive.textContent = "Active bin: " + data.activeBin.binId + " · Price: " + data.activeBin.price;
+        poolResult.hidden = false;
+        status.textContent = "Meteora SDK successfully loaded this pool from Solana Devnet. Read-only; no transaction created.";
+      } catch (error) {
+        status.textContent = error && typeof error.message === "string"
+          ? error.message
+          : "Could not load this Devnet pool.";
+      } finally {
+        poolButton.disabled = false;
+      }
+    });
+  }
+
   if (window.poolShieldWallet && typeof window.poolShieldWallet.onChange === "function") {
     window.poolShieldWallet.onChange(() => {
       metrics.hidden = true;
