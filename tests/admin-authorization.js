@@ -30,17 +30,19 @@ try {
     assert.equal(authorizeAdmin(principal({ roles: ["security_admin", "owner"] }), "risk:read").reason, "unknown_role");
   });
 
-  test("enforces least privilege across admin roles", () => {
-    assert.equal(authorizeAdmin(principal(), "risk:read").allowed, true);
+  test("enforces least privilege and MFA across admin roles", () => {
+    assert.equal(authorizeAdmin(principal(), "risk:read").reason, "mfa_required");
+    assert.equal(authorizeAdmin(principal({ mfaVerified: true }), "risk:read").allowed, true);
     assert.equal(authorizeAdmin(principal(), "billing:read").allowed, false);
     assert.equal(authorizeAdmin(principal({ roles: ["support_admin"] }), "users:support").reason, "mfa_required");
     assert.equal(authorizeAdmin(principal({ roles: ["support_admin"], mfaVerified: true }), "users:support").allowed, true);
     assert.equal(authorizeAdmin(principal({ roles: ["support_admin"] }), "access:manage").allowed, false);
-    assert.equal(authorizeAdmin(principal({ roles: ["read_only_auditor"] }), "revenue:read").allowed, true);
+    assert.equal(authorizeAdmin(principal({ roles: ["read_only_auditor"] }), "revenue:read").reason, "mfa_required");
+    assert.equal(authorizeAdmin(principal({ roles: ["read_only_auditor"], mfaVerified: true }), "revenue:read").allowed, true);
     assert.equal(authorizeAdmin(principal({ roles: ["read_only_auditor"] }), "billing:manage").allowed, false);
   });
 
-  test("requires MFA for sensitive administrative mutations", () => {
+  test("requires MFA for all protected administrative permissions", () => {
     assert.equal(authorizeAdmin(principal(), "risk:manage").reason, "mfa_required");
     assert.equal(authorizeAdmin(principal({ mfaVerified: true }), "risk:manage").allowed, true);
     assert.equal(authorizeAdmin(principal({ roles: ["super_admin"] }), "access:manage").reason, "mfa_required");
@@ -66,11 +68,9 @@ try {
         const withoutMfa = authorizeAdmin(principal({ roles: [role], mfaVerified: false }), permission);
         if (!expected) {
           assert.equal(withoutMfa.allowed, false, role + " must not receive " + permission);
-        } else if (["risk:manage", "users:support", "billing:manage", "protocols:manage", "access:manage"].includes(permission)) {
+        } else {
           assert.equal(withoutMfa.reason, "mfa_required", role + " must satisfy MFA for " + permission);
           assert.equal(authorizeAdmin(principal({ roles: [role], mfaVerified: true }), permission).allowed, true);
-        } else {
-          assert.equal(withoutMfa.allowed, true, role + " should receive " + permission);
         }
       }
     }
