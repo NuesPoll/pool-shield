@@ -3,7 +3,16 @@
 
   const button = document.getElementById("wallet-connect");
   const status = document.getElementById("wallet-status");
+  const mobileHelp = document.getElementById("wallet-mobile-help");
+  const phantomLink = document.getElementById("wallet-open-phantom");
+  const solflareLink = document.getElementById("wallet-open-solflare");
   if (!button || !status) return;
+
+  const isMobileBrowser = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const pageUrl = window.location.href;
+  const appOrigin = window.location.origin;
+  if (phantomLink) phantomLink.href = "https://phantom.com/ul/browse/" + encodeURIComponent(pageUrl) + "?ref=" + encodeURIComponent(appOrigin);
+  if (solflareLink) solflareLink.href = "https://solflare.com/ul/v1/browse/" + encodeURIComponent(pageUrl) + "?ref=" + encodeURIComponent(appOrigin);
 
   let provider = null;
   let connectedKey = null;
@@ -47,6 +56,7 @@
       status.textContent = message("Optional · read-only connection", "Optional · read-only connection");
     }
     button.disabled = busy;
+    if (mobileHelp) mobileHelp.hidden = Boolean(connectedKey) || !isMobileBrowser;
   }
 
   function onAccountChanged(key) {
@@ -80,10 +90,16 @@
 
     const candidate = findProvider();
     if (!candidate || typeof candidate.connect !== "function") {
-      status.textContent = message(
-        "No supported wallet was detected. Open Pool Shield in Phantom or Solflare, or install a supported wallet.",
-        "No supported wallet show. Open Pool Shield inside Phantom or Solflare, or install one."
-      );
+      status.textContent = isMobileBrowser
+        ? message(
+            "Chrome on mobile cannot connect to wallet apps directly. Open Pool Shield inside Phantom or Solflare using the buttons below.",
+            "Chrome for phone no fit connect wallet directly. Open Pool Shield inside Phantom or Solflare with the buttons below."
+          )
+        : message(
+            "No browser wallet was detected. Install the Phantom or Solflare browser extension, then reload this page.",
+            "No browser wallet show. Install Phantom or Solflare browser extension, then reload this page."
+          );
+      if (mobileHelp) mobileHelp.hidden = !isMobileBrowser;
       return;
     }
 
