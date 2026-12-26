@@ -141,4 +141,5 @@ function createPoolsHandler(options = {}) {
 const handler = createPoolsHandler();
 handler.createPoolsHandler = createPoolsHandler;
 handler.normalizePool = normalizePool;
+handler.readBoundedBody = readBoundedBody;
 module.exports = handler;
