@@ -30,7 +30,7 @@ const apiModule = require("../api/openlp/devnet-pool");
   const positionQuote = await quoteDevnetPosition({ poolAddress, minBinId: 120, maxBinId: 126, strategy: "Spot", cluster: "devnet", sdk, web3, env: {} });
   assert.equal(positionQuote.readOnly, true);
   assert.equal(positionQuote.transactionCreated, false);
-  assert.equal(positionQuote.estimatedRentSol, 0.09654096);
+  assert.ok(Math.abs(positionQuote.estimatedRentSol - 0.09654096) < 1e-12, "rent total should match the expected SOL conversion");
   assert.deepEqual(positionQuote.costBreakdownSol, { positionCreation: 0.04189984, positionReallocation: 0.0025, bitmapExtension: 0, binArrays: 0.05214112 });
   await assert.rejects(quoteDevnetPosition({ poolAddress, minBinId: 0, maxBinId: 999, strategy: "Spot", cluster: "devnet", sdk, web3, env: {} }), /no wider than 350 bins/);
   await assert.rejects(fetchDevnetPoolSnapshot({ poolAddress, cluster: "mainnet-beta", sdk, web3, env: {} }), /restricted to Solana Devnet/);
