@@ -5,8 +5,15 @@
   const title = document.getElementById("page-title");
   const links = Array.from(document.querySelectorAll(".nav-link"));
   const sections = links.map(link => document.querySelector(link.getAttribute("href"))).filter(Boolean);
+  const auditBody = document.getElementById("audit-events");
+  const auditStatus = document.getElementById("audit-status");
+  const auditCount = document.getElementById("audit-count");
+  const auditMore = document.getElementById("audit-load-more");
+  let auditCursor = null;
+  let auditTotal = 0;
+  let auditBusy = false;
 
-  if (refreshed) refreshed.textContent = "Control interface loaded " + new Date().toLocaleString() + " · read-only mode";
+  if (refreshed) refreshed.textContent = "Control interface loaded " + new Date().toLocaleString() + " · operational data refreshes independently";
 
   if (refresh) {
     refresh.addEventListener("click", () => {
@@ -55,9 +62,83 @@
   }
 
   for (const link of links) {
-    link.addEventListener("click", () => {
-      const id = link.getAttribute("href").slice(1);
-      activate(id);
-    });
+    link.addEventListener("click", () => activate(link.getAttribute("href").slice(1)));
   }
+
+  function setAuditMessage(message, state) {
+    if (auditStatus) auditStatus.textContent = state || "Unavailable";
+    if (auditBody && auditTotal === 0) {
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+      cell.colSpan = 5;
+      cell.className = "empty-cell";
+      cell.textContent = message;
+      row.appendChild(cell);
+      auditBody.replaceChildren(row);
+    }
+    if (auditCount) auditCount.textContent = message;
+  }
+
+  function addCell(row, value) {
+    const cell = document.createElement("td");
+    cell.textContent = value == null || value === "" ? "—" : String(value);
+    row.appendChild(cell);
+  }
+
+  async function loadAudit(append) {
+    if (auditBusy || !auditBody || typeof window.poolShieldAdminApi !== "function") return;
+    auditBusy = true;
+    if (auditMore) auditMore.disabled = true;
+    if (!append) {
+      auditCursor = null;
+      auditTotal = 0;
+      auditBody.replaceChildren();
+      setAuditMessage("Loading verified audit records…", "Loading");
+    }
+    try {
+      const query = new URLSearchParams({ limit: "25" });
+      if (append && auditCursor) query.set("before", auditCursor);
+      const response = await window.poolShieldAdminApi("/api/audit?" + query.toString());
+      if (!response.ok) {
+        if (response.status === 401 || response.status === 403) {
+          throw new Error("Your session does not have permission to read audit records.");
+        }
+        if (response.status === 503) throw new Error("Audit storage is not configured or is temporarily unavailable.");
+        throw new Error("Audit records could not be loaded.");
+      }
+      const data = await response.json();
+      if (!data || !Array.isArray(data.events)) throw new Error("Audit service returned an invalid response.");
+      if (!append) auditBody.replaceChildren();
+      for (const event of data.events) {
+        const row = document.createElement("tr");
+        addCell(row, event.actorSubject);
+        addCell(row, event.action);
+        addCell(row, event.target);
+        let timestamp = "—";
+        if (event.occurredAt) {
+          const parsed = new Date(event.occurredAt);
+          if (!Number.isNaN(parsed.getTime())) timestamp = parsed.toLocaleString();
+        }
+        addCell(row, timestamp);
+        addCell(row, event.outcome);
+        auditBody.appendChild(row);
+        auditTotal += 1;
+      }
+      auditCursor = data.nextBefore || null;
+      if (!auditTotal) setAuditMessage("No audit events have been recorded yet.", "Connected · empty");
+      else {
+        if (auditStatus) auditStatus.textContent = "Connected";
+        if (auditCount) auditCount.textContent = auditTotal + " event" + (auditTotal === 1 ? "" : "s") + " loaded in this session.";
+      }
+      if (auditMore) auditMore.disabled = !auditCursor || data.events.length === 0;
+    } catch (error) {
+      setAuditMessage(error && error.message ? error.message : "Audit records are unavailable.", "Unavailable");
+      if (auditMore) auditMore.disabled = true;
+    } finally {
+      auditBusy = false;
+    }
+  }
+
+  if (auditMore) auditMore.addEventListener("click", () => loadAudit(true));
+  window.addEventListener("poolshield:admin-authenticated", () => loadAudit(false));
 })();
