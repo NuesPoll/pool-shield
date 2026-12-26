@@ -9,11 +9,11 @@ const apiModule = require("../api/openlp/devnet-position-simulation");
   assert.throws(() => toRawAmount("1e3", 6, "X"), /plain decimal/);
   assert.throws(() => toRawAmount("1.1234567", 6, "X"), /decimal places/);
 
-  let captured, sendAttempts = 0, simulationOptions;
+  let captured, sendAttempts = 0, simulationOptions, serializedBytes = Uint8Array.from([1, 2, 3]);
   const fakeTx = {
     partialSign(keypair) { this.positionSigner = keypair; },
     compileMessage() { return {}; },
-    serialize(options) { assert.equal(options.requireAllSignatures, false); return Uint8Array.from([1, 2, 3]); }
+    serialize(options) { assert.equal(options.requireAllSignatures, false); return serializedBytes; }
   };
   const fakePool = {
     tokenX: { mint: { data: { decimals: 6 } } },
@@ -60,6 +60,14 @@ const apiModule = require("../api/openlp/devnet-position-simulation");
   assert.equal(captured.totalXAmount.value, "1250000");
   assert.equal(captured.totalYAmount.value, "1");
   assert.ok(fakeTx.positionSigner);
+
+  serializedBytes = new Uint8Array(1233);
+  await assert.rejects(simulateDevnetPosition({
+    poolAddress, userAddress: poolAddress, amountX: "1.25", amountY: "0.000000001",
+    minBinId: 90, maxBinId: 110, strategy: "Spot", cluster: "devnet",
+    sdk, web3, BN, env: {}
+  }), /1,232-byte packet limit/);
+  serializedBytes = Uint8Array.from([1, 2, 3]);
 
   let apiOptions;
   const api = apiModule.createHandler({
