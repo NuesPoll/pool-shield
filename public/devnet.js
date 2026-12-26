@@ -171,8 +171,18 @@
         if (data.cluster !== "devnet" || data.readOnly !== true || data.transactionCreated !== false || !data.quote) {
           throw new Error("The position estimate did not pass Devnet safety checks.");
         }
-        quoteCost.textContent = "Estimated position rent: " + Number(data.estimatedRentSol).toFixed(6) + " SOL";
-        quoteDetails.textContent = data.quote.positionCount + " position(s) · " + data.quote.binArraysCount + " bin array(s) · " + data.quote.transactionCount + " estimated transaction group(s).";
+        if (!Number.isFinite(Number(data.estimatedRentSol)) || !data.costBreakdownSol ||
+            ["positionCreation", "positionReallocation", "bitmapExtension", "binArrays"].some(key => !Number.isFinite(Number(data.costBreakdownSol[key])) || Number(data.costBreakdownSol[key]) < 0)) {
+          throw new Error("The rent estimate returned an incomplete cost breakdown.");
+        }
+        const costs = data.costBreakdownSol;
+        quoteCost.textContent = "Estimated rent total: " + Number(data.estimatedRentSol).toFixed(6) + " SOL";
+        quoteDetails.textContent = "Position account: " + Number(costs.positionCreation).toFixed(6) +
+          " SOL · Position expansion: " + Number(costs.positionReallocation).toFixed(6) +
+          " SOL · Bitmap extension: " + Number(costs.bitmapExtension).toFixed(6) +
+          " SOL · Bin arrays: " + Number(costs.binArrays).toFixed(6) +
+          " SOL. " + data.quote.positionCount + " position(s), " + data.quote.binArraysCount +
+          " new bin array(s), " + data.quote.transactionCount + " estimated transaction group(s).";
         quoteResult.hidden = false;
         status.textContent = "Meteora returned a Devnet-only cost estimate. No transaction was built or sent.";
       } catch (error) {
