@@ -4,11 +4,13 @@
 
 - Repository: `NuesPoll/pool-shield`
 - Branch: `feature/devnet-lp-execution`
-- Review commit: `9eaac11c0c31bbd17d37286d5605c495f49d9b70`
-- CI: GitHub Actions run 898 completed successfully.
+- Latest security-code review commit: `40a62f55ffa1fa094aab1ab07f171b3f56c89fba`
+- CI: GitHub Actions run 906 completed successfully on that code commit (unit/API tests, dependency audit, admin API tests, server/security syntax and browser JavaScript syntax all passed).
+- Follow-up documentation commit: `987d1df9fcced3b3769c04ecc13183b206f7dd86`.
+- Audit endpoint protection: shared Upstash/KV rate limiting is required; 30 reads per verified admin subject per 60 seconds. The endpoint fails closed with HTTP 503 if the shared limiter is not configured or unavailable, and returns HTTP 429 when exceeded.
 - Deployment: the latest commits are not yet deployed. Both Vercel checks currently fail because the Vercel account has reached its build-rate limit. Do not treat an older Preview URL as containing this review commit.
 
-The branch may receive further commits after this handoff is written. Reconfirm the exact HEAD SHA and CI result before basing a final report on it.
+The code commit above is the latest code change covered by CI run 906. Documentation-only commits may follow it; confirm the branch HEAD before basing a final report on it.
 
 ## Product scope
 
@@ -71,7 +73,7 @@ A successful simulation is not evidence that a real deposit will succeed. The qu
 2. Reown/WalletConnect availability was previously reported as under maintenance; injected Phantom/Solflare connection remains optional and read-only.
 3. A real Devnet pool plus funded Devnet wallet test has not been completed.
 4. AI explanation availability and reCAPTCHA/App Check domain configuration were previously reported as unresolved; verify current state separately.
-5. Admin OIDC/JWKS signing configuration, live browser sign-in/MFA, and `ADMIN_DATABASE_URL` Preview connectivity still require live verification.
+5. Admin OIDC/JWKS signing configuration, live browser sign-in/MFA, `ADMIN_DATABASE_URL` Preview connectivity, and the shared Upstash/KV rate-limit environment variables still require live verification.
 6. Supabase leaked-password protection was previously identified as disabled; verify and enable before production authentication use.
 7. RPC health/cooldown state is process-local; it is not a distributed circuit breaker.
 8. Pool/holder/liquidity-lock observations have coverage limitations and must not be presented as complete or independently verified unless proven.
@@ -90,7 +92,7 @@ npm test --prefix admin
 
 CI also runs production dependency audits, admin API tests, server/security syntax checks and browser JavaScript syntax checks.
 
-The most recent completed CI run for the handoff's UI branch commit passed. Re-run all checks on the exact final review SHA.
+GitHub Actions run 906 passed on code commit `40a62f55ffa1fa094aab1ab07f171b3f56c89fba`. Re-run all checks on the exact final review SHA if further code changes are made.
 
 ## Review deliverables requested
 
