@@ -54,6 +54,10 @@ See:
 - No wallet private keys or signing authority are collected.
 - No admin mutation route should be enabled until OIDC and the audited PostgreSQL transaction wrapper are enforced.
 
+## External security review
+
+See the [external audit handoff](docs/external-audit-handoff.md) for the exact review scope, current deployment limitations, reproducible checks and release gates.
+
 ## Release and audit checklist
 
 1. All GitHub Actions checks pass.
