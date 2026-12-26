@@ -23,9 +23,9 @@ jobs:
       - name: Audit resolved production dependencies
         run: |
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-          npm audit --omit=dev --audit-level=high
+          node scripts/audit-dependencies.js
           npm install --prefix admin --package-lock-only --ignore-scripts --no-audit --no-fund
-          npm audit --prefix admin --omit=dev --audit-level=high
+          node scripts/audit-dependencies.js admin
       - name: Admin API tests
         run: npm test --prefix admin
       - name: Server and security syntax
