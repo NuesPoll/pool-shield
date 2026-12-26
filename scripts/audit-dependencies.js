@@ -54,7 +54,7 @@ for (const vulnerability of vulnerabilities) {
 for (const vulnerability of accepted) {
   process.stdout.write(
     "ACCEPTED, TRACKED UPSTREAM ADVISORY: " + vulnerability.name +
-    " (" + vulnerability.severity + ") — documented Solana dependency chain\\n"
+    " (" + vulnerability.severity + ") — documented Solana dependency chain\n"
   );
 }
 
