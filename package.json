@@ -12,5 +12,10 @@
   "dependencies": {
     "@meteora-ag/dlmm": "1.9.17",
     "@solana/web3.js": "1.99.0"
+  },
+  "overrides": {
+    "toml": "5.0.1",
+    "stream-json": "3.6.0",
+    "uuid": "11.1.1"
   }
 }
