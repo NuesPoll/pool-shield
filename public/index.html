@@ -457,6 +457,16 @@ footer a{font-weight:650}
     <input id="devnet-pool-address" type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Paste a Devnet DLMM pool address">
     <button type="button" class="btn" id="devnet-pool-check">Load Devnet pool</button>
   </div>
+  <div id="devnet-position-form" class="lp-field" hidden>
+    <label for="devnet-min-bin">Minimum bin ID</label><input id="devnet-min-bin" type="number" step="1" inputmode="numeric">
+    <label for="devnet-max-bin">Maximum bin ID</label><input id="devnet-max-bin" type="number" step="1" inputmode="numeric">
+    <label for="devnet-strategy">Liquidity strategy</label><select id="devnet-strategy"><option value="Spot">Spot</option><option value="Curve">Curve</option><option value="BidAsk">Bid / Ask</option></select>
+    <button type="button" class="btn" id="devnet-position-quote">Estimate LP position costs</button>
+    <div id="devnet-position-result" class="vcard info" hidden aria-live="polite">
+      <strong>Devnet position estimate</strong><p id="devnet-position-cost"></p><p id="devnet-position-details"></p>
+      <p class="lp-disclaimer">Estimate only. Token deposits, token-account rent and final network fees are excluded. No transaction has been created or sent.</p>
+    </div>
+  </div>
   <div id="devnet-pool-result" class="vcard info" hidden aria-live="polite">
     <strong id="devnet-pool-title">Devnet pool details</strong>
     <p id="devnet-pool-meta"></p>
