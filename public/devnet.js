@@ -51,6 +51,7 @@
       balanceNode.textContent = (result.value / 1000000000).toFixed(4) + " SOL";
       walletNode.textContent = shorten(publicKey);
       metrics.hidden = false;
+      verifiedWalletAddress = publicKey;
       status.textContent = "Devnet RPC verified. Wallet address and balance read successfully. Signing remains disabled.";
     } catch (error) {
       status.textContent = error && typeof error.message === "string"
@@ -61,6 +62,8 @@
     }
   });
   let verifiedPoolAddress = null;
+  let verifiedWalletAddress = null;
+  let pendingPositionSimulation = null;
   const positionForm = document.getElementById("devnet-position-form");
   const minBinInput = document.getElementById("devnet-min-bin");
   const maxBinInput = document.getElementById("devnet-max-bin");
@@ -69,6 +72,11 @@
   const quoteResult = document.getElementById("devnet-position-result");
   const quoteCost = document.getElementById("devnet-position-cost");
   const quoteDetails = document.getElementById("devnet-position-details");
+  const amountXInput = document.getElementById("devnet-amount-x");
+  const amountYInput = document.getElementById("devnet-amount-y");
+  const simulateButton = document.getElementById("devnet-position-simulate");
+  const simulationResult = document.getElementById("devnet-simulation-result");
+  const simulationSummary = document.getElementById("devnet-simulation-summary");
   const poolInput = document.getElementById("devnet-pool-address");
   const poolButton = document.getElementById("devnet-pool-check");
   const poolResult = document.getElementById("devnet-pool-result");
@@ -101,6 +109,12 @@
           throw new Error("The pool response did not pass Devnet safety checks.");
         }
         verifiedPoolAddress = data.poolAddress;
+        pendingPositionSimulation = null;
+        simulationResult.hidden = true;
+        amountXInput.value = "";
+        amountYInput.value = "";
+        amountXInput.placeholder = "Token X · " + data.tokenXDecimals + " decimals";
+        amountYInput.placeholder = "Token Y · " + data.tokenYDecimals + " decimals";
         minBinInput.value = String(data.activeBin.binId - 10);
         maxBinInput.value = String(data.activeBin.binId + 10);
         positionForm.hidden = false;
@@ -153,8 +167,72 @@
     });
   }
 
+  if (simulateButton && simulationResult && simulationSummary && amountXInput && amountYInput) {
+    simulateButton.addEventListener("click", async () => {
+      const wallet = window.poolShieldWallet;
+      const userAddress = wallet && wallet.getPublicKey();
+      if (!verifiedWalletAddress || !userAddress || userAddress !== verifiedWalletAddress) {
+        status.textContent = "Connect your wallet and verify it on Devnet before simulating.";
+        return;
+      }
+      if (!verifiedPoolAddress) { status.textContent = "Load a Meteora Devnet pool first."; return; }
+      simulateButton.disabled = true;
+      simulationResult.hidden = true;
+      pendingPositionSimulation = null;
+      status.textContent = "Building and simulating the LP deposit on Devnet…";
+      try {
+        const response = await fetch("/api/openlp/devnet-position-simulation", {
+          method: "POST",
+          headers: { "content-type": "application/json", accept: "application/json" },
+          cache: "no-store",
+          redirect: "error",
+          signal: AbortSignal.timeout(30000),
+          body: JSON.stringify({
+            address: verifiedPoolAddress,
+            userAddress,
+            amountX: amountXInput.value.trim(),
+            amountY: amountYInput.value.trim(),
+            minBinId: Number(minBinInput.value),
+            maxBinId: Number(maxBinInput.value),
+            strategy: strategyInput.value
+          })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data && data.error ? data.error : "LP simulation failed.");
+        if (data.cluster !== "devnet" || data.simulationPassed !== true ||
+            data.transactionSent !== false || data.walletMustApprove !== true ||
+            typeof data.transactionBase64 !== "string") {
+          throw new Error("The simulation response did not pass the Devnet safety checks.");
+        }
+        pendingPositionSimulation = data;
+        const fee = data.feeLamports === null ? "Fee estimate unavailable" : (data.feeLamports / 1000000000).toFixed(6) + " SOL estimated network fee";
+        simulationSummary.textContent = "Position: " + data.positionAddress + " · " + fee + " · " +
+          (data.computeUnitsConsumed === null ? "Compute usage unavailable" : data.computeUnitsConsumed + " compute units") +
+          ". Review in wallet is the next stage.";
+        simulationResult.hidden = false;
+        status.textContent = "Devnet simulation passed. Transaction is prepared, but nothing has been signed or sent.";
+      } catch (error) {
+        status.textContent = error && typeof error.message === "string" ? error.message : "Could not simulate this LP deposit.";
+      } finally { simulateButton.disabled = false; }
+    });
+    [amountXInput, amountYInput, minBinInput, maxBinInput, strategyInput].forEach(input => {
+      if (!input) return;
+      input.addEventListener("input", () => {
+        pendingPositionSimulation = null;
+        simulationResult.hidden = true;
+      });
+      input.addEventListener("change", () => {
+        pendingPositionSimulation = null;
+        simulationResult.hidden = true;
+      });
+    });
+  }
+
   if (window.poolShieldWallet && typeof window.poolShieldWallet.onChange === "function") {
     window.poolShieldWallet.onChange(() => {
+      verifiedWalletAddress = null;
+      pendingPositionSimulation = null;
+      simulationResult.hidden = true;
       metrics.hidden = true;
       status.textContent = "Wallet state changed. Verify the Devnet connection again.";
     });
