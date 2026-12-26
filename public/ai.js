@@ -48,9 +48,16 @@ try {
     backend: new GoogleAIBackend(),
     useLimitedUseAppCheckTokens: true
   });
-  model = getGenerativeModel(ai, { mode: InferenceMode.PREFER_ON_DEVICE });
+  model = getGenerativeModel(ai, {
+    mode: InferenceMode.PREFER_ON_DEVICE,
+    // Pin the cloud fallback explicitly so the hybrid path does not depend on
+    // an SDK default changing between Firebase releases.
+    inCloudParams: { model: "gemini-3.5-flash-lite" }
+  });
 } catch (error) {
   startupError = error;
+  // Keep the scanner operational, but retain a diagnostic for deployment debugging.
+  console.error("Pool Shield AI initialization failed.", error);
 }
 
 function updateScan(event) {
@@ -84,7 +91,9 @@ function evidence(data) {
 button.addEventListener("click", async () => {
   if (!scan || busy || completed) return;
   if (!model) {
-    status.textContent = tr("AI is unavailable. Try again later.", "AI no dey available now. Try again later.");
+    status.textContent = startupError
+      ? tr("AI could not initialize. The scanner is still available; check the AI service configuration and try again.", "AI no fit start. You fit still use scanner; make dem check AI setup and try again.")
+      : tr("AI is unavailable. Try again later.", "AI no dey available now. Try again later.");
     return;
   }
   busy = true;
