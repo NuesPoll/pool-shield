@@ -169,6 +169,10 @@
         status.textContent = "Enter valid minimum and maximum bin IDs.";
         return;
       }
+      const quotePoolGeneration = poolLoadGeneration;
+      const quoteInputGeneration = positionInputGeneration;
+      const quotePoolAddress = verifiedPoolAddress;
+      const quoteStrategy = strategyInput.value;
       quoteButton.disabled = true;
       quoteButton.textContent = "Estimating…";
       quoteResult.hidden = true;
@@ -180,6 +184,11 @@
           redirect: "error", signal: AbortSignal.timeout(20000)
         });
         const data = await response.json();
+        if (quotePoolGeneration !== poolLoadGeneration || quoteInputGeneration !== positionInputGeneration ||
+            verifiedPoolAddress !== quotePoolAddress || strategyInput.value !== quoteStrategy ||
+            Number(minBinInput.value) !== minBinId || Number(maxBinInput.value) !== maxBinId) {
+          throw new Error("Pool or position settings changed during the estimate. Request a fresh estimate.");
+        }
         if (!response.ok) throw new Error(data && data.error ? data.error : "Position estimate failed.");
         if (data.cluster !== "devnet" || data.readOnly !== true || data.transactionCreated !== false || !data.quote) {
           throw new Error("The position estimate did not pass Devnet safety checks.");
@@ -287,6 +296,7 @@
     [amountXInput, amountYInput, minBinInput, maxBinInput, strategyInput].forEach(input => {
       if (!input) return;
       input.addEventListener("input", () => {
+        positionInputGeneration++;
         pendingPositionSimulation = null;
         simulationResult.hidden = true;
         quoteResult.hidden = true;
