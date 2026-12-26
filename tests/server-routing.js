@@ -58,6 +58,10 @@ async function waitForServer(url, child) {
     assert.equal(binWindow.status, 400, "DLMM bin-window route must be dispatched to its validating API handler.");
     const devnetQuote = await fetch(base + "/api/openlp/devnet-position-quote?address=bad&minBinId=1&maxBinId=2&strategy=Spot");
     assert.equal(devnetQuote.status, 400, "Devnet position quote route must reach its validating API handler.");
+    const simulationBadBody = await fetch(base + "/api/openlp/devnet-position-simulation", { method: "POST", headers: { "content-type": "application/json" }, body: "{" });
+    assert.equal(simulationBadBody.status, 400, "Malformed Devnet simulation JSON must be rejected.");
+    const simulationMissingFields = await fetch(base + "/api/openlp/devnet-position-simulation", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+    assert.equal(simulationMissingFields.status, 400, "Devnet simulation must validate required inputs.");
     const admin = await fetch(base + "/admin/");
     assert.equal(admin.status, 404, "The public application must not serve the private admin application.");
 
