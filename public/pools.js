@@ -44,6 +44,17 @@
       explorer.target = "_blank";
       explorer.rel = "noopener noreferrer";
       explorer.setAttribute("aria-label", "Open " + (item.name || "pool") + " on Solscan in a new tab");
+      const copy = el("button", "Copy address", "lp-watch-remove");
+      copy.type = "button";
+      copy.addEventListener("click", async () => {
+        try {
+          if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") throw new Error("Clipboard unavailable");
+          await navigator.clipboard.writeText(item.address);
+          $("status").textContent = "Pool address copied.";
+        } catch {
+          $("status").textContent = "Copy is unavailable in this browser. Open the explorer to copy the address.";
+        }
+      });
       const remove = el("button", "Remove", "lp-watch-remove");
       remove.type = "button";
       remove.setAttribute("aria-label", "Remove " + (item.name || "pool") + " from watchlist");
@@ -55,7 +66,7 @@
         renderWatchlist();
         updateWatchButtons();
       });
-      actions.append(explorer, remove);
+      actions.append(copy, explorer, remove);
       row.append(info, actions);
       root.append(row);
     }
