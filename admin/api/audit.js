@@ -5,6 +5,9 @@ const { createOidcVerifier } = require("../lib/admin/oidc");
 const { createAdminGuard } = require("../lib/admin/route-guard");
 const { getAuditPool } = require("../lib/admin/audit-db");
 const { appendAdminAuditEvent } = require("../lib/admin/audit-store");
+const { checkSharedRateLimit } = require("../../lib/security/shared-rate-limit");
+const AUDIT_READ_LIMIT = 30;
+const AUDIT_READ_WINDOW_MS = 60000;
 
 function parseQuery(req) {
   const url = new URL(req.url || "/api/audit", "https://admin.pool-shield.invalid");
@@ -63,6 +66,26 @@ function createAuditHandler(options = {}) {
     let query;
     try { query = parseQuery(req); }
     catch { return res.status(400).json({ error: "Invalid audit query." }); }
+
+    let rateLimited;
+    try {
+      rateLimited = await (options.checkSharedRateLimit || checkSharedRateLimit)({
+        env,
+        namespace: "admin-audit-read",
+        identifier: principal.subject,
+        limit: AUDIT_READ_LIMIT,
+        windowMs: AUDIT_READ_WINDOW_MS
+      });
+    } catch {
+      return res.status(503).json({ error: "Admin request protection is temporarily unavailable." });
+    }
+    if (rateLimited === true) {
+      res.setHeader("Retry-After", "60");
+      return res.status(429).json({ error: "Too many audit requests. Wait a minute and try again." });
+    }
+    if (rateLimited !== false) {
+      return res.status(503).json({ error: "Admin request protection is not configured." });
+    }
 
     let pool;
     try { pool = options.pool || getAuditPool(env); }
