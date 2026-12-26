@@ -452,6 +452,17 @@ footer a{font-weight:650}
   <section class="hcard" id="devnet-workspace" aria-labelledby="devnet-heading">
   <div class="lp-heading"><div><div class="lp-eyebrow">TEST NETWORK · NO REAL FUNDS</div><h2 id="devnet-heading">Devnet LP workspace</h2><p>Connect a wallet, verify the Solana Devnet RPC and check the wallet address before transaction-building is enabled.</p></div><span class="lp-mode">DEVNET ONLY</span></div>
   <div class="wallet-controls"><button type="button" class="btn" id="devnet-check">Verify Devnet connection</button><span id="devnet-status" class="muted" role="status" aria-live="polite">Connect Phantom or Solflare first. This check does not sign or send a transaction.</span></div>
+  <div class="lp-field" style="margin-top:14px">
+    <label for="devnet-pool-address">Meteora DLMM pool address on Devnet</label>
+    <input id="devnet-pool-address" type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Paste a Devnet DLMM pool address">
+    <button type="button" class="btn" id="devnet-pool-check">Load Devnet pool</button>
+  </div>
+  <div id="devnet-pool-result" class="vcard info" hidden aria-live="polite">
+    <strong id="devnet-pool-title">Devnet pool details</strong>
+    <p id="devnet-pool-meta"></p>
+    <p id="devnet-pool-mints"></p>
+    <p id="devnet-pool-active"></p>
+  </div>
   <div class="lp-metrics" id="devnet-metrics" hidden><article><small>Network</small><strong>Solana Devnet</strong></article><article><small>Wallet balance</small><strong id="devnet-balance">—</strong></article><article><small>Wallet</small><strong id="devnet-wallet">—</strong></article></div>
   <p class="lp-disclaimer">This is a connection check only. No deposits, withdrawals or transaction signing are enabled yet. Switch the selected wallet to Devnet before any future test transaction.</p>
 </section>
