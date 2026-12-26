@@ -9,6 +9,7 @@ const openLpPoolsHandler = require("./api/openlp/pools");
 const openLpBinWindowHandler = require("./api/openlp/bin-window");
 const devnetPoolHandler = require("./api/openlp/devnet-pool");
 const devnetPositionQuoteHandler = require("./api/openlp/devnet-position-quote");
+const devnetPositionSimulationHandler = require("./api/openlp/devnet-position-simulation");
 
 const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png" };
 const root = path.resolve(__dirname, "public");
@@ -41,6 +42,27 @@ const server = http.createServer((req, res) => {
 
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+
+  if (url.pathname === "/api/openlp/devnet-position-simulation") {
+    attachResponseHelpers(res);
+    if (req.method !== "POST") {
+      res.setHeader("Allow", "POST");
+      return res.status(405).json({ error: "Method not allowed." });
+    }
+    let rawBody = "";
+    let tooLarge = false;
+    req.on("data", chunk => {
+      rawBody += chunk.toString("utf8");
+      if (rawBody.length > 12000) tooLarge = true;
+    });
+    req.on("end", () => {
+      if (tooLarge) return res.status(413).json({ error: "Request body is too large." });
+      try { req.body = JSON.parse(rawBody || "{}"); }
+      catch { return res.status(400).json({ error: "A valid JSON request body is required." }); }
+      return devnetPositionSimulationHandler(req, res);
+    });
+    return;
+  }
 
   if (url.pathname === "/api/scan" || url.pathname === "/api/openlp/pools" || url.pathname === "/api/openlp/bin-window" || url.pathname === "/api/openlp/devnet-pool" || url.pathname === "/api/openlp/devnet-position-quote") {
     req.query = parseQuery(url.searchParams);
