@@ -49,7 +49,8 @@ function token(claimOverrides = {}, key = pair.privateKey) {
 
   await assert.rejects(() => verifier.verify(token({ exp: now - 1 })), /expired or not yet valid/);
   await assert.rejects(() => verifier.verify(token({ iat: now - 901, exp: now + 300 })), /expired or not yet valid/);
-  await assert.rejects(() => verifier.verify(token({ iat: now, exp: now + 901 })), /expired or not yet valid/);
+  assert.equal((await verifier.verify(token({ iat: now, exp: now + 3600 }))).subject, "admin-user-1");
+  await assert.rejects(() => verifier.verify(token({ iat: now, exp: now + 3601 })), /expired or not yet valid/);
   await assert.rejects(() => verifier.verify(token({ iat: undefined })), /expired or not yet valid/);
   await assert.rejects(() => verifier.verify(token({ aud: "other-app" })), /issuer or audience/);
   await assert.rejects(() => verifier.verify(token({ roles: [] })), /roles/);
