@@ -9,6 +9,9 @@
   const auditStatus = document.getElementById("audit-status");
   const auditCount = document.getElementById("audit-count");
   const auditMore = document.getElementById("audit-load-more");
+  const poolRows = document.getElementById("admin-pool-rows");
+  const poolStatus = document.getElementById("pool-registry-status");
+  const poolUpdated = document.getElementById("pool-registry-updated");
   let auditCursor = null;
   let auditTotal = 0;
   let auditBusy = false;
@@ -140,5 +143,77 @@
   }
 
   if (auditMore) auditMore.addEventListener("click", () => loadAudit(true));
-  window.addEventListener("poolshield:admin-authenticated", () => loadAudit(false));
+
+  function formatUsd(value) {
+    if (typeof value !== "number" || !Number.isFinite(value) || value < 0) return "—";
+    return new Intl.NumberFormat("en-US", {
+      style: "currency", currency: "USD",
+      notation: value >= 10000 ? "compact" : "standard",
+      maximumFractionDigits: value >= 10000 ? 2 : (value < 1 ? 4 : 2)
+    }).format(value);
+  }
+
+  function poolCell(row, value) {
+    const cell = document.createElement("td");
+    cell.textContent = value === null || value === undefined || value === "" ? "—" : String(value);
+    row.appendChild(cell);
+  }
+
+  async function loadPools() {
+    if (!poolRows || typeof window.poolShieldAdminApi !== "function") return;
+    if (poolStatus) poolStatus.textContent = "Loading";
+    if (poolUpdated) poolUpdated.textContent = "Fetching public pool index…";
+    poolRows.replaceChildren();
+    try {
+      const response = await window.poolShieldAdminApi("/api/pools");
+      if (!response.ok) {
+        if (response.status === 401 || response.status === 403) throw new Error("Your account is not authorized to view pool data.");
+        if (response.status === 503) throw new Error("The public pool data service is temporarily unavailable.");
+        throw new Error("Pool data could not be loaded.");
+      }
+      const payload = await response.json();
+      if (!payload || !Array.isArray(payload.data)) throw new Error("Pool service returned an invalid response.");
+      for (const pool of payload.data) {
+        const row = document.createElement("tr");
+        const pair = pool.name + (pool.symbol ? " · " + pool.symbol : "");
+        poolCell(row, pair);
+        const address = typeof pool.address === "string" ? pool.address : null;
+        poolCell(row, address ? address.slice(0, 6) + "…" + address.slice(-5) : "Address unavailable");
+        poolCell(row, formatUsd(pool.liquidityUsd));
+        poolCell(row, formatUsd(pool.volume24hUsd));
+        poolCell(row, formatUsd(pool.fees24hUsd));
+        poolRows.appendChild(row);
+      }
+      if (!payload.data.length) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 5;
+        cell.className = "empty-cell";
+        cell.textContent = "The public data service returned no pools.";
+        row.appendChild(cell);
+        poolRows.appendChild(row);
+      }
+      if (poolStatus) poolStatus.textContent = "Connected";
+      if (poolUpdated) {
+        const observed = payload.observedAt ? new Date(payload.observedAt) : null;
+        poolUpdated.textContent = (Number.isFinite(observed && observed.getTime()) ? "API response · " + observed.toLocaleString() : "API response time unavailable") +
+          (payload.total === null ? "" : " · " + payload.total + " total pools");
+      }
+    } catch (error) {
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+      cell.colSpan = 5;
+      cell.className = "empty-cell";
+      cell.textContent = error && error.message ? error.message : "Pool data is unavailable.";
+      row.appendChild(cell);
+      poolRows.replaceChildren(row);
+      if (poolStatus) poolStatus.textContent = "Unavailable";
+      if (poolUpdated) poolUpdated.textContent = "No verified pool response";
+    }
+  }
+
+  window.addEventListener("poolshield:admin-authenticated", () => {
+    loadAudit(false);
+    loadPools();
+  });
 })();
