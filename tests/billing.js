@@ -2,7 +2,7 @@
 
 const assert = require("node:assert/strict");
 const crypto = require("node:crypto");
-const { verifyUsdcPayment, createJournalEntry, verifyHmacWebhook, BillingInputError } = require("../lib/billing/ledger");
+const { verifyUsdcPayment, createJournalEntry, verifyHmacWebhook, BillingInputError, isSolanaSignature } = require("../lib/billing/ledger");
 
 const invoice = {
   id: "inv_2026_0001",
@@ -14,7 +14,7 @@ const invoice = {
   expiresAt: 2000000000000
 };
 const transfer = {
-  signature: "5".repeat(87),
+  signature: "1".repeat(64),
   commitment: "finalized",
   success: true,
   network: "solana-mainnet",
@@ -56,6 +56,9 @@ try {
   test("rejects reused transaction signatures and malformed signatures", () => {
     assert.throws(() => verifyUsdcPayment(invoice, transfer, { now: 1900000000000, seenSignatures: new Set([transfer.signature]) }), /already been credited/);
     assert.throws(() => verifyUsdcPayment(invoice, { ...transfer, signature: "not-a-signature" }, { now: 1900000000000 }), /signature format/);
+    assert.equal(isSolanaSignature("1".repeat(64)), true);
+    assert.equal(isSolanaSignature("5".repeat(87)), false, "87 base58 characters must not be accepted as an 87-byte signature");
+    assert.equal(isSolanaSignature("1".repeat(63)), false);
   });
 
   test("journal entries balance exactly using integer units", () => {
