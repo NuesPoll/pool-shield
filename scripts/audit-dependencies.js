@@ -9,68 +9,75 @@ const allowedDependencyChain = new Map([
   ["@meteora-ag/dlmm", ["@solana/spl-token"]]
 ]);
 
-const prefix = process.argv[2];
-const args = ["audit", "--omit=dev", "--json"];
-if (prefix) args.push("--prefix", prefix);
+function isDocumentedException(vulnerability) {
+  const allowedVia = allowedDependencyChain.get(vulnerability && vulnerability.name);
+  const via = vulnerability && Array.isArray(vulnerability.via) ? vulnerability.via : [];
+  if (!allowedVia || vulnerability.severity !== "high" || via.length === 0) return false;
 
-const result = spawnSync("npm", args, { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
-if (result.error) {
-  process.stderr.write("Dependency audit could not start: " + result.error.message + "\n");
-  process.exit(2);
-}
-
-let report;
-try {
-  report = JSON.parse(result.stdout || "");
-} catch {
-  process.stderr.write("Dependency audit returned invalid JSON.\n");
-  if (result.stderr) process.stderr.write(result.stderr);
-  process.exit(2);
-}
-
-const vulnerabilities = Object.values(report.vulnerabilities || {});
-const unexpected = [];
-const accepted = [];
-
-for (const vulnerability of vulnerabilities) {
-  const allowedVia = allowedDependencyChain.get(vulnerability.name);
-  const via = Array.isArray(vulnerability.via) ? vulnerability.via : [];
-  const viaIdentifiers = via.map(item =>
+  const identifiers = via.map(item =>
     typeof item === "string" ? item : item && typeof item.url === "string" ? item.url : null
   );
-  const isExactDocumentedException = Boolean(
-    allowedVia &&
-    viaIdentifiers.length > 0 &&
-    viaIdentifiers.every(identifier => allowedVia.includes(identifier))
-  );
+  return identifiers.every(identifier => allowedVia.includes(identifier));
+}
 
-  if (isExactDocumentedException) {
-    accepted.push(vulnerability);
-  } else {
-    unexpected.push(vulnerability);
+function evaluateAudit(status, report) {
+  const vulnerabilities = Object.values((report && report.vulnerabilities) || {});
+  const accepted = vulnerabilities.filter(isDocumentedException);
+  const unexpected = vulnerabilities.filter(item => !isDocumentedException(item));
+  const operationalFailure = status !== 0 && status !== 1;
+  const failed = operationalFailure || unexpected.length > 0 || (status === 1 && accepted.length === 0);
+  return { failed, accepted, unexpected, operationalFailure };
+}
+
+function run() {
+  const prefix = process.argv[2];
+  const args = ["audit", "--omit=dev", "--json"];
+  if (prefix) args.push("--prefix", prefix);
+
+  const result = spawnSync("npm", args, { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
+  if (result.error) {
+    process.stderr.write("Dependency audit could not start: " + result.error.message + "\\n");
+    process.exitCode = 2;
+    return;
   }
-}
 
-for (const vulnerability of accepted) {
-  process.stdout.write(
-    "ACCEPTED, TRACKED UPSTREAM ADVISORY: " + vulnerability.name +
-    " (" + vulnerability.severity + ") — documented Solana dependency chain\n"
-  );
-}
+  let report;
+  try {
+    report = JSON.parse(result.stdout || "");
+  } catch {
+    process.stderr.write("Dependency audit returned invalid JSON.\\n");
+    if (result.stderr) process.stderr.write(result.stderr);
+    process.exitCode = 2;
+    return;
+  }
 
-if (unexpected.length > 0 || (result.status !== 0 && result.status !== 1) || (result.status === 1 && accepted.length === 0)) {
-  process.stderr.write("Unapproved production dependency vulnerabilities were found:\n");
-  for (const vulnerability of unexpected) {
-    process.stderr.write(
-      "- " + vulnerability.name + " (" + vulnerability.severity + "): " +
-      (vulnerability.via || []).map(item => typeof item === "object" ? item.title : item).join("; ") + "\n"
+  const evaluation = evaluateAudit(result.status, report);
+  for (const vulnerability of evaluation.accepted) {
+    process.stdout.write(
+      "ACCEPTED, TRACKED UPSTREAM ADVISORY: " + vulnerability.name +
+      " (" + vulnerability.severity + ") — documented Solana dependency chain\\n"
     );
   }
-  process.exit(1);
+
+  if (evaluation.failed) {
+    process.stderr.write("Unapproved production dependency vulnerabilities or audit errors were found:\\n");
+    for (const vulnerability of evaluation.unexpected) {
+      process.stderr.write(
+        "- " + vulnerability.name + " (" + vulnerability.severity + "): " +
+        (vulnerability.via || []).map(item => typeof item === "object" ? item.title : item).join("; ") + "\\n"
+      );
+    }
+    if (evaluation.operationalFailure) process.stderr.write("npm audit exited with status " + result.status + ".\\n");
+    process.exitCode = 1;
+    return;
+  }
+
+  process.stdout.write(
+    "Production dependency audit passed. " +
+    evaluation.accepted.length + " explicitly documented upstream exception(s).\\n"
+  );
 }
 
-process.stdout.write(
-  "Production dependency audit passed. " +
-  vulnerabilities.length + " finding(s); " + accepted.length +
-  " explicitly documented upstream exception(s).\n"
-);
+if (require.main === module) run();
+
+module.exports = { isDocumentedException, evaluateAudit };
