@@ -184,11 +184,18 @@
         }
         stats.append(cell);
       }
+      const validLiquidity = liquidity !== null && liquidity !== undefined && liquidity !== "" && Number.isFinite(Number(liquidity)) && Number(liquidity) > 0;
+      const validFees = fees !== null && fees !== undefined && fees !== "" && Number.isFinite(Number(fees)) && Number(fees) >= 0;
+      const feeRatio = validLiquidity && validFees ? Number(fees) / Number(liquidity) * 100 : null;
+      const ratioCell = el("div", null, "lp-metric lp-metric-fee-ratio");
+      ratioCell.append(el("small", "24h fees / liquidity"), el("b", feeRatio === null ? "—" : feeRatio.toFixed(3) + "%"));
+      if (feeRatio === null || !Number.isFinite(feeRatio)) ratioCell.setAttribute("data-availability", "unavailable");
+      stats.append(ratioCell);
 
       const context = el("div", null, "lp-risk-context");
       const contextHead = el("div", null, "lp-context-heading");
       contextHead.append(el("strong", "Risk assessment"), el("span", "Not assessed"));
-      context.append(contextHead, el("p", "These market metrics do not establish token safety, liquidity-lock status or impermanent-loss exposure."));
+      context.append(contextHead, el("p", "The 24h fee-to-liquidity figure is a historical snapshot ratio, not APR or expected return. These metrics do not establish token safety, liquidity-lock status or impermanent-loss exposure."));
       
       const foot = el("div", null, "pool-foot");
       const receivedAt = Date.parse(responseTime || "");
