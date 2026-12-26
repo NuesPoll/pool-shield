@@ -55,6 +55,7 @@ test("audit API requires audit:read and writes a server-authenticated read event
   const calls = [];
   const handler = createAuditHandler({
     pool,
+    checkSharedRateLimit: async () => false,
     requirePermission: async (_req, _res, permission) => {
       calls.push(permission);
       return { subject: "verified-admin" };
@@ -80,6 +81,7 @@ test("audit API does not touch storage when permission is denied", async () => {
   let touched = false;
   const handler = createAuditHandler({
     pool: { query: async () => { touched = true; }, connect: async () => { touched = true; } },
+    checkSharedRateLimit: async () => false,
     requirePermission: async (_req, res) => { res.status(403).json({ error: "Permission denied." }); return null; }
   });
   const res = response();
@@ -91,6 +93,7 @@ test("audit API does not touch storage when permission is denied", async () => {
 test("audit API rejects writes and malformed pagination", async () => {
   const handler = createAuditHandler({
     pool: { query: async () => { throw new Error("must not query"); } },
+    checkSharedRateLimit: async () => false,
     requirePermission: async () => ({ subject: "verified-admin" })
   });
   const post = response();
@@ -100,4 +103,39 @@ test("audit API rejects writes and malformed pagination", async () => {
   const bad = response();
   await handler({ method: "GET", url: "/api/audit?limit=1000", headers: {} }, bad);
   assert.equal(bad.statusCode, 400);
+});
+
+
+test("audit API applies a shared per-admin quota before database access", async () => {
+  let touched = false;
+  let limitOptions;
+  const handler = createAuditHandler({
+    checkSharedRateLimit: async options => { limitOptions = options; return true; },
+    pool: { query: async () => { touched = true; }, connect: async () => { touched = true; } },
+    requirePermission: async () => ({ subject: "verified-admin" })
+  });
+  const res = response();
+  await handler({ method: "GET", url: "/api/audit", headers: {} }, res);
+  assert.equal(res.statusCode, 429);
+  assert.equal(res.headers["Retry-After"], "60");
+  assert.equal(touched, false);
+  assert.equal(limitOptions.namespace, "admin-audit-read");
+  assert.equal(limitOptions.identifier, "verified-admin");
+  assert.equal(limitOptions.limit, 30);
+  assert.equal(limitOptions.windowMs, 60000);
+});
+
+test("audit API fails closed when shared rate limiting is missing or unavailable", async () => {
+  for (const checkSharedRateLimit of [async () => null, async () => { throw new Error("unavailable"); }]) {
+    let touched = false;
+    const handler = createAuditHandler({
+      checkSharedRateLimit,
+      pool: { query: async () => { touched = true; }, connect: async () => { touched = true; } },
+      requirePermission: async () => ({ subject: "verified-admin" })
+    });
+    const res = response();
+    await handler({ method: "GET", url: "/api/audit", headers: {} }, res);
+    assert.equal(res.statusCode, 503);
+    assert.equal(touched, false);
+  }
 });
