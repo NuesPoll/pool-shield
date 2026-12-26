@@ -22,6 +22,7 @@ The store accepts a PostgreSQL client implementing `query`. `appendAdminAuditEve
 - Supabase project `supabase-camel-fence` is active and healthy.
 - The append-only audit table and its triggers are deployed.
 - RLS is enabled and forced; direct `anon` and `authenticated` access is denied. Verification confirmed those roles cannot SELECT or INSERT.
+- Rechecked against the live database on 2026-12-26: RLS is enabled and forced; the dedicated writer can SELECT/INSERT but cannot UPDATE/DELETE/TRUNCATE; `anon` and `authenticated` cannot SELECT; two non-internal audit-table triggers are present.
 - Supabase's security, performance and health checks completed. The outstanding security warning is that leaked-password protection is disabled. Three audit indexes are reported unused because the audit table is currently empty; they are retained because they support planned actor/action/target investigations.
 - The separate Vercel admin root now includes a pinned PostgreSQL driver, a bounded server-side connection pool, a restricted-role URL validator, a schema-qualified audit store and a read-only `GET /api/audit` endpoint guarded by `audit:read`.
 - The audit endpoint writes a server-derived `audit:read` event after each successful read; request IDs are generated server-side, and actor/action/target/outcome values are never accepted from the browser.
