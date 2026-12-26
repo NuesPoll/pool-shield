@@ -12,10 +12,11 @@
   "dependencies": {
     "@meteora-ag/dlmm": "1.9.17",
     "@solana/web3.js": "1.99.0",
-    "bn.js": "5.2.2"
+    "bn.js": "5.2.3"
   },
   "overrides": {
     "toml": "5.0.1",
-    "jayson": "5.1.0"
+    "jayson": "5.1.0",
+    "bn.js": "5.2.3"
   }
 }
