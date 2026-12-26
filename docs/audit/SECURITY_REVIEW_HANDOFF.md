@@ -31,7 +31,7 @@ The hash chain is tamper-evident, not tamper-proof against a database owner or s
 
 ## Verification already recorded
 
-The latest recorded GitHub Actions run for the PR head completed successfully:
+The latest code-bearing PR commit (`257fb8d`) completed its GitHub Actions run successfully:
 
 - Unit and API tests
 - Admin API tests
@@ -51,7 +51,7 @@ A passing CI run is evidence that those automated checks passed at that commit. 
 5. **UI/data integration:** the current control room is a navigation and presentation shell. Its indicators are placeholders; live pool, risk, billing, infrastructure, and audit panels are not yet a fully integrated operational dashboard.
 6. **Supabase Auth hardening:** review the Supabase Auth security-advisor findings, including leaked-password protection, and record the disposition of each finding.
 7. **Operational controls:** review secret rotation, backup/restore, incident response, rate-limit behavior, monitoring, and recovery procedures.
-8. **Production release:** review and approve PR #15 separately. No merge or production deployment is implied by this document.
+8. **Dependency reproducibility:** root and admin package lockfiles are currently absent; generate and commit both, then move CI to deterministic `npm ci` installs before release.\n9. **Production release:** review and approve PR #15 separately. No merge or production deployment is implied by this document.
 
 ## Suggested reviewer sequence
 
