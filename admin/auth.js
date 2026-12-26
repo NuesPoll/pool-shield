@@ -123,6 +123,18 @@
     app.hidden = false;
     document.getElementById("admin-identity").textContent = session.subject;
     document.getElementById("admin-role").textContent = session.roles.join(", ");
+    window.poolShieldAdminApi = async (path, options = {}) => {
+      if (path !== "/api/audit" || (options.method && options.method !== "GET") || !accessToken) {
+        throw new Error("This admin API operation is not permitted.");
+      }
+      return fetch(path, {
+        method: "GET",
+        headers: { Authorization: "Bearer " + accessToken, Accept: "application/json" },
+        cache: "no-store",
+        credentials: "same-origin",
+        redirect: "error"
+      });
+    };
     window.dispatchEvent(new CustomEvent("poolshield:admin-authenticated"));
   }
 
