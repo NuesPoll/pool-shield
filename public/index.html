@@ -180,18 +180,296 @@ button{background:var(--action);color:var(--on-action)}button:hover{background:v
 #demo-toggle{margin-top:14px}#demo-panel fieldset{border:1px solid var(--line);border-radius:8px;padding:12px}#demo-panel details{border-top:1px solid var(--line)}#demo-panel summary{font-weight:600}
 .print-report{display:none}@media print{@page{margin:14mm}body{background:white!important;color:#17271e!important}body> :not(.print-report){display:none!important}.print-report{display:block!important;font:10pt/1.35 system-ui,sans-serif;overflow-wrap:anywhere}.print-report h1{font-size:19pt}.print-report h2{font-size:14pt}.print-report h3{font-size:11pt;break-after:avoid}.print-report p{margin:5pt 0}.print-holder{break-inside:avoid;margin:3pt 0}.print-holder progress{display:block;width:100%;height:6pt;accent-color:#286b48}}
 .holder-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.85rem;font-variant-numeric:tabular-nums}.holder-table th,.holder-table td{text-align:left;padding:10px 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.holder-table thead th{color:var(--muted);font-weight:600}.holder-table th:first-child{width:9%}.holder-table th:nth-child(2){width:34%}.holder-table th:nth-child(3){width:27%}.holder-table td:last-child,.holder-table th:last-child{text-align:right}.holder-table a{color:var(--aqua)}
-</style>
+
+/* Preserve the original desktop navigation order; prioritize LP on compact screens. */
+@media(min-width:761px){
+.workspace-nav [data-view="scanner"]{order:0}
+.workspace-nav [data-view="history"]{order:1}
+.workspace-nav [data-view="learn"]{order:2}
+.workspace-nav [data-view="lp"]{order:3}
+}
+@media(max-width:760px){
+.workspace-nav [data-view="lp"]{order:0}
+.workspace-nav [data-view="scanner"]{order:1}
+.workspace-nav [data-view="history"]{order:2}
+.workspace-nav [data-view="learn"]{order:3}
+}
+/* Pool cards: clear data hierarchy, explicit coverage and honest risk context. */
+.lp-pool-card{position:relative;display:flex;flex-direction:column;gap:0;box-shadow:0 5px 18px rgba(10,61,98,.055);transition:transform .18s ease,box-shadow .18s ease}
+.lp-pool-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(10,61,98,.09)}
+.lp-pool-identity{min-width:0}
+.lp-pool-identity .pair{font-size:1.02rem;line-height:1.3;letter-spacing:-.025em}
+.lp-pool-identity .address{margin-top:6px;letter-spacing:.015em}
+.lp-coverage{background:#edf3f5;color:#526a78;border:1px solid #dce7eb;font-variant-numeric:tabular-nums}
+.lp-pool-stats{margin:16px 0 12px}
+.lp-pool-stats .lp-metric{padding:11px 10px;background:linear-gradient(180deg,#f8fbfc,#f1f7f8);border:1px solid #e7eff1;border-radius:9px}
+.lp-pool-stats .lp-metric small{font-size:.67rem;font-weight:700;letter-spacing:.015em}
+.lp-pool-stats .lp-metric b{display:block;margin-top:4px;font-size:clamp(.82rem,2.5vw,1.02rem);font-weight:800;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.lp-pool-stats .lp-metric[data-availability="unavailable"] b{color:#8a9ba8;font-weight:650}
+.lp-risk-context{margin:0 0 12px;padding:10px 11px;border:1px solid #e3ebee;border-radius:9px;background:#fbfcfd}
+.lp-context-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lp-context-heading strong{font-size:.72rem;letter-spacing:.01em}
+.lp-context-heading span{font-size:.65rem;font-weight:750;color:#6d7f8a;background:#edf2f4;padding:3px 7px;border-radius:999px}
+.lp-risk-context p{margin:5px 0 0;color:#607482;font-size:.69rem;line-height:1.45}
+.lp-pool-card .pool-foot{font-size:.67rem;align-items:center}
+.lp-pool-card .pool-foot a{white-space:nowrap}
+.lp-pool-card .bin-controls button{border-radius:8px;min-height:36px}
+@media(prefers-reduced-motion:reduce){.lp-pool-card{transition:none}.lp-pool-card:hover{transform:none}}
+@media(max-width:760px){
+  .lp-pool-card{padding:15px;border-radius:13px}
+  .lp-pool-stats{gap:7px;margin:13px 0 10px}
+  .lp-pool-stats .lp-metric{padding:9px 8px}
+  .lp-pool-stats .lp-metric small{font-size:.62rem}
+  .lp-pool-stats .lp-metric b{font-size:clamp(.78rem,3.2vw,.96rem)}
+  .lp-risk-context{padding:9px 10px}
+  .lp-pool-card .pool-foot{flex-wrap:wrap;row-gap:5px}
+}
+@media(max-width:360px){
+  .lp-pool-stats{gap:5px}
+  .lp-pool-stats .lp-metric{padding:8px 6px}
+  .lp-pool-stats .lp-metric small{font-size:.58rem}
+  .lp-pool-stats .lp-metric b{font-size:.73rem}
+}
+/* First-class liquidity-pool workspace. Scoped to avoid changing scanner styling. */
+.lp-explorer{color:var(--deep)}
+.lp-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:2px 0 20px}
+.lp-heading h1{font-size:clamp(1.8rem,4vw,2.65rem);letter-spacing:-.055em;margin:5px 0}
+.lp-heading p{max-width:64ch;color:var(--muted);margin:0;font-size:.96rem}
+.lp-eyebrow{font-size:.72rem;font-weight:800;letter-spacing:.12em;color:var(--aqua)}
+.lp-mode{flex:none;border:1px solid var(--line);border-radius:999px;padding:6px 10px;background:var(--surface);color:var(--muted);font-size:.68rem;font-weight:800;letter-spacing:.08em}
+.lp-filters{display:grid;grid-template-columns:minmax(190px,1.6fr) repeat(3,minmax(110px,.7fr)) auto;gap:9px;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:13px}
+.lp-field label{display:block;font-size:.72rem;font-weight:700;color:var(--muted);margin:0 0 5px}
+.lp-field input,.lp-field select{width:100%;min-width:0;min-height:42px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--tile);color:var(--deep);font:inherit;font-size:.84rem}
+.lp-filters button,.lp-pagination button{align-self:end;min-height:42px;padding:9px 14px;border:0;border-radius:8px;background:var(--action);color:var(--on-action);font:inherit;font-size:.82rem;font-weight:750;cursor:pointer}
+.lp-filters button:disabled,.lp-pagination button:disabled{opacity:.5;cursor:wait}
+.lp-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 22px}
+.lp-metrics article{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.lp-metrics small{display:block;color:var(--muted);font-size:.72rem;font-weight:650}
+.lp-metrics strong{display:block;margin-top:3px;font-size:1.12rem;letter-spacing:-.025em}
+.lp-results-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 10px}
+.lp-results-heading h2{font-size:1.15rem;margin:0;letter-spacing:-.03em}
+.lp-results-heading span{font-size:.72rem;color:var(--muted);text-align:right}
+.lp-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lp-results .pool{min-width:0;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.lp-results .pool-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.lp-results .pair{font-size:.95rem;font-weight:800;overflow-wrap:anywhere}
+.lp-results .address{font: .68rem ui-monospace,monospace;color:var(--muted);overflow-wrap:anywhere;margin-top:4px}
+.lp-results .chip{flex:none;border-radius:999px;padding:4px 8px;background:var(--tile);color:var(--aqua);font-size:.68rem;font-weight:750}
+.lp-results .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0}
+.lp-results .stats div{min-width:0;padding:8px;background:var(--tile);border-radius:7px}
+.lp-results .stats small{display:block;color:var(--muted);font-size:.63rem}
+.lp-results .stats b{font-size:.83rem;overflow-wrap:anywhere}
+.lp-results .pool-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px;color:var(--muted);font-size:.68rem}
+.lp-results .pool-foot a{color:var(--aqua);font-weight:750;text-decoration:none}
+.lp-results .bin-controls{display:flex;justify-content:flex-end;margin-top:9px}
+.lp-results .bin-controls button{padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--tile);color:var(--aqua);font-size:.72rem;font-weight:700}
+.lp-results .bin-result{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--tile);overflow:hidden}
+.lp-results .bin-warning{font-size:.68rem;color:var(--muted)}
+.lp-results .bin-row{display:grid;grid-template-columns:60px repeat(3,minmax(0,1fr));gap:6px;padding:6px;margin:4px 0;background:var(--surface);border-radius:5px;font: .62rem ui-monospace,monospace;overflow-wrap:anywhere}
+.lp-results .bin-note{font-size:.67rem;color:var(--muted)}
+.lp-notice{grid-column:1/-1;padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--muted);text-align:center}
+.lp-notice.error{color:var(--bad)}
+.lp-pagination{display:flex;justify-content:center;align-items:center;gap:14px;margin:18px 0}
+.lp-pagination button{min-height:36px;padding:7px 12px;font-size:.74rem}
+.lp-pagination span{font-size:.76rem;color:var(--muted)}
+.lp-disclaimer{max-width:80ch;margin:18px 0;color:var(--muted);font-size:.73rem}
+@media(max-width:760px){.lp-heading{display:block;margin-bottom:14px}.lp-mode{display:inline-block;margin-top:10px}.lp-filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:11px}.lp-search{grid-column:1/-1}.lp-filters button{grid-column:1/-1;width:100%}.lp-metrics{gap:7px;margin:11px 0 18px}.lp-metrics article{padding:10px}.lp-metrics strong{font-size:.96rem}.lp-results{grid-template-columns:1fr}.lp-results .pool{padding:14px}.lp-results .stats{grid-template-columns:repeat(3,minmax(0,1fr))}.lp-results-heading{align-items:flex-start}.lp-results-heading span{max-width:48%;font-size:.66rem}}
+@media(max-width:390px){.lp-results .stats{gap:5px}.lp-results .stats div{padding:7px 5px}.lp-results .stats b{font-size:.75rem}.lp-results .bin-row{grid-template-columns:52px repeat(3,minmax(0,1fr));font-size:.56rem}}
+
+/* UI/UX refinement: accessible controls, consistent surfaces and responsive hierarchy. */
+:root{
+  --surface-raised:var(--surface);
+  --surface-soft:color-mix(in srgb,var(--surface) 82%,var(--tile));
+  --shadow-soft:0 8px 26px rgba(16,32,24,.07);
+  --shadow-card:0 2px 8px rgba(16,32,24,.045);
+  --radius-card:14px;
+  --focus-ring:0 0 0 3px color-mix(in srgb,var(--aqua) 28%,transparent);
+}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{min-height:100vh;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,select{font:inherit}
+button{min-height:42px}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+:focus-visible{outline:2px solid var(--aqua);outline-offset:3px;box-shadow:var(--focus-ring)}
+a{transition:color .15s ease}
+.workspace main{padding-top:22px}
+.workspace-nav{box-shadow:2px 0 20px rgba(16,32,24,.035);backdrop-filter:saturate(140%) blur(12px)}
+.workspace-nav button{min-height:46px;border:1px solid transparent;transition:background .16s ease,color .16s ease,border-color .16s ease}
+.workspace-nav button:hover{background:var(--tile);color:var(--deep)}
+.workspace-nav button[aria-current=page]{font-weight:800;border-color:var(--line)}
+.workspace-nav button[aria-current=page] svg{color:var(--aqua)}
+.top{gap:8px;margin-bottom:22px}
+.top button{min-height:36px;padding:6px 13px;border-width:1px;font-weight:700}
+#theme-choice{min-height:36px;padding:6px 28px 6px 10px}
+.lp-heading{align-items:center;margin-bottom:22px}
+.lp-heading h1{line-height:1.05}
+.lp-heading p{line-height:1.65}
+.lp-mode{padding:7px 11px;letter-spacing:.06em}
+.lp-filters{box-shadow:var(--shadow-card);gap:11px;padding:16px}
+.lp-field input,.lp-field select{min-height:46px;border-radius:9px;transition:border-color .15s ease,box-shadow .15s ease}
+.lp-field input:focus,.lp-field select:focus{outline:none;border-color:var(--aqua);box-shadow:var(--focus-ring)}
+.lp-filters button{min-height:46px;padding-inline:18px;white-space:nowrap}
+.lp-metrics{gap:12px;margin:16px 0 26px}
+.lp-metrics article{border-radius:12px;padding:14px 16px;box-shadow:var(--shadow-card)}
+.lp-metrics strong{font-size:1.18rem;font-variant-numeric:tabular-nums}
+.lp-results-heading{margin-bottom:12px}
+.lp-results-heading h2{font-size:1.25rem}
+.lp-results{gap:14px}
+.lp-results .pool,.lp-pool-card{border-color:var(--line);border-radius:var(--radius-card);box-shadow:var(--shadow-card);transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+.lp-results .pool:hover,.lp-pool-card:hover{border-color:color-mix(in srgb,var(--aqua) 45%,var(--line));box-shadow:var(--shadow-soft)}
+.lp-pool-stats .lp-metric{background:var(--surface-soft);border-color:var(--line)}
+.lp-pool-stats .lp-metric small,.lp-results .stats small{color:var(--muted)}
+.lp-pool-stats .lp-metric[data-availability="unavailable"] b{color:var(--muted)}
+.lp-risk-context{background:var(--surface-soft);border-color:var(--line)}
+.lp-context-heading span{color:var(--muted);background:var(--tile)}
+.lp-risk-context p{color:var(--muted)}
+.lp-coverage{background:var(--surface-soft);color:var(--muted);border-color:var(--line)}
+.lp-results .stats div{background:var(--surface-soft)}
+.lp-results .bin-result{background:var(--surface-soft);border-color:var(--line)}
+.lp-results .bin-row{background:var(--surface)}
+.lp-results .bin-controls button{min-height:40px;padding:8px 12px;background:var(--surface-soft);border-color:var(--line);color:var(--aqua)}
+.lp-results .bin-controls button:hover{background:var(--tile)}
+.lp-notice{padding:26px 20px;border-style:dashed;line-height:1.6}
+.lp-pagination{gap:12px}
+.lp-pagination button{min-width:104px}
+.lp-disclaimer{line-height:1.65;padding:12px 14px;border-left:3px solid var(--line);background:var(--surface-soft);border-radius:0 8px 8px 0}
+#scanner-panel .brand{margin-bottom:10px}
+#scanner-panel .tagline{font-size:1rem;letter-spacing:-.01em}
+#scanner-panel .lead{line-height:1.65}
+#scanner-panel .trust span{padding:6px 11px;font-size:.78rem}
+#scanner-panel #f{gap:10px;align-items:stretch}
+#scanner-panel .field input{min-height:54px;border-radius:10px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow-card)}
+#scanner-panel #go{min-height:54px;padding-inline:24px;border-radius:10px}
+#out{margin-top:24px}
+.vcard,.hcard,.know,.rows,.tiles div,.stat{border-radius:var(--radius-card);box-shadow:var(--shadow-card)}
+.vcard{border-width:1px;border-left-width:5px;padding:18px}
+.rows{padding-inline:18px}
+details p{background:var(--surface-soft);color:var(--deep);line-height:1.6}
+summary{padding:3px 0}
+summary:focus-visible{border-radius:5px}
+.chip{min-height:36px}
+#demo-panel{padding:18px}
+#demo-panel fieldset{border-color:var(--line);margin-top:14px}
+#demo-panel legend{padding:0 5px;font-weight:700}
+#history-panel>h1,#learn-panel>h1{font-size:clamp(1.8rem,4vw,2.5rem);letter-spacing:-.04em}
+#history-panel .recent{gap:10px}
+#history-panel .chip{width:100%;max-width:620px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--surface);box-shadow:var(--shadow-card)}
+#history-panel .chip:hover{border-color:var(--aqua)}
+#history-empty{padding:20px;border:1px dashed var(--line);border-radius:12px;background:var(--surface-soft)}
+#learn-panel .tiles{margin-top:18px}
+#learn-panel .tiles div{min-height:120px}
+#learn-panel article{margin-top:22px;padding:18px 0}
+#learn-panel article a,#learn-panel>p a{color:var(--aqua)}
+footer{border-top:1px solid var(--line);padding-top:18px;line-height:1.7}
+footer a{font-weight:650}
+[role=status]{overflow-wrap:anywhere}
+@media(min-width:1100px){
+  .lp-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .lp-results .pool{padding:18px}
+}
+@media(max-width:900px) and (min-width:761px){
+  .workspace-nav{width:190px;padding-inline:12px}
+  .workspace main{margin-left:190px;width:calc(100% - 190px);padding-inline:24px}
+  .lp-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lp-search{grid-column:1/-1}
+  .lp-filters button{grid-column:1/-1}
+}
+@media(max-width:760px){
+  html{scroll-padding-bottom:100px}
+  .workspace main{padding:16px 16px calc(116px + env(safe-area-inset-bottom))}
+  .top{margin-bottom:18px}
+  .lp-heading{margin-bottom:16px}
+  .lp-heading h1{font-size:clamp(1.85rem,8vw,2.35rem)}
+  .lp-filters{gap:9px;padding:12px;border-radius:12px}
+  .lp-field label{font-size:.7rem}
+  .lp-metrics{gap:8px;margin:12px 0 20px}
+  .lp-metrics article{padding:11px 10px}
+  .lp-metrics small{font-size:.65rem}
+  .lp-metrics strong{font-size:.95rem}
+  .lp-results .pool{padding:15px}
+  .lp-results .pool-head{gap:8px}
+  .lp-results .stats{margin:12px 0}
+  .lp-results .stats div{padding:9px 7px}
+  .lp-results .stats small{font-size:.65rem}
+  .lp-results .stats b{font-size:.82rem}
+  .lp-results .pool-foot{align-items:flex-start;line-height:1.5}
+  .lp-results .bin-controls button{width:100%}
+  .workspace-nav{padding:6px 8px calc(7px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(16px);box-shadow:0 -5px 24px rgba(16,32,24,.08)}
+  .workspace-nav button{min-height:56px;border-radius:10px}
+  .workspace-nav button[aria-current=page]{background:var(--tile);border-color:var(--line)}
+  .workspace-nav button span{font-size:.72rem;line-height:1.15}
+  .workspace-nav svg{width:22px;height:22px}
+  #scanner-panel .lead{font-size:1rem;margin-bottom:18px}
+  #scanner-panel #f{flex-direction:column}
+  #scanner-panel #go{width:100%}
+  #history-panel .chip{max-width:none}
+}
+@media(max-width:390px){
+  .workspace main{padding-inline:12px}
+  .lp-filters{padding:10px}
+  .lp-metrics article{padding:9px 7px}
+  .lp-metrics small{font-size:.6rem}
+  .lp-metrics strong{font-size:.84rem}
+  .lp-results .stats{gap:5px}
+  .lp-results .stats div{padding:8px 5px}
+  .lp-results .stats b{font-size:.74rem}
+  .workspace-nav{gap:2px;padding-inline:5px}
+  .workspace-nav button{padding-inline:3px}
+  .workspace-nav button span{font-size:.67rem}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
+@media(forced-colors:active){
+  .workspace-nav button[aria-current=page],.lp-mode,.lp-coverage{border:1px solid CanvasText}
+  :focus-visible{outline:2px solid Highlight}
+}
+
+\n.wallet-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.wallet-controls .btn{padding:7px 12px;font-size:.85rem}.wallet-controls [role=status]{font-size:.78rem}.wallet-picker[hidden]{display:none}.wallet-picker{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:18px;background:rgba(5,12,9,.68)}.wallet-picker-card{width:min(100%,420px);padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--deep);box-shadow:0 24px 80px rgba(0,0,0,.28)}.wallet-picker-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:8px}.wallet-picker-card h2{margin:0;font-size:1.35rem}.wallet-picker-card p{margin:6px 0 16px;color:var(--muted);font-size:.9rem}.wallet-choice{display:flex;width:100%;align-items:center;gap:12px;margin-top:9px;padding:13px 14px;border:1px solid var(--line);border-radius:11px;background:var(--surface-soft,var(--tile));color:var(--deep);text-align:left}.wallet-choice:disabled{opacity:.55;cursor:not-allowed}.wallet-choice strong{display:block}.wallet-choice small{display:block;color:var(--muted);font-weight:400}.wallet-choice-mark{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:10px;background:var(--tile);font-weight:800}.wallet-picker-close{padding:7px 10px;background:transparent;color:var(--muted);border:1px solid var(--line)}.wallet-picker-note{margin:14px 0 0!important;font-size:.78rem!important}@media(max-width:600px){.top{justify-content:flex-start;flex-wrap:wrap}.wallet-controls{flex:1 1 100%;justify-content:flex-start}}\n</style>
 </head>
 <body class="workspace">
 <nav class="workspace-nav" aria-label="Main navigation">
 <div class="nav-brand">Pool Shield</div>
+<button type="button" data-view="lp" aria-label="Liquidity pools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 12l9 4 9-4"/><path d="M3 17l9 4 9-4"/></svg><span data-copy="lp">LP</span></button>
 <button type="button" data-view="scanner" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4M4 12h16"/></svg><span data-copy="scanner">Scanner</span></button>
 <button type="button" data-view="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v5l3 2"/></svg><span data-copy="history">History</span></button>
 <button type="button" data-view="learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v15M3 4h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5v14h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3z"/></svg><span data-copy="learn">Learn</span></button>
-<a href="/pools.html" class="nav-external">Pool Explorer</a>
 </nav>
 <main>
-<div class="top" role="group" aria-label="Display preferences"><select id="theme-choice" aria-label="Color theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select><button id="en" type="button">English</button><button id="pcm" type="button">Pidgin</button></div>
+<div class="top" role="group" aria-label="Display preferences"><select id="theme-choice" aria-label="Color theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select><button id="en" type="button">English</button><button id="pcm" type="button">Pidgin</button><div class="wallet-controls"><button id="wallet-connect" type="button" class="btn ghost">Connect wallet</button><span id="wallet-status" class="muted" role="status" aria-live="polite">Optional · read-only connection. No sign-in, payment approval or transaction signing.</span></div></div>
+<div id="wallet-picker" class="wallet-picker" hidden>
+  <section class="wallet-picker-card" role="dialog" aria-modal="true" aria-labelledby="wallet-picker-title" aria-describedby="wallet-picker-description">
+    <div class="wallet-picker-head"><h2 id="wallet-picker-title">Connect a wallet</h2><button id="wallet-picker-close" class="wallet-picker-close" type="button" aria-label="Close wallet selection">Close</button></div>
+    <p id="wallet-picker-description">Choose your preferred Solana wallet. Connecting only shares your public wallet address.</p>
+    <button class="wallet-choice" type="button" data-wallet-choice="phantom"><span class="wallet-choice-mark">P</span><span><strong>Phantom</strong><small>Connect with Phantom</small></span></button>
+    <button class="wallet-choice" type="button" data-wallet-choice="solflare"><span class="wallet-choice-mark">S</span><span><strong>Solflare</strong><small>Connect with Solflare</small></span></button>
+    <button class="wallet-choice" type="button" data-wallet-choice="walletconnect"><span class="wallet-choice-mark">W</span><span><strong>WalletConnect</strong><small>Setup required before connections can be enabled</small></span></button>
+    <p class="wallet-picker-note">Pool Shield does not request a recovery phrase, sign transactions or approve payments.</p>
+  </section>
+</div>
+<section id="lp-panel" class="lp-explorer" hidden aria-labelledby="lp-title">
+  <div class="lp-heading">
+    <div><div class="lp-eyebrow">SOLANA · METEORA DLMM</div><h1 id="lp-title">Liquidity pools</h1><p>Explore pool liquidity, trading activity and active-bin observations before researching a liquidity strategy.</p></div>
+    <span class="lp-mode">READ-ONLY DATA</span>
+  </div>
+  <form class="lp-filters" id="filters">
+    <div class="lp-field lp-search"><label for="query">Search pool or token</label><input id="query" maxlength="120" placeholder="Pool address or token name"></div>
+    <div class="lp-field"><label for="sort">Sort by</label><select id="sort"><option value="volume">24h volume</option><option value="liquidity">Liquidity</option><option value="fees">Fees</option></select></div>
+    <div class="lp-field"><label for="pageSize">Results</label><select id="pageSize"><option>10</option><option selected>20</option><option>50</option></select></div>
+    <div class="lp-field"><label for="binWindow">Bins each side</label><select id="binWindow"><option value="">Choose window</option><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="50">50</option></select></div>
+    <button id="search" type="submit">Explore pools</button>
+  </form>
+  <div class="lp-metrics" aria-label="Pool explorer overview">
+    <article><small>Pools returned</small><strong id="count">—</strong></article>
+    <article><small>Data source</small><strong>Meteora API</strong></article>
+    <article><small>Mode</small><strong>Read-only</strong></article>
+  </div>
+  <div class="lp-results-heading"><h2>Pool discovery</h2><span id="status" role="status" aria-live="polite">Waiting for data</span></div>
+  <section id="results" class="lp-results" aria-live="polite"><div class="lp-notice">Loading public pool data…</div></section>
+  <div class="lp-pagination"><button id="prev" type="button" disabled>Previous</button><span id="pageLabel">Page 1</span><button id="next" type="button" disabled>Next</button></div>
+  <p class="lp-disclaimer">Pool data may be delayed, incomplete or unavailable. Liquidity and volume can change rapidly. This explorer does not calculate net LP returns, verify token safety or execute transactions. Always verify pool state on-chain before relying on it.</p>
+</section>
 <section id="scanner-panel" aria-label="Scanner"><div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><h1>Pool Shield</h1></div>
 <p class="tagline" id="tagline"></p><p class="lead" id="lead"></p>
 <div class="trust"><span id="t1"></span><span id="t2"></span><span id="t3"></span></div>
@@ -235,7 +513,9 @@ button{background:var(--action);color:var(--on-action)}button:hover{background:v
 <script defer src="/firebase-config.js"></script>
 <script defer src="/app.js"></script>
 <script defer src="/theme.js"></script>
+<script defer src="/pools.js"></script>
 <script defer src="/workspace.js"></script>
+<script defer src="/wallet.js"></script>
 <script type="module" src="/ai.js"></script>
 </body>
 </html>

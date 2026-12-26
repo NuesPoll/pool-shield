@@ -118,6 +118,41 @@ async function invoke(query = {}, method = "GET") {
     } finally { global.fetch = originalFetch; }
   });
 
+
+  await test("exposes read-only protocol metrics", async () => {
+    const originalFetch = global.fetch;
+    global.fetch = async (url) => {
+      assert.match(url, /\/stats\/protocol_metrics$/);
+      return { ok: true, json: async () => ({ data: { tvl: 123 } }) };
+    };
+    try {
+      const res = await invoke({ view: "protocol-metrics" });
+      assert.equal(res.statusCode, 200);
+      assert.equal(res.body.data.tvl, 123);
+      assert.equal(res.body.source, "meteora_dlmm_data_api");
+    } finally { global.fetch = originalFetch; }
+  });
+
+  await test("exposes paginated pool groups and validates group identifiers", async () => {
+    const originalFetch = global.fetch;
+    global.fetch = async (url) => {
+      assert.match(url, /\/pools\/groups\?page=1&page_size=10$/);
+      return { ok: true, json: async () => ({ data: [{ pair: "SOL_USDC" }] }) };
+    };
+    try {
+      const res = await invoke({ view: "groups", page: "1", pageSize: "10" });
+      assert.equal(res.statusCode, 200);
+      assert.equal(res.body.data.length, 1);
+    } finally { global.fetch = originalFetch; }
+    assert.equal((await invoke({ view: "group" })).statusCode, 400);
+    assert.equal((await invoke({ view: "group", group: "bad pair" })).statusCode, 400);
+  });
+
+  await test("rejects repeated group query parameters and unknown views", async () => {
+    assert.equal((await invoke({ group: ["a", "b"] })).statusCode, 400);
+    assert.equal((await invoke({ view: "unknown" })).statusCode, 400);
+  });
+
   process.stdout.write("\n" + passed + " OpenLP API tests passed.\n");
 })().catch((error) => {
   process.stderr.write(error.stack + "\n");

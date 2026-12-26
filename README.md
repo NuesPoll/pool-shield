@@ -1,50 +1,65 @@
 # Pool Shield
 
-A read-only Solana token risk analysis tool with English and Nigerian Pidgin explanations. Pool Shield examines public blockchain and third-party market evidence. It does not execute transactions, request wallet credentials, or guarantee token safety.
+Pool Shield is a non-custodial Solana liquidity intelligence and token-risk research product. It analyzes public on-chain and third-party market evidence. It does not hold wallet private keys, sign transactions or guarantee token safety.
 
-## Run locally
+## Applications
 
-Requires Node.js 22 recommended (18+ minimum). No npm dependencies are declared.
+- **Public application:** token scanner, pool explorer, liquidity observations and educational risk evidence.
+- **Admin control plane:** a separate Vercel project protected by Vercel SSO. It is read-only until identity, database and audited mutation integrations are provisioned.
+
+## Local development
+
+Requires Node.js 22.
 
 ```sh
+npm install
+npm test
+node tests/api.js
 node server.js
 ```
 
-Open http://localhost:3000. The scanner uses a public RPC by default. Optionally set RPC_URL in your environment. On Windows, start.bat can configure a local RPC URL. Never commit rpc.txt or private credentials.
+Open http://localhost:3000. Live integration tests are available through `node tests/live.js` and may consume RPC quota.
 
-## AI explanations
+## Public deployment configuration
 
-Firebase AI Logic is configured to prefer on-device inference with cloud fallback. App Check and limited-use tokens protect cloud requests. AI explanations are optional and do not change deterministic scan results. Cloud processing may receive public scan evidence; do not enter private information. On-device execution depends on browser and device support and has not yet been verified in desktop testing.
+Set server-only variables in the public `pool-shield-lautech` Vercel project:
 
-## Deployment
+- Primary RPC: `HELIUS_RPC_URL`, then `SOLANA_RPC_URL`, then legacy `RPC_URL`.
+- Optional read-only fallback: `ALCHEMY_RPC_URL`.
+- Optional explicit cluster: `SOLANA_CLUSTER=mainnet-beta` (the DLMM read path defaults to mainnet; use `devnet` only for a devnet environment).
+- Shared API quota: `KV_REST_API_URL` and `KV_REST_API_TOKEN`, or the corresponding Upstash REST variables.
+- Firebase and reCAPTCHA configuration for AI explanations and App Check.
 
-Deploy to Vercel with RPC_URL as an optional server-side environment variable. Configure Firebase and reCAPTCHA Enterprise for the deployment hostname. Keep App Check enforcement enabled.
+Never expose RPC, Redis, Gemini or service credentials in browser code or logs. See [shared API rate limits](docs/shared-api-rate-limits.md) and the [public data-plane security review](docs/public-data-plane-security-review.md).
 
-Optional distributed rate limiting requires both UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN as server-side environment variables. Without them, the API uses a best-effort per-instance limiter. Never expose these credentials to browser code.
+## Admin deployment configuration
 
-## Limitations
+The private `pool-shield` Vercel project must retain `admin/` as its Root Directory and Vercel SSO protection enabled.
 
-- Scanner findings are snapshots, not guarantees.
-- Holder coverage is limited to available account data; program-controlled holdings are not proof of safety.
-- Liquidity lock information is attributed to RugCheck and is not independently verified.
-- External services may be unavailable or return incomplete data.
-- AI can make mistakes; consult the underlying evidence.
+The admin code includes a provider-agnostic OIDC verifier, a read-only `GET /api/session` endpoint, deny-by-default RBAC, PostgreSQL audit persistence and an atomic audited-mutation helper. These are code foundations; a live identity provider and managed PostgreSQL database still need to be configured before privileged operations can be enabled.
 
-## Tests
+See:
+- [Admin identity integration](docs/admin-identity-integration.md)
+- [Admin control-plane security review](docs/admin-control-plane-security-review.md)
+- [Durable audit storage](docs/durable-admin-audit.md)
+- [Product architecture](docs/pool-shield-product-architecture.md)
 
-```sh
-npm test
-node tests/api.js
-node --check public/app.js
-node --input-type=module --check < public/ai.js
-```
+## Product and security boundaries
 
-GitHub Actions runs these checks on pushes and pull requests. Live integration tests are available through node tests/live.js and may consume RPC quota.
+- Public scan results are evidence snapshots, not guarantees.
+- Holder coverage is limited to available account data.
+- Third-party liquidity-lock information is attributed and not independently verified.
+- RPC failover is read-only and process-local, not a distributed circuit breaker.
+- Shared API quotas use Redis fixed windows.
+- No wallet private keys or signing authority are collected.
+- No admin mutation route should be enabled until OIDC and the audited PostgreSQL transaction wrapper are enforced.
 
-## Release checklist
+## Release and audit checklist
 
-- Latest CI run passes.
-- Preview scanner and AI explanation work on mobile.
-- Desktop inference source and offline behavior are tested, or explicitly marked unverified.
-- Review branch protection and required checks before merging.
-- Verify production after release; retain the previous working deployment for rollback.
+1. All GitHub Actions checks pass.
+2. Public preview is deployed and scanner, pool explorer, active-bin and AI journeys are smoke-tested on mobile and desktop.
+3. Helius/Alchemy failover and Redis quota behavior are verified in preview.
+4. Admin identity provider is configured; MFA and role claims are tested.
+5. PostgreSQL migration is applied and audit-chain integrity is verified.
+6. Every privileged route is guarded and every database mutation is audited atomically.
+7. Production deployment is verified and rollback remains available.

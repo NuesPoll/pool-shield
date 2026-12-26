@@ -3,10 +3,18 @@
   "version": "0.1.0",
   "scripts": {
     "start": "node server.js",
-    "test": "node tests/unit.js && node tests/openlp.js && node tests/api-openlp.js && node tests/analytics.js",
+    "test": "node tests/dependency-audit.js && node tests/unit.js && node tests/rpc-config.js && node tests/openlp.js && node tests/api-openlp.js && node tests/analytics.js && node tests/server-routing.js && node tests/bin-snapshot.js && node tests/dlmm-client.js && node tests/api-bin-window.js && node tests/solana-rpc-integration.js && node tests/shared-rate-limit.js && node tests/billing.js && node tests/admin-authorization.js && node tests/solana-rpc.js && node tests/admin-oidc.js && node tests/admin-audit-store.js && node tests/admin-audited-mutation.js && node tests/admin-session-api.js && node tests/wallet.js",
     "test:live": "node tests/live.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": "22.x"
+  },
+  "dependencies": {
+    "@meteora-ag/dlmm": "1.9.17",
+    "@solana/web3.js": "1.99.0"
+  },
+  "overrides": {
+    "toml": "5.0.1",
+    "jayson": "5.1.0"
   }
 }

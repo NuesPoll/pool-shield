@@ -1,11 +1,24 @@
 "use strict";
 (() => {
   const $ = (id) => document.getElementById(id);
-  const state = { page: 1, pageSize: 20, query: "", sortBy: "volume", loading: false };
+  const state = { page: 1, pageSize: 20, query: "", sortBy: "volume", loading: false, requestId: 0, binWindow: "" };
   const fmt = (value) => {
     const n = Number(value);
-    if (!Number.isFinite(n)) return "—";
-    return new Intl.NumberFormat("en-US", { notation: Math.abs(n) >= 10000 ? "compact" : "standard", maximumFractionDigits: 2 }).format(n);
+    if (!Number.isFinite(n) || n < 0) return "—";
+    return new Intl.NumberFormat("en-US", {
+      notation: n >= 10000 ? "compact" : "standard",
+      maximumFractionDigits: n >= 10000 ? 2 : 3
+    }).format(n);
+  };
+  const fmtUsd = (value) => {
+    if (value === null || value === undefined || value === "") return "—";
+    const n = Number(value);
+    if (!Number.isFinite(n) || n < 0) return "—";
+    return new Intl.NumberFormat("en-US", {
+      style: "currency", currency: "USD",
+      notation: n >= 10000 ? "compact" : "standard",
+      maximumFractionDigits: n >= 10000 ? 2 : (n < 1 ? 4 : 2)
+    }).format(n);
   };
   const first = (obj, keys) => {
     for (const key of keys) {
@@ -14,6 +27,12 @@
     }
     return null;
   };
+  const metricValue = (value, window = "24h") => {
+    if (value && typeof value === "object" && !Array.isArray(value)) {
+      return first(value, [window]);
+    }
+    return value;
+  };
   const short = (s) => typeof s === "string" && s.length > 14 ? s.slice(0,6) + "…" + s.slice(-5) : (s || "Unknown");
   const el = (tag, text, cls) => {
     const node = document.createElement(tag);
@@ -21,12 +40,36 @@
     if (cls) node.className = cls;
     return node;
   };
-  function render(items) {
+  async function readJsonResponse(response, serviceName) {
+    const contentType = response.headers.get("content-type") || "";
+    const body = await response.text();
+    let payload = null;
+    if (body) {
+      try {
+        payload = JSON.parse(body);
+      } catch {
+        const status = response.status || "unknown";
+        if (!response.ok) {
+          throw new Error(serviceName + " is unavailable (HTTP " + status + "). The server did not return its expected JSON response. Please retry shortly.");
+        }
+        throw new Error(serviceName + " returned an unreadable response. Please retry shortly.");
+      }
+    }
+    if (!response.ok) {
+      const message = payload && typeof payload.error === "string" ? payload.error : "";
+      throw new Error(message || serviceName + " is temporarily unavailable (HTTP " + response.status + "). Please retry shortly.");
+    }
+    if (!contentType.toLowerCase().includes("application/json") || !payload || typeof payload !== "object" || Array.isArray(payload)) {
+      throw new Error(serviceName + " returned an unexpected response. Please retry shortly.");
+    }
+    return payload;
+  }
+  function render(items, responseTime) {
     const root = $("results");
     root.replaceChildren();
     $("count").textContent = fmt(items.length);
     if (!items.length) {
-      root.append(el("div", "No pools matched this query. Try a different search.", "panel notice"));
+      root.append(el("div", "No pools matched this query. Try a different search.", "lp-notice"));
       return;
     }
     for (const raw of items) {
@@ -35,60 +78,163 @@
       const name = first(p, ["name", "pool_name", "pair_name", "token_pair"]) || "Meteora DLMM pool";
       const symbol = first(p, ["symbol", "pair_symbol"]);
       const liquidity = first(p, ["liquidity", "liquidity_usd", "liquidityUsd", "tvl", "tvl_usd"]);
-      const volume = first(p, ["volume_24h", "volume24h", "volume", "trade_volume_24h"]);
-      const fees = first(p, ["fee_24h", "fees_24h", "fees24h", "fee_volume_24h"]);
-      const card = el("article", null, "pool");
+      const volume = metricValue(first(p, ["volume_24h", "volume24h", "volume", "trade_volume_24h"]));
+      const fees = metricValue(first(p, ["fee_24h", "fees_24h", "fees24h", "fee_volume_24h", "fees"]));
+      const available = [liquidity, volume, fees].filter(value => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value)) && Number(value) >= 0).length;
+      const card = el("article", null, "pool lp-pool-card");
       const head = el("div", null, "pool-head");
-      const info = el("div");
+      const info = el("div", null, "lp-pool-identity");
       info.append(el("div", name + (symbol ? " · " + symbol : ""), "pair"));
       info.append(el("div", address ? short(String(address)) : "Pool address not provided", "address"));
-      head.append(info, el("span", "DLMM", "chip"));
-      const stats = el("div", null, "stats");
-      for (const [label, value] of [["Liquidity", liquidity], ["24h volume", volume], ["24h fees", fees]]) {
-        const cell = el("div"); cell.append(el("small", label), el("b", value === null ? "—" : "$" + fmt(value))); stats.append(cell);
+      const coverage = el("span", available + "/3 metrics", "chip lp-coverage");
+      coverage.setAttribute("aria-label", available + " of 3 market metrics available");
+      head.append(info, coverage);
+
+      const stats = el("div", null, "stats lp-pool-stats");
+      for (const [key, label, value] of [
+        ["liquidity", "Liquidity", liquidity],
+        ["volume", "24h volume", volume],
+        ["fees", "24h fees", fees]
+      ]) {
+        const cell = el("div", null, "lp-metric lp-metric-" + key);
+        cell.append(el("small", label), el("b", fmtUsd(value)));
+        if (value === null || value === undefined || value === "" || !Number.isFinite(Number(value)) || Number(value) < 0) {
+          cell.setAttribute("data-availability", "unavailable");
+        }
+        stats.append(cell);
       }
+
+      const context = el("div", null, "lp-risk-context");
+      const contextHead = el("div", null, "lp-context-heading");
+      contextHead.append(el("strong", "Risk assessment"), el("span", "Not assessed"));
+      context.append(contextHead, el("p", "These market metrics do not establish token safety, liquidity-lock status or impermanent-loss exposure."));
+      
       const foot = el("div", null, "pool-foot");
-      foot.append(el("span", "Snapshot · " + new Date().toLocaleTimeString()));
+      const receivedAt = Date.parse(responseTime || "");
+      foot.append(el("span", Number.isFinite(receivedAt) ? "API response · " + new Date(receivedAt).toLocaleTimeString() : "API response time unavailable"));
       if (address && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(address))) {
         const link = el("a", "View on Solscan ↗");
         link.href = "https://solscan.io/account/" + encodeURIComponent(address);
         link.target = "_blank"; link.rel = "noopener noreferrer"; foot.append(link);
-      } else foot.append(el("span", "Address unavailable"));
-      card.append(head, stats, foot); root.append(card);
+      } else foot.append(el("span", "Explorer link unavailable"));
+
+      const actions = el("div", null, "bin-controls");
+      const inspect = el("button", "Inspect active bins");
+      inspect.type = "button";
+      inspect.disabled = !address || !state.binWindow;
+      const binResult = el("section", null, "bin-result");
+      binResult.hidden = true;
+      binResult.setAttribute("aria-live", "polite");
+      inspect.addEventListener("click", () => inspectBins(String(address), binResult, inspect));
+      actions.append(inspect);
+      card.append(head, stats, context, foot, actions, binResult);
+      root.append(card);
+    }
+  }
+  async function inspectBins(address, root, button) {
+    if (!state.binWindow) {
+      root.hidden = false;
+      root.replaceChildren(el("p", "Choose a bin window above first.", "notice"));
+      return;
+    }
+    button.disabled = true;
+    button.textContent = "Reading on-chain bins…";
+    root.hidden = false;
+    root.replaceChildren(el("p", "Requesting a read-only active-bin snapshot…", "notice"));
+    let completed = false;
+    try {
+      const count = Number(state.binWindow);
+      const params = new URLSearchParams({ address, leftBins: String(count), rightBins: String(count) });
+      const response = await fetch("/api/openlp/bin-window?" + params.toString(), {
+        headers: { Accept: "application/json" }, cache: "no-store", credentials: "same-origin"
+      });
+      const payload = await readJsonResponse(response, "Active-bin data service");
+      if (!payload || !Array.isArray(payload.bins) || payload.bins.length === 0) throw new Error("The provider returned no bin observations.");
+      completed = true;
+      const heading = el("div", "Active bin " + payload.activeBinId + " · " + payload.observedBinCount + " bins observed");
+      const warning = el("p", payload.coverage && payload.coverage.warning ? payload.coverage.warning : "Incomplete bin coverage.", "bin-warning");
+      const rows = el("div");
+      for (const bin of (Array.isArray(payload.bins) ? payload.bins : [])) {
+        const row = el("div", null, "bin-row");
+        row.append(el("span", "Bin " + bin.binId), el("span", "X " + String(bin.xAmountRaw)),
+          el("span", "Y " + String(bin.yAmountRaw)),
+          el("span", bin.pricePerToken ? "Price " + bin.pricePerToken : "Price unavailable"));
+        rows.append(row);
+      }
+      root.replaceChildren(heading, warning, rows, el("p", "Raw token units only. USD valuation is withheld until fresh, timestamped token prices are supplied.", "bin-note"));
+      const observedAt = Date.parse(payload.observedAt || "");
+      $("status").textContent = Number.isFinite(observedAt) ? "On-chain bin snapshot · " + new Date(observedAt).toLocaleTimeString() : "On-chain bin snapshot · timestamp unavailable";
+    } catch (error) {
+      root.replaceChildren(el("p", error.message || "Unable to inspect bin data.", "notice error"));
+    } finally {
+      button.disabled = false;
+      button.textContent = completed ? "Refresh active-bin snapshot" : "Retry active-bin inspection";
     }
   }
   async function load() {
     if (state.loading) return;
-    state.loading = true; $("search").disabled = true;
+    state.loading = true;
+    const requestId = ++state.requestId;
+    for (const id of ["search", "query", "sort", "pageSize", "binWindow", "prev", "next"]) $(id).disabled = true;
     $("status").textContent = "Fetching public data…";
     $("results").replaceChildren(el("div", "Loading pool data…", "panel notice"));
     const params = new URLSearchParams({ page: String(state.page), pageSize: String(state.pageSize), sortBy: state.sortBy });
     if (state.query) params.set("query", state.query);
     try {
       const response = await fetch("/api/openlp/pools?" + params.toString(), { headers: { Accept: "application/json" }, cache: "no-store", credentials: "same-origin" });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload && typeof payload.error === "string" ? payload.error : "Pool data is temporarily unavailable.");
+      const payload = await readJsonResponse(response, "Pool data service");
+      if (requestId !== state.requestId) return;
       const data = Array.isArray(payload.data) ? payload.data : [];
-      render(data);
-      $("status").textContent = "Source: Meteora · " + (payload.observedAt ? new Date(payload.observedAt).toLocaleTimeString() : "observation time unavailable");
+      render(data, payload.observedAt);
+      const responseTime = Date.parse(payload.observedAt || "");
+      $("status").textContent = Number.isFinite(responseTime)
+        ? "Source: Meteora · response " + new Date(responseTime).toLocaleTimeString()
+        : "Source: Meteora · response time unavailable";
       $("pageLabel").textContent = "Page " + state.page;
       $("prev").disabled = state.page <= 1;
-      $("next").disabled = data.length < state.pageSize;
+      $("next").disabled = Number.isFinite(payload.total)
+        ? state.page * state.pageSize >= payload.total
+        : data.length < state.pageSize;
     } catch (error) {
+      if (requestId !== state.requestId) return;
       $("results").replaceChildren(el("div", error.message || "Unable to load pool data.", "panel notice error"));
       $("status").textContent = "Data unavailable";
       $("count").textContent = "—";
-      $("prev").disabled = state.page <= 1; $("next").disabled = true;
-    } finally { state.loading = false; $("search").disabled = false; }
+      $("prev").disabled = state.page <= 1;
+      $("next").disabled = true;
+    } finally {
+      if (requestId === state.requestId) {
+        state.loading = false;
+        $("search").disabled = false;
+        $("query").disabled = false;
+        $("sort").disabled = false;
+        $("pageSize").disabled = false;
+        $("binWindow").disabled = false;
+      }
+    }
   }
   $("filters").addEventListener("submit", (event) => {
     event.preventDefault();
+    if (state.loading) return;
     state.query = $("query").value.trim().slice(0, 120);
     state.sortBy = $("sort").value;
     state.pageSize = Number($("pageSize").value);
+    state.binWindow = $("binWindow").value;
     state.page = 1; load();
   });
-  $("prev").addEventListener("click", () => { if (state.page > 1) { state.page--; load(); } });
-  $("next").addEventListener("click", () => { state.page++; load(); });
-  load();
+  $("prev").addEventListener("click", () => { if (!state.loading && state.page > 1) { state.page--; load(); } });
+  $("next").addEventListener("click", () => { if (!state.loading && !$("next").disabled) { state.page++; load(); } });
+  let initialized = false;
+  function init() {
+    if (initialized) return;
+    initialized = true;
+    load();
+  }
+  if ($("lp-panel")) {
+    document.addEventListener("pool-shield:view", (event) => {
+      if (event.detail && event.detail.view === "lp") init();
+    });
+  } else {
+    init();
+  }
 })();

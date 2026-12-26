@@ -7,13 +7,13 @@ const UI={
   qr:"Scan QR",qrnone:"We could not find a QR code in that picture. Try a sharper, closer photo or a screenshot.",qrphoto:"Choose a photo",qrshow:"Show QR",qrlink:"Result link",qrtoken:"Token address",qrcap1:"Scan this to open this result in Pool Shield.",qrcap2:"Scan this to read the token address, for example with Pool Shield's Scan QR.",qrhint:"Point the camera at a QR code that holds a token address.",qrfail:"No Solana token address found in that QR code.",qrdenied:"Camera not available. Use Choose a photo below instead.",close:"Close",
   meth:"How it works",rep:"Report an error",fb:"Give feedback",copy:"Copy link",copied:"Copied",wa:"Share on WhatsApp",img:"Save as image",recent:"Recent scans",clear:"Clear",
   stxt:"Pool Shield scan: {n} - {v}. Check any Solana token free:",disc:"Not financial advice. A lower score means fewer red flags, not a safe investment.",flags:"Biggest flags",cov:"{a} of {b} checks completed. Grey rows could not be checked.",
-  foot:"Reads public Solana data and Dexscreener. A lower score means fewer red flags, not a safe investment. Not financial advice. Independent project by Rudy, cybersecurity student at LAUTECH, built for the Degxifi community."},
+  foot:"Reads public Solana data and Dexscreener. A lower score means fewer red flags, not a safe investment. Not financial advice. An independent Solana risk research tool. Market and on-chain observations can be incomplete or delayed."},
  pcm:{lead:"Paste Solana token address or link. Check the risk before you put your money for the liquidity pool.",ph:"Token address or link",go:"Check am",busy:"E dey check...",risk:"risk",tip:"Tap any row make you see why e matter.",dex:"See am for Dexscreener",liq:"liquidity",vol:"24h volume",price:"price",mcap:"market cap",unk:"Token wey we no know",
   live:"Live",paused:"Paused",rescan:"Check again now",updated:"Updated {s}s ago",onchain:"Safety checks from {m} min ago",
   qr:"Scan QR",qrnone:"We no see QR code for that picture. Try clearer or closer picture.",qrphoto:"Choose a picture",qrshow:"Show QR",qrlink:"Result link",qrtoken:"Token address",qrcap1:"Scan am to open this result for Pool Shield.",qrcap2:"Scan am to read the token address, like with Pool Shield Scan QR.",qrhint:"Point the camera at QR code wey get token address.",qrfail:"We no see Solana token address for that QR code.",qrdenied:"Camera no dey available. Use Choose a picture below.",close:"Close",
   meth:"How e dey work",rep:"Report error",fb:"Tell us wetin you see",copy:"Copy link",copied:"E don copy",wa:"Share for WhatsApp",img:"Save as picture",recent:"Recent checks",clear:"Clear",
   stxt:"Pool Shield check: {n} - {v}. Check any Solana token free:",disc:"No be financial advice. Small score mean small red flags, e no mean say the investment safe.",flags:"Biggest flags",cov:"{a} of {b} checks don finish. Grey rows we no fit check.",
-  foot:"We dey read public Solana data and Dexscreener. Small score mean small red flags, e no mean say the investment safe. No be financial advice. Rudy, cybersecurity student for LAUTECH, build am as independent project for the Degxifi community."}
+  foot:"We dey read public Solana data and Dexscreener. Small score mean small red flags, e no mean say the investment safe. No be financial advice. Na independent Solana risk research tool. Market and on-chain information fit incomplete or delayed."}
 };
 const ICON={
  refresh:'<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>',
@@ -81,8 +81,16 @@ function shareText(){
 }
 async function copyLink(btn){
   const u=UI[lang];
-  try{await navigator.clipboard.writeText(shareUrl())}catch(e){const t=document.createElement("textarea");t.value=shareUrl();document.body.append(t);t.select();try{document.execCommand("copy")}catch(_){}t.remove()}
-  btn.textContent=u.copied;setTimeout(()=>{btn.textContent=u.copy},1500);
+  let copied=false;
+  try{await navigator.clipboard.writeText(shareUrl());copied=true}catch(e){
+    const t=document.createElement("textarea");
+    t.value=shareUrl();t.setAttribute("readonly","");t.style.position="fixed";t.style.opacity="0";
+    document.body.append(t);t.select();
+    try{copied=document.execCommand("copy")===true}catch(_){}
+    t.remove();
+  }
+  btn.textContent=copied?u.copied:(lang==="pcm"?"No fit copy":"Copy unavailable");
+  setTimeout(()=>{btn.textContent=u.copy},1500);
 }
 function whatsapp(){window.open("https://wa.me/?text="+encodeURIComponent(shareText()),"_blank","noopener,noreferrer")}
 
@@ -342,6 +350,7 @@ async function qrStart(){
 }
 async function qrFromFile(f){
   if(!f)return;const u=UI[lang];
+  if((f.type&&!f.type.startsWith("image/"))||f.size>10*1024*1024){out.replaceChildren(el("p",lang==="pcm"?"Use image wey no pass 10 MB.":"Choose an image no larger than 10 MB.","err"));return;}
   let bmp=null;
   try{bmp=await createImageBitmap(f)}catch(e){
     bmp=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=fr.result};fr.onerror=()=>res(null);fr.readAsDataURL(f)});
@@ -380,9 +389,14 @@ function drawQr(){
 async function showQr(){if(!last)return;try{await loadQrGen()}catch(e){}$("#qrout").hidden=false;drawQr()}
 $("#qrt1").addEventListener("click",()=>{qrMode="link";drawQr()});
 $("#qrt2").addEventListener("click",()=>{qrMode="token";drawQr()});
-async function quickQr(){if(!last)return;qrMode="link";try{await loadQrGen()}catch(e){}downloadQr()}
+async function quickQr(){if(!last)return;qrMode="link";try{await loadQrGen()}catch(e){showQrUnavailable();return}downloadQr()}
+function showQrUnavailable(){
+  const box=$("#qrout");if(box)box.hidden=false;
+  const target=$("#qrcv");if(target)target.replaceChildren(el("p",lang==="pcm"?"QR generator no dey available. Try again later.":"QR generation is unavailable. Try again later.","err"));
+}
 async function downloadQr(){
-  if(!last||!window.qrcode)return;
+  if(!last)return;
+  if(!window.qrcode){showQrUnavailable();return;}
   const u=UI[lang],text=qrMode==="link"?shareUrl():last.mint,F='"Familjen Grotesk", system-ui, sans-serif';
   const q=qrCanvas(text,720),c=document.createElement("canvas");c.width=800;c.height=960;
   const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,800,960);g.imageSmoothingEnabled=false;g.drawImage(q,40,120,720,720);

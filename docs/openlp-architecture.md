@@ -6,9 +6,9 @@ OpenLP extends Pool Shield into an independent Solana liquidity intelligence and
 
 ## Deployment responsibilities
 
-- `pool-shield-lautech`: public Pool Shield application (scanner, learning content, and later public pool intelligence).
-- `pool-shield`: private administration application (strategy configuration, risk controls, paper-trading operations, and monitoring).
-- Both Vercel projects currently deploy from the same GitHub repository. Their root/build/output configuration and access protection must be checked before splitting application entry points. Do not assume the admin app is private merely because it has a separate project name or URL.
+- `pool-shield-lautech`: public Pool Shield application, with scanner, Learning Hub, and read-only Pool Explorer/API.
+- `pool-shield`: private OpenLP Control Room, configured with `admin/` as its Vercel Root Directory and Vercel Authentication required for deployments.
+- Both projects deploy from the same GitHub repository. Verify the root directory and authentication settings in Vercel before changing either project. The public project must never serve the admin UI.
 
 ## System boundaries
 
@@ -60,3 +60,16 @@ For a position valuation interval, net PnL versus the passive-hold benchmark is:
 The analytics helper accepts IL as an input; it does not apply a constant-product IL formula to DLMM positions. A valid DLMM IL calculation requires valuing the actual position token composition and the hold benchmark at the same timestamps and prices. Missing valuation inputs must remain unknown, not be silently set to zero.
 
 Historical fee-rate annualisation is `observed fees / average liquidity × (year seconds / observation seconds)`. It is a descriptive annualisation of the measured interval, not a forecast, guaranteed APY, or net LP return. It is sensitive to the representativeness of the chosen interval.
+
+
+## Read-only DLMM bin-window service
+
+The public project exposes `GET /api/openlp/bin-window`. It hydrates a Meteora DLMM client using the published `@meteora-ag/dlmm` package and a Solana RPC endpoint supplied by the server environment. The handler accepts a pool address and a bounded number of bins to inspect on either side of the active bin.
+
+Required server-only Vercel environment variables on the **pool-shield-lautech** project:
+- `SOLANA_CLUSTER=mainnet-beta` (use `devnet` only for devnet pools).
+- `SOLANA_RPC_URL` = HTTPS RPC endpoint from the chosen provider.
+
+Do not use a `NEXT_PUBLIC_` prefix, add either value to browser code, or commit a real endpoint containing an API key. A missing or invalid setting fails closed with a generic service-unavailable response. The endpoint is read-only and has no signer or transaction builder.
+
+The active-bin window is not the complete pool. Its coverage metadata remains `complete: false`; it must not be used as total pool TVL or a complete liquidity census. USD valuation also requires separately sourced, timestamped prices and a maximum-age policy. The current API returns raw amounts and observed window metadata; no automatic price source is silently assumed.
