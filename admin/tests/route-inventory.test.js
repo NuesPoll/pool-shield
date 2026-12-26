@@ -4,6 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const { PERMISSIONS } = require("../lib/admin/authorization");
 
 function collectJavaScript(directory) {
   const files = [];
@@ -38,5 +39,10 @@ test("every admin API route has an explicit server-side authorization boundary",
       /createAdminGuard|authorizeAdmin/,
       relative + " must enforce the trusted admin authorization layer"
     );
+    assert.match(source, /req\\.method !== "GET"/, relative + " must remain read-only until a separately reviewed mutation route exists");
+
+    const permissionMatch = source.match(/(?:requirePermission|authorizeAdmin)\\([\\s\\S]{0,160}?[\\"']([a-z]+:[a-z]+)[\\"']/);
+    assert.ok(permissionMatch, relative + " must declare an explicit permission");
+    assert.ok(PERMISSIONS.includes(permissionMatch[1]), relative + " must use a registered permission");
   }
 });
