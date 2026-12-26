@@ -3,7 +3,6 @@
 const { createOidcVerifier } = require("../lib/admin/oidc");
 const { createAdminGuard } = require("../lib/admin/route-guard");
 
-const PUBLIC_POOLS_URL = "https://pool-shield-lautech.vercel.app/api/openlp/pools?page=1&pageSize=25&sortBy=volume";
 const ADDRESS_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
 function first(object, keys) {
@@ -69,6 +68,21 @@ function normalizePool(pool) {
   };
 }
 
+function resolvePublicPoolsUrl(env) {
+  const configured = env.PUBLIC_POOL_API_ORIGIN;
+  if (typeof configured !== "string" || !configured.trim()) throw new Error("Public pool API origin is not configured.");
+  const parsed = new URL(configured);
+  const host = parsed.hostname.toLowerCase();
+  const validHost = host === "pool-shield-lautech.vercel.app" ||
+    (host.startsWith("pool-shield-lautech-") && host.endsWith(".vercel.app"));
+  if (parsed.protocol !== "https:" || !validHost || parsed.username || parsed.password ||
+      parsed.port || (parsed.pathname !== "" && parsed.pathname !== "/") ||
+      parsed.search || parsed.hash) {
+    throw new Error("Public pool API origin is invalid.");
+  }
+  return new URL("/api/openlp/pools?page=1&pageSize=25&sortBy=volume", parsed.origin).toString();
+}
+
 function createPoolsHandler(options = {}) {
   const env = options.env || process.env;
   const fetchImpl = options.fetchImpl || global.fetch;
@@ -110,7 +124,8 @@ function createPoolsHandler(options = {}) {
     if (typeof fetchImpl !== "function") return res.status(503).json({ error: "Pool data service is unavailable." });
 
     try {
-      const upstream = await fetchImpl(PUBLIC_POOLS_URL, {
+      const upstreamUrl = resolvePublicPoolsUrl(env);
+      const upstream = await fetchImpl(upstreamUrl, {
         method: "GET",
         headers: { Accept: "application/json" },
         cache: "no-store",
@@ -141,5 +156,6 @@ function createPoolsHandler(options = {}) {
 const handler = createPoolsHandler();
 handler.createPoolsHandler = createPoolsHandler;
 handler.normalizePool = normalizePool;
+handler.resolvePublicPoolsUrl = resolvePublicPoolsUrl;
 handler.readBoundedBody = readBoundedBody;
 module.exports = handler;
