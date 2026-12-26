@@ -48,7 +48,7 @@ These are intentionally documented rather than hidden behind polished interface 
 6. **Telemetry and operations:** pool ingestion, risk events, payment ledger, infrastructure health and admin audit data are not connected to the control room. Keep operational controls read-only until those services exist.
 7. **Browser end-to-end coverage:** CI checks JavaScript syntax and backend/domain tests. A real-browser suite is still needed for camera permissions, QR upload, clipboard fallback, image/PDF export, responsive navigation, pagination races, and accessibility flows.
 8. **Dependency reproducibility and supply chain:** commit and maintain a lockfile, run dependency vulnerability checks, and review third-party SDK update policy before production release.
-9. **Deployment verification:** GitHub Actions CI has passed on earlier branch heads, but the latest admin-audit UI integration commits have not yet completed CI. The latest Vercel status checks report build-rate-limit failures; do not treat CI success as deployment success or claim a fresh Preview is available.
+9. **Deployment verification:** GitHub Actions CI completed successfully on the current PR head at the time of this review, including unit/API tests, admin API tests, server/security syntax, and browser JavaScript syntax. Both Vercel project status checks still fail with a build-rate-limit error, so no fresh Preview or production verification is established. Do not treat CI success as deployment success.
 
 ## External auditor hand-off
 
