@@ -61,6 +61,7 @@ jobs:
         run: |
           node --check public/theme.js
           node --check public/workspace.js
+          node --check public/wallet.js
           node --check public/app.js
           node --check public/pools.js
           node --check admin/control-room.js
