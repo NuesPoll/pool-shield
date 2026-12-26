@@ -24,7 +24,8 @@ const ROLE_PERMISSIONS = Object.freeze({
   read_only_auditor: Object.freeze(["platform:read", "pools:read", "risk:read", "users:read", "revenue:read", "billing:read", "infrastructure:read", "audit:read"])
 });
 
-const MFA_REQUIRED = new Set(["risk:manage", "users:support", "billing:manage", "protocols:manage", "access:manage"]);
+// All protected admin access, including read-only routes, requires verified MFA.
+const MFA_REQUIRED = new Set(PERMISSIONS);
 
 /**
  * Authorization policy for use only after an authentication adapter has
