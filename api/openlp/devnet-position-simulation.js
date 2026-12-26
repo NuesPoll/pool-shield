@@ -29,9 +29,12 @@ function createHandler(options = {}) {
     if (req.method !== "POST") { res.setHeader("Allow", "POST"); return res.status(405).json({ error: "Method not allowed." }); }
     const body = req.body || {};
     const requiredStrings = ["address", "userAddress", "amountX", "amountY", "strategy"];
-    if (requiredStrings.some(key => typeof body[key] !== "string") ||
-        !Number.isSafeInteger(body.minBinId) || !Number.isSafeInteger(body.maxBinId)) {
-      return res.status(400).json({ error: "Pool, wallet, token amounts, strategy and bin range are required." });
+    if (requiredStrings.some(key => typeof body[key] !== "string" || !body[key].trim()) ||
+        body.address.length > 64 || body.userAddress.length > 64 ||
+        body.amountX.length > 40 || body.amountY.length > 40 || body.strategy.length > 16 ||
+        !Number.isSafeInteger(body.minBinId) || !Number.isSafeInteger(body.maxBinId) ||
+        body.minBinId > body.maxBinId || body.maxBinId - body.minBinId + 1 > 350) {
+      return res.status(400).json({ error: "Pool, wallet, valid token amounts, strategy and a bin range no wider than 350 bins are required." });
     }
     const forwarded = process.env.VERCEL ? req.headers["x-vercel-forwarded-for"] : null;
     const ip = String(forwarded || req.socket?.remoteAddress || "unknown").split(",")[0].trim().slice(0, 128);
