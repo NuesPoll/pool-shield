@@ -1,6 +1,7 @@
 "use strict";
 const assert = require("node:assert/strict");
-const { fetchDevnetPoolSnapshot } = require("../lib/openlp/devnet-pool");
+const { fetchDevnetPoolSnapshot, quoteDevnetPosition } = require("../lib/openlp/devnet-pool");
+const quoteApiModule = require("../api/openlp/devnet-position-quote");
 const apiModule = require("../api/openlp/devnet-pool");
 (async () => {
   let createArgs, activeBinCalls = 0;
@@ -8,9 +9,10 @@ const apiModule = require("../api/openlp/devnet-pool");
     tokenX: { mint: { address: "TokenXMint", data: { decimals: 6 } } },
     tokenY: { mint: { address: "TokenYMint", data: { decimals: 9 } } },
     lbPair: { binStep: 25 },
+    quoteCreatePosition: async () => ({ positionCount: 1, positionCost: 0.04189984, positionReallocCost: 0, bitmapExtensionCost: 0, binArraysCount: 1, binArrayCost: 0.05214112, transactionCount: 1 }),
     getActiveBin: async () => { activeBinCalls++; return { binId: 123, price: 1.2345 }; }
   };
-  const sdk = { default: { create: async (...args) => { createArgs = args; return fakePool; } } };
+  const sdk = { default: { create: async (...args) => { createArgs = args; return fakePool; } }, StrategyType: { Spot: "spot", Curve: "curve", BidAsk: "bidask" } };
   const web3 = {
     Connection: class { constructor(url, config) { this.url = url; this.config = config; }
       async getGenesisHash() { return "EtWTRABZaYq6iMfeYKouRu166VU2xqa1"; } },
@@ -25,6 +27,11 @@ const apiModule = require("../api/openlp/devnet-pool");
   assert.deepEqual(snapshot.activeBin, { binId: 123, price: "1.2345" });
   assert.equal(createArgs[1].value, poolAddress); assert.equal(createArgs[2].cluster, "devnet");
   assert.equal(activeBinCalls, 1);
+  const positionQuote = await quoteDevnetPosition({ poolAddress, minBinId: 120, maxBinId: 126, strategy: "Spot", cluster: "devnet", sdk, web3, env: {} });
+  assert.equal(positionQuote.readOnly, true);
+  assert.equal(positionQuote.transactionCreated, false);
+  assert.equal(positionQuote.estimatedRentSol, 0.09404096);
+  await assert.rejects(quoteDevnetPosition({ poolAddress, minBinId: 0, maxBinId: 999, strategy: "Spot", cluster: "devnet", sdk, web3, env: {} }), /no wider than 350 bins/);
   await assert.rejects(fetchDevnetPoolSnapshot({ poolAddress, cluster: "mainnet-beta", sdk, web3, env: {} }), /restricted to Solana Devnet/);
   const wrongNetwork = { Connection: class { async getGenesisHash() { return "wrong-genesis"; } }, PublicKey: web3.PublicKey };
   await assert.rejects(fetchDevnetPoolSnapshot({ poolAddress, cluster: "devnet", sdk, web3: wrongNetwork, env: {} }), /not connected to Solana Devnet/);
@@ -34,5 +41,10 @@ const apiModule = require("../api/openlp/devnet-pool");
   await handler({ method: "GET", query: { address: ["bad"] }, socket: {} }, res); assert.equal(res.statusCode, 400);
   await handler({ method: "GET", query: { address: poolAddress }, socket: {} }, res);
   assert.equal(res.statusCode, 200); assert.equal(res.body.cluster, "devnet");
-  console.log("Devnet Meteora pool snapshot and API tests passed");
+  const quoteHandler = quoteApiModule.createHandler({ quote: async () => ({ cluster: "devnet", readOnly: true, transactionCreated: false }), checkSharedRateLimit: async () => false });
+  const quoteRes = { statusCode: 200, setHeader() {}, status(c){this.statusCode=c;return this;}, json(v){this.body=v;return this;} };
+  await quoteHandler({ method: "GET", query: { address: poolAddress, minBinId: "1", maxBinId: "2", strategy: "Spot" }, socket: {} }, quoteRes);
+  assert.equal(quoteRes.statusCode, 200);
+  assert.equal(quoteRes.body.transactionCreated, false);
+  console.log("Devnet Meteora pool snapshot and position quote tests passed");
 })().catch(error => { console.error(error); process.exitCode = 1; });
