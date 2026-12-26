@@ -38,7 +38,7 @@ The JWT lifetime and admin route-inventory hardening passed GitHub Actions. The 
 - Server and security syntax checks
 - Browser JavaScript syntax checks
 
-The repository includes tests for OIDC verification (including separate maximum token age and lifetime), exhaustive role/permission combinations, admin route authorization and permission inventory, mirrored security-module consistency, audit-store chaining, audited-mutation rollback behavior, database URL restrictions, audit API pagination/authorization, and session API behavior. Solana payment-signature parsing is additionally being hardened to require exactly 64 decoded bytes; the latest CI run is pending. The browser audit panel is wired to the authenticated API, but a real-browser verification is still outstanding.
+The repository includes tests for OIDC verification (including separate maximum token age and lifetime), exhaustive role/permission combinations, admin route authorization and permission inventory, mirrored security-module consistency, audit-store chaining, audited-mutation rollback behavior, database URL restrictions, audit API pagination/authorization, and session API behavior. Solana payment-signature parsing now requires exactly 64 decoded bytes. The latest full GitHub Actions run on commit `2aae467188594049be09b5f2e53729e888521ee0` passed all steps. The browser audit panel is wired to the authenticated API, but a real-browser verification is still outstanding.
 
 A passing CI run is evidence that those automated checks passed at that commit. It is not evidence of successful live Supabase connectivity, browser-based sign-in, MFA enrollment, or production deployment.
 
