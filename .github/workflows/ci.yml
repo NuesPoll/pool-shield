@@ -36,11 +36,14 @@ jobs:
           node --check api/scan.js
           node --check api/openlp/pools.js
           node --check api/openlp/bin-window.js
+          node --check api/openlp/devnet-pool.js
+          node --check api/openlp/devnet-position-quote.js
           node --check lib/scan.js
           node --check lib/openlp/meteora.js
           node --check lib/openlp/analytics.js
           node --check lib/openlp/bin-snapshot.js
           node --check lib/openlp/dlmm-client.js
+          node --check lib/openlp/devnet-pool.js
           node --check lib/security/shared-rate-limit.js
           node --check lib/solana/rpc-client.js
           node --check lib/solana/rpc-fetch-adapter.js
