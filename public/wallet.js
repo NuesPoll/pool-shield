@@ -12,6 +12,7 @@
   let connectedKey = null;
   let busy = false;
   let lastFocused = null;
+  let walletStateListener = null;
 
   const isPidgin = () => document.getElementById("pcm")?.getAttribute("aria-pressed") === "true";
   const message = (en, pcm) => isPidgin() ? pcm : en;
@@ -53,11 +54,12 @@
     button.disabled = busy;
     window.poolShieldWallet = Object.freeze({
       getProvider: () => provider,
-      getPublicKey: () => connectedKey
+      getPublicKey: () => connectedKey,
+      onChange: (listener) => {
+        walletStateListener = typeof listener === "function" ? listener : null;
+      }
     });
-    window.dispatchEvent(new CustomEvent("pool-shield:wallet-state", {
-      detail: connectedKey && provider ? { publicKey: connectedKey } : null
-    }));
+    if (walletStateListener) walletStateListener(connectedKey ? { publicKey: connectedKey } : null);
   }
 
   function openPicker() {
