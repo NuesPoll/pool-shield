@@ -8,6 +8,12 @@ const { appendAdminAuditEvent } = require("../lib/admin/audit-store");
 
 function parseQuery(req) {
   const url = new URL(req.url || "/api/audit", "https://admin.pool-shield.invalid");
+  const allowed = new Set(["limit", "before"]);
+  for (const key of url.searchParams.keys()) {
+    if (!allowed.has(key) || url.searchParams.getAll(key).length !== 1) {
+      throw new TypeError("Invalid audit query.");
+    }
+  }
   const rawLimit = url.searchParams.get("limit");
   const limit = rawLimit === null ? 50 : Number(rawLimit);
   if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new TypeError("Invalid limit.");
