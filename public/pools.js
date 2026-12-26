@@ -2,6 +2,80 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const state = { page: 1, pageSize: 20, query: "", sortBy: "volume", loading: false, requestId: 0, binWindow: "" };
+  const WATCH_KEY = "pool-shield:personal-watchlist:v1";
+  const readWatchlist = () => {
+    try {
+      const value = JSON.parse(localStorage.getItem(WATCH_KEY) || "[]");
+      if (!Array.isArray(value)) return [];
+      return value.filter(item => item && typeof item.address === "string" && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(item.address))
+        .slice(0, 50);
+    } catch { return []; }
+  };
+  let watchlist = readWatchlist();
+  function saveWatchlist() {
+    try {
+      localStorage.setItem(WATCH_KEY, JSON.stringify(watchlist.slice(0, 50)));
+      return true;
+    } catch { return false; }
+  }
+  function renderWatchlist() {
+    const root = $("lp-watchlist-items");
+    if (!root) return;
+    root.replaceChildren();
+    $("lp-watchlist-count").textContent = watchlist.length + " SAVED";
+    if (!watchlist.length) {
+      root.append(el("p", "No saved pools yet. Save a pool to keep it close.", "muted"));
+      return;
+    }
+    for (const item of watchlist) {
+      const row = el("div", null, "lp-watch-item");
+      const info = el("div");
+      info.append(el("strong", item.name || "Meteora DLMM pool"));
+      info.append(el("small", short(item.address) + (item.symbol ? " · " + item.symbol : "")));
+      const remove = el("button", "Remove", "lp-watch-remove");
+      remove.type = "button";
+      remove.setAttribute("aria-label", "Remove " + (item.name || "pool") + " from watchlist");
+      remove.addEventListener("click", () => {
+        watchlist = watchlist.filter(saved => saved.address !== item.address);
+        if (!saveWatchlist()) {
+          $("status").textContent = "Browser storage is unavailable. The watchlist change may not persist.";
+        }
+        renderWatchlist();
+        updateWatchButtons();
+      });
+      row.append(info, remove);
+      root.append(row);
+    }
+  }
+  function isWatched(address) {
+    return watchlist.some(item => item.address === address);
+  }
+  function updateWatchButtons() {
+    document.querySelectorAll("[data-watch-address]").forEach(button => {
+      const saved = isWatched(button.dataset.watchAddress);
+      button.textContent = saved ? "Saved" : "Save pool";
+      button.setAttribute("aria-pressed", String(saved));
+    });
+  }
+  function toggleWatch(pool) {
+    const address = String(pool.address || "");
+    if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address)) return;
+    if (isWatched(address)) {
+      watchlist = watchlist.filter(item => item.address !== address);
+    } else {
+      if (watchlist.length >= 50) {
+        $("status").textContent = "Watchlist limit reached (50 pools). Remove one before saving another.";
+        return;
+      }
+      watchlist.push({ address, name: String(pool.name || "Meteora DLMM pool").slice(0, 100), symbol: String(pool.symbol || "").slice(0, 40) });
+    }
+    if (!saveWatchlist()) {
+      $("status").textContent = "Browser storage is unavailable. Your watchlist change could not be saved.";
+      watchlist = readWatchlist();
+    }
+    renderWatchlist();
+    updateWatchButtons();
+  }
   const fmt = (value) => {
     const n = Number(value);
     if (!Number.isFinite(n) || n < 0) return "—";
@@ -118,7 +192,15 @@
         link.target = "_blank"; link.rel = "noopener noreferrer"; foot.append(link);
       } else foot.append(el("span", "Explorer link unavailable"));
 
+      const watch = el("button", isWatched(String(address || "")) ? "Saved" : "Save pool");
+      watch.type = "button";
+      watch.className = "lp-watch-save";
+      watch.dataset.watchAddress = String(address || "");
+      watch.setAttribute("aria-pressed", String(isWatched(String(address || ""))));
+      watch.disabled = !address || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(address));
+      watch.addEventListener("click", () => toggleWatch({ address, name, symbol }));
       const actions = el("div", null, "bin-controls");
+      actions.append(watch);
       const inspect = el("button", "Inspect active bins");
       inspect.type = "button";
       inspect.disabled = !address || !state.binWindow;
@@ -224,6 +306,7 @@
   });
   $("prev").addEventListener("click", () => { if (!state.loading && state.page > 1) { state.page--; load(); } });
   $("next").addEventListener("click", () => { if (!state.loading && !$("next").disabled) { state.page++; load(); } });
+  renderWatchlist();
   let initialized = false;
   function init() {
     if (initialized) return;
