@@ -1,7 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
-const { authorizeAdmin } = require("../lib/admin/authorization");
+const { authorizeAdmin, PERMISSIONS, ROLE_PERMISSIONS } = require("../lib/admin/authorization");
 
 const principal = (patch = {}) => ({
   verified: true,
@@ -50,6 +50,23 @@ try {
   test("does not grant unknown permissions or trust wildcard roles", () => {
     assert.equal(authorizeAdmin(principal(), "*").reason, "unknown_permission");
     assert.equal(authorizeAdmin(principal({ roles: ["*"] }), "platform:read").reason, "unknown_role");
+  });
+
+  test("exhaustively enforces every registered role-permission pair", () => {
+    for (const [role, grants] of Object.entries(ROLE_PERMISSIONS)) {
+      for (const permission of PERMISSIONS) {
+        const expected = grants.includes(permission);
+        const withoutMfa = authorizeAdmin(principal({ roles: [role], mfaVerified: false }), permission);
+        if (!expected) {
+          assert.equal(withoutMfa.allowed, false, role + " must not receive " + permission);
+        } else if (["risk:manage", "users:support", "billing:manage", "protocols:manage", "access:manage"].includes(permission)) {
+          assert.equal(withoutMfa.reason, "mfa_required", role + " must satisfy MFA for " + permission);
+          assert.equal(authorizeAdmin(principal({ roles: [role], mfaVerified: true }), permission).allowed, true);
+        } else {
+          assert.equal(withoutMfa.allowed, true, role + " should receive " + permission);
+        }
+      }
+    }
   });
 
   process.stdout.write("\\n" + passed + " admin authorization tests passed.\\n");
