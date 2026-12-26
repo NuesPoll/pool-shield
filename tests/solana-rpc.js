@@ -68,6 +68,26 @@ async function test(name, fn) {
       assert.deepEqual(calls, ["https://helius.example/", "https://alchemy.example/"]);
     });
 
+    await test("rejects a provider response with the wrong JSON-RPC version and uses fallback", async () => {
+      const calls = [];
+      const client = createRpcClient({
+        primaryUrl: "https://helius.example",
+        fallbackUrl: "https://alchemy.example",
+        fetchImpl: async (url, options) => {
+          calls.push(url);
+          const id = JSON.parse(options.body).id;
+          if (url.includes("helius")) {
+            return { ok: true, status: 200, json: async () => ({ jsonrpc: "1.0", id, result: 7 }) };
+          }
+          return ok(id, 8);
+        }
+      });
+      const result = await client.call("getSlot", []);
+      assert.equal(result.provider, "alchemy");
+      assert.equal(result.result, 8);
+      assert.equal(calls.length, 2);
+    });
+
     await test("does not fail over on application-level invalid-parameter errors", async () => {
       let calls = 0;
       const client = createRpcClient({
