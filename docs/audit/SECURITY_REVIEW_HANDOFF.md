@@ -38,7 +38,7 @@ The latest recorded GitHub Actions run for the PR head completed successfully:
 - Server and security syntax checks
 - Browser JavaScript syntax checks
 
-The repository includes tests for OIDC verification, route authorization, audit-store chaining, audited-mutation rollback behavior, database URL restrictions, and session API behavior.
+The repository includes tests for OIDC verification, route authorization, audit-store chaining, audited-mutation rollback behavior, database URL restrictions, audit API pagination/authorization, and session API behavior. The browser audit panel is wired to the authenticated API, but a real-browser verification is still outstanding.
 
 A passing CI run is evidence that those automated checks passed at that commit. It is not evidence of successful live Supabase connectivity, browser-based sign-in, MFA enrollment, or production deployment.
 
