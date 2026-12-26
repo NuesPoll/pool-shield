@@ -56,6 +56,8 @@ async function waitForServer(url, child) {
 
     const binWindow = await fetch(base + "/api/openlp/bin-window?address=bad&leftBins=1&rightBins=1");
     assert.equal(binWindow.status, 400, "DLMM bin-window route must be dispatched to its validating API handler.");
+    const devnetQuote = await fetch(base + "/api/openlp/devnet-position-quote?address=bad&minBinId=1&maxBinId=2&strategy=Spot");
+    assert.equal(devnetQuote.status, 400, "Devnet position quote route must reach its validating API handler.");
     const admin = await fetch(base + "/admin/");
     assert.equal(admin.status, 404, "The public application must not serve the private admin application.");
 
