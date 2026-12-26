@@ -9,7 +9,7 @@ const apiModule = require("../api/openlp/devnet-pool");
     tokenX: { mint: { address: "TokenXMint", data: { decimals: 6 } } },
     tokenY: { mint: { address: "TokenYMint", data: { decimals: 9 } } },
     lbPair: { binStep: 25 },
-    quoteCreatePosition: async () => ({ positionCount: 1, positionCost: 0.04189984, positionReallocCost: 0, bitmapExtensionCost: 0, binArraysCount: 1, binArrayCost: 0.05214112, transactionCount: 1 }),
+    quoteCreatePosition: async () => ({ positionCount: 1, positionCost: 41899840, positionReallocCost: 0.0025, bitmapExtensionCost: 0, binArraysCount: 1, binArrayCost: 52141120, transactionCount: 1 }),
     getActiveBin: async () => { activeBinCalls++; return { binId: 123, price: 1.2345 }; }
   };
   const sdk = { default: { create: async (...args) => { createArgs = args; return fakePool; } }, StrategyType: { Spot: "spot", Curve: "curve", BidAsk: "bidask" } };
@@ -30,7 +30,7 @@ const apiModule = require("../api/openlp/devnet-pool");
   const positionQuote = await quoteDevnetPosition({ poolAddress, minBinId: 120, maxBinId: 126, strategy: "Spot", cluster: "devnet", sdk, web3, env: {} });
   assert.equal(positionQuote.readOnly, true);
   assert.equal(positionQuote.transactionCreated, false);
-  assert.equal(positionQuote.estimatedRentSol, 0.09404096);
+  assert.equal(positionQuote.estimatedRentSol, 0.09654096);\n  assert.deepEqual(positionQuote.costBreakdownSol, { positionCreation: 0.04189984, positionReallocation: 0.0025, bitmapExtension: 0, binArrays: 0.05214112 });
   await assert.rejects(quoteDevnetPosition({ poolAddress, minBinId: 0, maxBinId: 999, strategy: "Spot", cluster: "devnet", sdk, web3, env: {} }), /no wider than 350 bins/);
   await assert.rejects(fetchDevnetPoolSnapshot({ poolAddress, cluster: "mainnet-beta", sdk, web3, env: {} }), /restricted to Solana Devnet/);
   const wrongNetwork = { Connection: class { async getGenesisHash() { return "wrong-genesis"; } }, PublicKey: web3.PublicKey };
