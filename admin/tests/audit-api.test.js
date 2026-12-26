@@ -31,7 +31,8 @@ test("audit query accepts bounded pagination only", () => {
   assert.deepEqual(parseQuery({ url: "/api/audit?limit=25&before=100" }), { limit: 25, before: "100" });
   assert.deepEqual(parseQuery({ url: "/api/audit" }), { limit: 50, before: null });
   for (const url of ["/api/audit?limit=0", "/api/audit?limit=101", "/api/audit?limit=1.5",
-    "/api/audit?before=-1", "/api/audit?before=99999999999999999999"]) {
+    "/api/audit?before=-1", "/api/audit?before=99999999999999999999",
+    "/api/audit?limit=10&limit=20", "/api/audit?unknown=1"]) {
     assert.throws(() => parseQuery({ url }));
   }
 });
