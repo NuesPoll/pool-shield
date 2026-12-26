@@ -604,6 +604,13 @@ body{background:var(--tile);color:var(--deep)}
   #devnet-pool-result,#devnet-position-result,#devnet-simulation-result{padding:12px}
 }
 
+
+.lp-heading-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;flex:none}
+.lp-share-action{min-height:36px;padding:7px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--aqua);font-size:.75rem;font-weight:800}
+.lp-share-action:hover{border-color:var(--aqua);background:var(--surface-soft)}
+#share-status{max-width:180px;color:var(--muted);font-size:.68rem}
+@media(max-width:760px){.lp-heading-actions{justify-content:flex-start;margin-top:10px}.lp-heading-actions #share-status{max-width:100%}}
+
 </style>
 </head>
 <body class="workspace">
@@ -630,7 +637,7 @@ body{background:var(--tile);color:var(--deep)}
 
 <div class="lp-heading">
     <div><div class="lp-eyebrow">SOLANA · METEORA DLMM</div><h1 id="lp-title">Explore liquidity pools</h1><p>Discover Solana pools, compare live market activity and inspect on-chain bins. No wallet connection is needed to explore.</p></div>
-    <span class="lp-mode">READ-ONLY DATA</span>
+    <div class="lp-heading-actions"><button type="button" id="share-pool-shield" class="lp-share-action">Invite a friend</button><span class="lp-mode">READ-ONLY DATA</span><span id="share-status" role="status" aria-live="polite"></span></div>
   </div>
   <form class="lp-filters" id="filters">
     <div class="lp-field lp-search"><label for="query">Search pool or token</label><input id="query" maxlength="120" placeholder="Pool address or token name"></div>
