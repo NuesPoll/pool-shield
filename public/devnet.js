@@ -31,6 +31,7 @@
     const wallet = window.poolShieldWallet;
     const provider = wallet && wallet.getProvider();
     const publicKey = wallet && wallet.getPublicKey();
+    const verificationGeneration = walletVerificationGeneration;
     if (!provider || !publicKey) {
       status.textContent = "Connect Phantom or Solflare first. WalletConnect is not enabled yet.";
       metrics.hidden = true;
