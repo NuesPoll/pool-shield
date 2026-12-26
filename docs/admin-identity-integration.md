@@ -6,7 +6,7 @@ The admin deployment remains protected by Vercel Deployment Protection. That pro
 
 Admin API handlers must also verify a signed Supabase Auth access token and enforce a permission on every request. The reusable implementation is:
 
-- `lib/admin/oidc.js`: RS256/ES256 JWT verification against an HTTPS JWKS endpoint on the exact configured issuer origin, strict `typ: JWT`, duplicate JWKS key-ID rejection, RSA keys of at least 2048 bits, P-256-only ES256, exact issuer/audience validation, mandatory issued-at and expiry checks, 15-minute maximum token age, subject validation, bounded JWKS caching and key-rotation refresh.
+- `lib/admin/oidc.js`: RS256/ES256 JWT verification against an HTTPS JWKS endpoint on the exact configured issuer origin, strict `typ: JWT`, duplicate JWKS key-ID rejection, RSA keys of at least 2048 bits, P-256-only ES256, exact issuer/audience validation, mandatory issued-at and expiry checks, 15-minute maximum token age, one-hour maximum token lifetime, subject validation, bounded JWKS caching and key-rotation refresh.
 - `lib/admin/route-guard.js`: bearer-token authentication followed by deny-by-default RBAC and MFA policy in `lib/admin/authorization.js`.
 - `tests/admin-oidc.js`: cryptographic verification, expiry, audience, signature, role, bearer-token, MFA, cross-origin JWKS rejection and duplicate key-ID regression checks.
 
@@ -37,7 +37,7 @@ Before relying on this configuration, verify that the project's Auth signing key
 Complete these settings in the Supabase dashboard for Camel Fence:
 
 1. Disable public sign-ups. Admin accounts must be provisioned by an authorized project administrator.
-2. Set the access-token lifetime to 900 seconds or less so token lifetime and verifier policy agree.
+2. Keep the Supabase access-token lifetime at or below 3,600 seconds. The verifier separately enforces a 900-second maximum token age, so the browser must refresh an older access token before retrying an authenticated request.
 3. Enable and require MFA for all administrative accounts. Sensitive permissions require `aal2`.
 4. Provision only named administrators. Set server-managed `app_metadata` values such as:
    - `roles: ["super_admin"]` for the platform administrator (use only the minimum required role).
@@ -51,7 +51,7 @@ Do not grant administrative roles to an account until its owner and recovery pro
 
 Configure the values above in the **admin Vercel project only**. Also configure a server-side database connection for the audit store using a dedicated least-privilege database role. Do not expose a database URL, secret key, service-role key, or signing secret to browser code or public environment variables.
 
-The audit store is already deployed in Camel Fence. The admin application database connection is not yet wired; no privileged mutation endpoint is enabled.
+The audit store is already deployed in Camel Fence. The admin application database connection is not yet wired; no privileged mutation endpoint is enabled. The browser password/TOTP flow is implemented, but live sign-in and MFA verification remain outstanding.
 
 Construct the verifier once in the admin server runtime:
 
