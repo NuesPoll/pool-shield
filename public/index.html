@@ -627,8 +627,29 @@ body{background:var(--tile);color:var(--deep)}
   </section>
 </div>
 <section id="lp-panel" class="lp-explorer" hidden aria-labelledby="lp-title">
+
+<div class="lp-heading">
+    <div><div class="lp-eyebrow">SOLANA · METEORA DLMM</div><h1 id="lp-title">Explore liquidity pools</h1><p>Discover Solana pools, compare live market activity and inspect on-chain bins. No wallet connection is needed to explore.</p></div>
+    <span class="lp-mode">READ-ONLY DATA</span>
+  </div>
+  <form class="lp-filters" id="filters">
+    <div class="lp-field lp-search"><label for="query">Search pool or token</label><input id="query" maxlength="120" placeholder="Pool address or token name"></div>
+    <div class="lp-field"><label for="sort">Sort by</label><select id="sort"><option value="volume">24h volume</option><option value="liquidity">Liquidity</option><option value="fees">Fees</option></select></div>
+    <div class="lp-field"><label for="pageSize">Results</label><select id="pageSize"><option>10</option><option selected>20</option><option>50</option></select></div>
+    <div class="lp-field"><label for="binWindow">Bins each side</label><select id="binWindow"><option value="">Choose window</option><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="50">50</option></select></div>
+    <button id="search" type="submit">Explore pools</button>
+  </form>
+  <div class="lp-metrics" aria-label="Pool explorer overview">
+    <article><small>Pools returned</small><strong id="count">—</strong></article>
+    <article><small>Data source</small><strong>Meteora API</strong></article>
+    <article><small>Mode</small><strong>Read-only</strong></article>
+  </div>
+  <div class="lp-results-heading"><h2>Pool discovery</h2><span id="status" role="status" aria-live="polite">Waiting for data</span></div>
+  <section id="results" class="lp-results" aria-live="polite"><div class="lp-notice">Loading public pool data…</div></section>
+  <div class="lp-pagination"><button id="prev" type="button" disabled>Previous</button><span id="pageLabel">Page 1</span><button id="next" type="button" disabled>Next</button></div>
+  <p class="lp-disclaimer">Pool data may be delayed, incomplete or unavailable. Liquidity and volume can change rapidly. This explorer does not calculate net LP returns, verify token safety or execute transactions. Always verify pool state on-chain before relying on it.</p>
   <section class="hcard" id="devnet-workspace" aria-labelledby="devnet-heading">
-  <div class="lp-heading"><div><div class="lp-eyebrow">TEST NETWORK · NO REAL FUNDS</div><h2 id="devnet-heading">Devnet LP workspace</h2><p>Connect optionally to verify Devnet. Explore pools and model a position without committing real funds.</p></div><span class="lp-mode">DEVNET ONLY</span></div>
+  <div class="lp-heading"><div><div class="lp-eyebrow">TEST NETWORK · NO REAL FUNDS</div><h2 id="devnet-heading">LP testing workspace</h2><p>Connect optionally to verify Devnet. Explore pools and model a position without committing real funds.</p></div><span class="lp-mode">DEVNET ONLY</span></div>
   <div class="wallet-controls"><button type="button" class="btn" id="devnet-check">Verify Devnet connection</button><span id="devnet-status" class="muted" role="status" aria-live="polite">Connect Phantom or Solflare first. This check does not sign or send a transaction.</span></div>
   <div class="lp-pool-loader">
     <div class="lp-section-heading"><div><span class="lp-step">STEP 1</span><h3>Choose your pool</h3><p>Paste the Meteora DLMM pool address you want to inspect.</p></div></div>
@@ -668,26 +689,6 @@ body{background:var(--tile);color:var(--deep)}
   <div class="lp-metrics" id="devnet-metrics" hidden><article><small>Network</small><strong>Solana Devnet</strong></article><article><small>Wallet balance</small><strong id="devnet-balance">—</strong></article><article><small>Wallet</small><strong id="devnet-wallet">—</strong></article></div>
   <p class="lp-disclaimer">This is a connection check only. No deposits, withdrawals or transaction signing are enabled yet. Switch the selected wallet to Devnet before any future test transaction.</p>
 </section>
-<div class="lp-heading">
-    <div><div class="lp-eyebrow">SOLANA · METEORA DLMM</div><h1 id="lp-title">Liquidity pools</h1><p>Find pools, understand their activity and inspect on-chain bins before planning a liquidity position.</p></div>
-    <span class="lp-mode">READ-ONLY DATA</span>
-  </div>
-  <form class="lp-filters" id="filters">
-    <div class="lp-field lp-search"><label for="query">Search pool or token</label><input id="query" maxlength="120" placeholder="Pool address or token name"></div>
-    <div class="lp-field"><label for="sort">Sort by</label><select id="sort"><option value="volume">24h volume</option><option value="liquidity">Liquidity</option><option value="fees">Fees</option></select></div>
-    <div class="lp-field"><label for="pageSize">Results</label><select id="pageSize"><option>10</option><option selected>20</option><option>50</option></select></div>
-    <div class="lp-field"><label for="binWindow">Bins each side</label><select id="binWindow"><option value="">Choose window</option><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="50">50</option></select></div>
-    <button id="search" type="submit">Explore pools</button>
-  </form>
-  <div class="lp-metrics" aria-label="Pool explorer overview">
-    <article><small>Pools returned</small><strong id="count">—</strong></article>
-    <article><small>Data source</small><strong>Meteora API</strong></article>
-    <article><small>Mode</small><strong>Read-only</strong></article>
-  </div>
-  <div class="lp-results-heading"><h2>Pool discovery</h2><span id="status" role="status" aria-live="polite">Waiting for data</span></div>
-  <section id="results" class="lp-results" aria-live="polite"><div class="lp-notice">Loading public pool data…</div></section>
-  <div class="lp-pagination"><button id="prev" type="button" disabled>Previous</button><span id="pageLabel">Page 1</span><button id="next" type="button" disabled>Next</button></div>
-  <p class="lp-disclaimer">Pool data may be delayed, incomplete or unavailable. Liquidity and volume can change rapidly. This explorer does not calculate net LP returns, verify token safety or execute transactions. Always verify pool state on-chain before relying on it.</p>
 </section>
 <section id="scanner-panel" aria-label="Scanner"><div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><h1>Pool Shield</h1></div>
 <p class="tagline" id="tagline"></p><p class="lead" id="lead"></p>
