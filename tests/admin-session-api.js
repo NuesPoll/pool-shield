@@ -29,7 +29,7 @@ function request(method = "GET", token = null) {
     if (token !== "valid-access-token") throw new Error("invalid token details");
     return principal;
   } };
-  const handler = createSessionHandler({ verifier });
+  const handler = createSessionHandler({ verifier, checkSharedRateLimit: async () => false });
 
   res = response();
   await handler(request("POST", "valid-access-token"), res);
@@ -58,7 +58,8 @@ function request(method = "GET", token = null) {
   assert.equal(res.headers["Cache-Control"], "no-store");
 
   const denied = createSessionHandler({
-    verifier: { verify: async () => ({ ...principal, roles: ["unknown_role"] }) }
+    verifier: { verify: async () => ({ ...principal, roles: ["unknown_role"] }) },
+    checkSharedRateLimit: async () => false
   });
   res = response();
   await denied(request("GET", "valid-access-token"), res);
