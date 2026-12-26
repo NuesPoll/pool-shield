@@ -449,7 +449,13 @@ footer a{font-weight:650}
   </section>
 </div>
 <section id="lp-panel" class="lp-explorer" hidden aria-labelledby="lp-title">
-  <div class="lp-heading">
+  <section class="hcard" id="devnet-workspace" aria-labelledby="devnet-heading">
+  <div class="lp-heading"><div><div class="lp-eyebrow">TEST NETWORK · NO REAL FUNDS</div><h2 id="devnet-heading">Devnet LP workspace</h2><p>Connect a wallet, verify the Solana Devnet RPC and check the wallet address before transaction-building is enabled.</p></div><span class="lp-mode">DEVNET ONLY</span></div>
+  <div class="wallet-controls"><button type="button" class="btn" id="devnet-check">Verify Devnet connection</button><span id="devnet-status" class="muted" role="status" aria-live="polite">Connect Phantom or Solflare first. This check does not sign or send a transaction.</span></div>
+  <div class="lp-metrics" id="devnet-metrics" hidden><article><small>Network</small><strong>Solana Devnet</strong></article><article><small>Wallet balance</small><strong id="devnet-balance">—</strong></article><article><small>Wallet</small><strong id="devnet-wallet">—</strong></article></div>
+  <p class="lp-disclaimer">This is a connection check only. No deposits, withdrawals or transaction signing are enabled yet. Switch the selected wallet to Devnet before any future test transaction.</p>
+</section>
+<div class="lp-heading">
     <div><div class="lp-eyebrow">SOLANA · METEORA DLMM</div><h1 id="lp-title">Liquidity pools</h1><p>Explore pool liquidity, trading activity and active-bin observations before researching a liquidity strategy.</p></div>
     <span class="lp-mode">READ-ONLY DATA</span>
   </div>
@@ -516,6 +522,7 @@ footer a{font-weight:650}
 <script defer src="/pools.js"></script>
 <script defer src="/workspace.js"></script>
 <script defer src="/wallet.js"></script>
+<script defer src="/devnet.js"></script>
 <script type="module" src="/ai.js"></script>
 </body>
 </html>
