@@ -257,6 +257,9 @@
     refreshToken = null;
     pendingFactorId = null;
     pendingChallengeId = null;
+    delete window.poolShieldAdminApi;
+    qr.removeAttribute("src");
+    secret.textContent = "";
     app.hidden = true;
     gate.hidden = false;
     document.getElementById("auth-complete").hidden = true;
