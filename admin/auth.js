@@ -124,10 +124,16 @@
     document.getElementById("admin-identity").textContent = session.subject;
     document.getElementById("admin-role").textContent = session.roles.join(", ");
     window.poolShieldAdminApi = async (path, options = {}) => {
-      if (path !== "/api/audit" || (options.method && options.method !== "GET") || !accessToken) {
+      if (typeof path !== "string" || (options.method && options.method !== "GET") || !accessToken) {
         throw new Error("This admin API operation is not permitted.");
       }
-      return fetch(path, {
+      const target = new URL(path, window.location.origin);
+      if (target.origin !== window.location.origin || target.pathname !== "/api/audit" || target.hash ||
+          [...target.searchParams.keys()].some(key => !["limit", "before"].includes(key)) ||
+          ["limit", "before"].some(key => target.searchParams.getAll(key).length > 1)) {
+        throw new Error("This admin API operation is not permitted.");
+      }
+      return fetch(target.pathname + target.search, {
         method: "GET",
         headers: { Authorization: "Bearer " + accessToken, Accept: "application/json" },
         cache: "no-store",
