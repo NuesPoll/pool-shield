@@ -81,10 +81,15 @@ function token(claimOverrides = {}, key = pair.privateKey) {
   assert.equal(allowed.body, null);
 
   const noMfaToken = token({ acr: "urn:pool-shield:single-factor" });
-  const mfaDenied = makeResponse();
-  await guard({ headers: { authorization: "Bearer " + noMfaToken } }, mfaDenied, "billing:manage");
-  assert.equal(mfaDenied.statusCode, 403);
-  assert.equal(mfaDenied.body.code, "mfa_required");
+  for (const permission of ["billing:manage", "audit:read", "platform:read"]) {
+    const mfaDenied = makeResponse();
+    await guard({ headers: { authorization: "Bearer " + noMfaToken } }, mfaDenied, permission);
+    assert.equal(mfaDenied.statusCode, 403);
+    assert.equal(mfaDenied.body.code, "mfa_required");
+  }
+  const mfaReadAllowed = makeResponse();
+  const mfaReader = await guard({ headers: { authorization: "Bearer " + token() } }, mfaReadAllowed, "audit:read");
+  assert.equal(mfaReader.subject, "admin-user-1");
 
   assert.throws(() => createOidcVerifier({
     issuer: "https://identity.example/",
