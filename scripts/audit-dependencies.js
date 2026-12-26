@@ -2,8 +2,11 @@
 
 const { spawnSync } = require("node:child_process");
 
-const allowedAdvisories = new Map([
-  ["bigint-buffer", "https://github.com/advisories/GHSA-3gc7-fjrx-p6mg"]
+const allowedDependencyChain = new Map([
+  ["bigint-buffer", ["https://github.com/advisories/GHSA-3gc7-fjrx-p6mg"]],
+  ["@solana/buffer-layout-utils", ["bigint-buffer"]],
+  ["@solana/spl-token", ["@solana/buffer-layout-utils"]],
+  ["@meteora-ag/dlmm", ["@solana/spl-token"]]
 ]);
 
 const prefix = process.argv[2];
@@ -30,14 +33,15 @@ const unexpected = [];
 const accepted = [];
 
 for (const vulnerability of vulnerabilities) {
-  const allowedUrl = allowedAdvisories.get(vulnerability.name);
+  const allowedVia = allowedDependencyChain.get(vulnerability.name);
   const via = Array.isArray(vulnerability.via) ? vulnerability.via : [];
-  const advisoryUrls = via.filter(item => item && typeof item === "object").map(item => item.url);
+  const viaIdentifiers = via.map(item =>
+    typeof item === "string" ? item : item && typeof item.url === "string" ? item.url : null
+  );
   const isExactDocumentedException = Boolean(
-    allowedUrl &&
-    via.length > 0 &&
-    advisoryUrls.length === via.length &&
-    advisoryUrls.every(url => url === allowedUrl)
+    allowedVia &&
+    viaIdentifiers.length > 0 &&
+    viaIdentifiers.every(identifier => allowedVia.includes(identifier))
   );
 
   if (isExactDocumentedException) {
