@@ -280,7 +280,11 @@
             data.poolAddress !== simulationRequest.poolAddress || data.userAddress !== userAddress ||
             data.minBinId !== simulationRequest.minBinId || data.maxBinId !== simulationRequest.maxBinId ||
             data.strategy !== simulationRequest.strategy ||
-            typeof data.transactionBase64 !== "string" || data.transactionBase64.length > 1500000) {
+            typeof data.blockhash !== "string" || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(data.blockhash) ||
+            !Number.isSafeInteger(data.lastValidBlockHeight) || data.lastValidBlockHeight < 0 ||
+            typeof data.transactionBase64 !== "string" || data.transactionBase64.length === 0 ||
+            data.transactionBase64.length > 1644 ||
+            !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(data.transactionBase64)) {
           throw new Error("The simulation response did not pass the Devnet safety checks.");
         }
         pendingPositionSimulation = data;
