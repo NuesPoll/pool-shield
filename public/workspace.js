@@ -54,5 +54,5 @@ new MutationObserver(empty).observe(recent,{childList:true});
 recent.addEventListener("click",e=>{if(e.target.closest(".chip"))show("scanner")});
 document.addEventListener("pool-shield:language",translate);
 translate();empty();
-show(window.matchMedia("(max-width: 760px)").matches ? "lp" : "scanner");
+show("lp");
 })();
