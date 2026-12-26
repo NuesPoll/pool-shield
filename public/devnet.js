@@ -85,6 +85,17 @@
   const poolMints = document.getElementById("devnet-pool-mints");
   const poolActive = document.getElementById("devnet-pool-active");
 
+  if (poolInput) {
+    poolInput.addEventListener("input", () => {
+      verifiedPoolAddress = null;
+      pendingPositionSimulation = null;
+      if (positionForm) positionForm.hidden = true;
+      if (poolResult) poolResult.hidden = true;
+      if (quoteResult) quoteResult.hidden = true;
+      if (simulationResult) simulationResult.hidden = true;
+    });
+  }
+
   if (poolInput && poolButton && poolResult && poolTitle && poolMeta && poolMints && poolActive) {
     poolButton.addEventListener("click", async () => {
       const address = poolInput.value.trim();
@@ -206,7 +217,10 @@
         }
         pendingPositionSimulation = data;
         const fee = data.feeLamports === null ? "Fee estimate unavailable" : (data.feeLamports / 1000000000).toFixed(6) + " SOL estimated network fee";
-        simulationSummary.textContent = "Position: " + data.positionAddress + " · " + fee + " · " +
+        simulationSummary.textContent = "Pool: " + verifiedPoolAddress + " · " + data.strategy +
+          " · bins " + data.minBinId + "–" + data.maxBinId +
+          " · Token X " + amountXInput.value.trim() + " / Token Y " + amountYInput.value.trim() +
+          " · position " + data.positionAddress + " · " + fee + " · " +
           (data.computeUnitsConsumed === null ? "Compute usage unavailable" : data.computeUnitsConsumed + " compute units") +
           ". Review in wallet is the next stage.";
         simulationResult.hidden = false;
