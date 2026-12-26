@@ -76,7 +76,7 @@ A successful simulation is not evidence that a real deposit will succeed. The qu
 3. A real Devnet pool plus funded Devnet wallet test has not been completed.
 4. AI explanation availability and reCAPTCHA/App Check domain configuration were previously reported as unresolved; verify current state separately.
 5. Admin OIDC/JWKS signing configuration, live browser sign-in/MFA, `ADMIN_DATABASE_URL` Preview connectivity, and the shared Upstash/KV rate-limit environment variables still require live verification.
-6. Supabase leaked-password protection was previously identified as disabled; verify and enable before production authentication use.
+6. Supabase leaked-password protection remains disabled (current Supabase security warning); enable it before production authentication use. The live audit-table check on 2026-12-26 reconfirmed forced RLS, restricted writer privileges (SELECT/INSERT only), no `anon`/`authenticated` SELECT access, and two audit-table triggers.
 7. RPC health/cooldown state is process-local; it is not a distributed circuit breaker.
 8. Pool/holder/liquidity-lock observations have coverage limitations and must not be presented as complete or independently verified unless proven.
 
