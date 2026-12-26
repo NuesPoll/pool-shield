@@ -51,7 +51,7 @@ async function test(name, fn) {
     let called = false;
     await assert.rejects(() => getPool("not-a-solana-address", {
       fetchImpl: async () => { called = true; }
-    }), /valid Solana pool address/);
+    }), /valid 32-byte Solana pool address/);
     assert.equal(called, false);
     assert.equal(validateAddress(ADDRESS), ADDRESS);
     assert.throws(() => validateAddress("2".repeat(32)), /32-byte Solana pool address/);
