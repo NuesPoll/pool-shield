@@ -19,7 +19,7 @@ Billing code contains invoice/payment verification and ledger primitives. These 
 
 ### Admin control plane
 
-The admin application is isolated in the `admin/` project root and uses a separate Vercel project. It has a browser sign-in flow against the pinned Supabase Auth project, TOTP enrollment/verification, and a server-side OIDC/JWKS verifier for protected API requests.
+The admin application is isolated in the `admin/` project root and uses a separate Vercel project. It includes a browser password sign-in flow against the pinned Supabase Auth project, TOTP enrollment/verification, and a server-side OIDC/JWKS verifier for protected API requests. Live browser sign-in, verified MFA and trusted role provisioning remain outstanding.
 
 Authorization is deny-by-default and role/permission based. Sensitive permissions require an MFA assurance claim. The admin UI is read-only in its current implementation; visible unavailable metrics are intentional and must not be represented as live telemetry.
 
@@ -31,14 +31,14 @@ The hash chain is tamper-evident, not tamper-proof against a database owner or s
 
 ## Verification already recorded
 
-The latest code-bearing PR commit (`257fb8d`) completed its GitHub Actions run successfully:
+The JWT lifetime and admin route-inventory hardening passed GitHub Actions. The latest completed full CI run before the subsequent billing-signature change passed:
 
 - Unit and API tests
 - Admin API tests
 - Server and security syntax checks
 - Browser JavaScript syntax checks
 
-The repository includes tests for OIDC verification, route authorization, audit-store chaining, audited-mutation rollback behavior, database URL restrictions, audit API pagination/authorization, and session API behavior. The browser audit panel is wired to the authenticated API, but a real-browser verification is still outstanding.
+The repository includes tests for OIDC verification (including separate maximum token age and lifetime), exhaustive role/permission combinations, admin route authorization and permission inventory, mirrored security-module consistency, audit-store chaining, audited-mutation rollback behavior, database URL restrictions, audit API pagination/authorization, and session API behavior. Solana payment-signature parsing is additionally being hardened to require exactly 64 decoded bytes; the latest CI run is pending. The browser audit panel is wired to the authenticated API, but a real-browser verification is still outstanding.
 
 A passing CI run is evidence that those automated checks passed at that commit. It is not evidence of successful live Supabase connectivity, browser-based sign-in, MFA enrollment, or production deployment.
 
@@ -49,7 +49,7 @@ A passing CI run is evidence that those automated checks passed at that commit. 
 3. **Audit database connectivity:** configure the restricted `ADMIN_DATABASE_URL` only in the Admin Preview environment, then run `npm run test:db` from `admin/`. Confirm the actual database role and SELECT/INSERT-only privileges.
 4. **Audit chain operations:** verify append, read, pagination, and chain integrity against the live database. Confirm failure behavior and alerting.
 5. **UI/data integration:** the current control room is a navigation and presentation shell. Its indicators are placeholders; live pool, risk, billing, infrastructure, and audit panels are not yet a fully integrated operational dashboard.
-6. **Supabase Auth hardening:** review the Supabase Auth security-advisor findings, including leaked-password protection, and record the disposition of each finding.
+6. **Supabase Auth hardening:** enable leaked-password protection and record the disposition of each finding. The current Supabase security advisor reports this as a warning.
 7. **Operational controls:** review secret rotation, backup/restore, incident response, rate-limit behavior, monitoring, and recovery procedures.
 8. **Dependency reproducibility:** root and admin package lockfiles are currently absent; generate and commit both, then move CI to deterministic `npm ci` installs before release.\n9. **Production release:** review and approve PR #15 separately. No merge or production deployment is implied by this document.
 
