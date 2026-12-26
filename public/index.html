@@ -471,6 +471,59 @@ footer a{font-weight:650}
 }
 @media(max-width:380px){.lp-position-grid{grid-template-columns:1fr}.lp-span-two{grid-column:auto}}
 
+
+/* Second polish pass: pool discovery hierarchy, wallet status and result states. */
+.top{display:flex;align-items:center;flex-wrap:wrap}
+.top .wallet-controls{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex:1 1 320px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:var(--surface)}
+.top .wallet-controls #wallet-connect{flex:none;min-height:38px;padding:8px 13px;font-size:.78rem;font-weight:750}
+#wallet-status{min-width:0;font-size:.75rem;line-height:1.45;overflow-wrap:anywhere}
+.lp-results .lp-pool-card{display:flex;flex-direction:column;gap:0;padding:17px}
+.lp-pool-identity{min-width:0}
+.lp-results .pool-head{align-items:center;padding-bottom:13px;border-bottom:1px solid var(--line)}
+.lp-results .pair{font-size:1rem;line-height:1.35;letter-spacing:-.015em}
+.lp-results .address{margin-top:6px;font-size:.7rem;letter-spacing:.01em}
+.lp-results .lp-coverage{padding:6px 9px;border:1px solid var(--line);font-size:.67rem;white-space:nowrap}
+.lp-results .lp-pool-stats{gap:8px;margin:13px 0}
+.lp-results .lp-pool-stats .lp-metric{padding:11px 9px;border:1px solid var(--line);border-radius:9px}
+.lp-results .lp-pool-stats .lp-metric small{font-size:.65rem;font-weight:650}
+.lp-results .lp-pool-stats .lp-metric b{display:block;margin-top:4px;font-size:.9rem;line-height:1.25;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lp-results .lp-risk-context{padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft)}
+.lp-results .lp-context-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lp-results .lp-context-heading strong{font-size:.77rem}
+.lp-results .lp-context-heading span{padding:4px 7px;border-radius:999px;background:var(--tile);font-size:.64rem;font-weight:750}
+.lp-results .lp-risk-context p{margin:7px 0 0;font-size:.72rem;line-height:1.5}
+.lp-results .pool-foot{margin-top:13px;padding-top:11px;font-size:.68rem;line-height:1.45}
+.lp-results .bin-controls{margin-top:12px}
+.lp-results .bin-controls button{width:100%;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface-soft);font-size:.75rem;font-weight:750;transition:background .15s ease,border-color .15s ease}
+.lp-results .bin-controls button:hover:not(:disabled){border-color:var(--aqua);background:var(--tile)}
+.lp-results .bin-controls button:disabled{opacity:.5;cursor:not-allowed}
+.lp-results .bin-result{margin-top:10px;padding:12px;border-radius:10px}
+.lp-notice{min-height:110px;display:flex;align-items:center;justify-content:center;line-height:1.55}
+.lp-notice.error{border-color:color-mix(in srgb,var(--bad) 35%,var(--line));background:color-mix(in srgb,var(--bad) 5%,var(--surface))}
+.lp-pagination{gap:12px;margin:20px 0 14px}
+.lp-pagination button{min-width:92px;min-height:40px;border:1px solid var(--line);border-radius:9px}
+.lp-pagination span{min-width:70px;text-align:center;font-variant-numeric:tabular-nums}
+#devnet-status{display:block}
+@media(max-width:760px){
+ .top{align-items:stretch}
+ .top .wallet-controls{flex:1 1 100%;display:grid;grid-template-columns:auto minmax(0,1fr);justify-content:stretch;padding:10px}
+ .top .wallet-controls #wallet-connect{min-height:42px}
+ #wallet-status{font-size:.7rem}
+ .lp-results .lp-pool-card{padding:14px}
+ .lp-results .lp-pool-stats{gap:6px}
+ .lp-results .lp-pool-stats .lp-metric{padding:9px 7px}
+ .lp-results .lp-pool-stats .lp-metric b{font-size:.8rem}
+ .lp-results .lp-risk-context{padding:10px}
+ .lp-results .pool-foot{align-items:center}
+}
+@media(max-width:390px){
+ .top .wallet-controls{grid-template-columns:1fr}
+ .top .wallet-controls #wallet-connect{width:100%}
+ .lp-results .lp-coverage{font-size:.6rem;padding:5px 7px}
+ .lp-results .lp-pool-stats .lp-metric small{font-size:.59rem}
+ .lp-results .lp-pool-stats .lp-metric b{font-size:.72rem}
+}
+
 </style>
 </head>
 <body class="workspace">
