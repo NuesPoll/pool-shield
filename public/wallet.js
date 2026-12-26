@@ -51,6 +51,13 @@
       ? message("Connected · " + shorten(connectedKey) + " · read-only", "Connected · " + shorten(connectedKey) + " · read-only")
       : message("Optional · read-only connection", "Optional · read-only connection");
     button.disabled = busy;
+    window.poolShieldWallet = Object.freeze({
+      getProvider: () => provider,
+      getPublicKey: () => connectedKey
+    });
+    window.dispatchEvent(new CustomEvent("pool-shield:wallet-state", {
+      detail: connectedKey && provider ? { publicKey: connectedKey } : null
+    }));
   }
 
   function openPicker() {
