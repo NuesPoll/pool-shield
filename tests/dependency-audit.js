@@ -42,4 +42,4 @@ assert.equal(registryFailureWithCachedAdvisory.operationalFailure, true);
 const clean = evaluateAudit(0, { vulnerabilities: {} });
 assert.equal(clean.failed, false);
 
-process.stdout.write("Dependency audit policy tests passed.\\n");
+process.stdout.write("Dependency audit policy tests passed.\n");
