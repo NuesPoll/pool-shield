@@ -190,7 +190,9 @@
           throw new Error("Pool or position settings changed during the estimate. Request a fresh estimate.");
         }
         if (!response.ok) throw new Error(data && data.error ? data.error : "Position estimate failed.");
-        if (data.cluster !== "devnet" || data.readOnly !== true || data.transactionCreated !== false || !data.quote) {
+        if (data.cluster !== "devnet" || data.readOnly !== true || data.transactionCreated !== false ||
+            data.poolAddress !== quotePoolAddress || data.minBinId !== minBinId || data.maxBinId !== maxBinId ||
+            data.strategy !== quoteStrategy || !data.quote) {
           throw new Error("The position estimate did not pass Devnet safety checks.");
         }
         if (!Number.isFinite(Number(data.estimatedRentSol)) || !data.costBreakdownSol ||
@@ -276,6 +278,8 @@
         if (data.cluster !== "devnet" || data.simulationPassed !== true ||
             data.transactionSent !== false || data.walletMustApprove !== true ||
             data.poolAddress !== simulationRequest.poolAddress || data.userAddress !== userAddress ||
+            data.minBinId !== simulationRequest.minBinId || data.maxBinId !== simulationRequest.maxBinId ||
+            data.strategy !== simulationRequest.strategy ||
             typeof data.transactionBase64 !== "string" || data.transactionBase64.length > 1500000) {
           throw new Error("The simulation response did not pass the Devnet safety checks.");
         }
