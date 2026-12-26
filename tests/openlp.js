@@ -54,6 +54,7 @@ async function test(name, fn) {
     }), /valid Solana pool address/);
     assert.equal(called, false);
     assert.equal(validateAddress(ADDRESS), ADDRESS);
+    assert.throws(() => validateAddress("2".repeat(32)), /32-byte Solana pool address/);
   });
 
   await test("fails closed on non-OK and malformed API responses", async () => {
