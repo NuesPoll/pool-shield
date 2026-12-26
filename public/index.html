@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pool Shield: check this Solana token’s risks</title>
-<meta name="description" content="Free Solana token and liquidity pool risk checker in English and Pidgin. No sign-up.">
+<title>Pool Shield — Solana Pool Intelligence</title>
+<meta name="description" content="Explore Solana liquidity pools, inspect on-chain evidence and model LP positions with clear risk context.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Pool Shield: check this Solana token’s risks">
-<meta property="og:description" content="Free Solana token and liquidity pool risk checker in English and Pidgin. No sign-up.">
+<meta property="og:title" content="Pool Shield — Solana Pool Intelligence">
+<meta property="og:description" content="Explore Solana liquidity pools, inspect on-chain evidence and model LP positions with clear risk context.">
 <meta name="theme-color" content="#0A3D62">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:url" content="https://pool-shield-lautech.vercel.app/">
 <meta property="og:image" content="https://pool-shield-lautech.vercel.app/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Pool Shield: check this Solana token’s risks">
-<meta name="twitter:description" content="Free Solana token and liquidity pool risk checker in English and Pidgin. No sign-up.">
+<meta name="twitter:title" content="Pool Shield — Solana Pool Intelligence">
+<meta name="twitter:description" content="Explore Solana liquidity pools, inspect on-chain evidence and model LP positions with clear risk context.">
 <meta name="twitter:image" content="https://pool-shield-lautech.vercel.app/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
@@ -524,6 +524,86 @@ footer a{font-weight:650}
  .lp-results .lp-pool-stats .lp-metric b{font-size:.72rem}
 }
 
+
+/* Product identity refresh: calm institutional surfaces with a confident teal signal. */
+:root{
+  --surface-raised:var(--surface);
+  --surface-soft:color-mix(in srgb,var(--surface) 86%,var(--tile));
+  --shadow-soft:0 14px 38px rgba(11,29,45,.09);
+  --shadow-card:0 3px 12px rgba(11,29,45,.055);
+  --radius-card:16px;
+  --focus-ring:0 0 0 3px color-mix(in srgb,var(--aqua) 28%,transparent);
+  --brand-highlight:#D5A64A;
+}
+:root[data-theme=light]{
+  color-scheme:light;
+  --tile:#F2F6F8;--surface:#FFFFFF;--deep:#102438;--aqua:#087F8C;
+  --action:#087F8C;--on-action:#FFFFFF;--muted:#5D7182;--line:#DCE6EB;
+  --ok:#21845C;--warn:#A96C16;--bad:#B93835;--unk:#718391;
+  --surface-soft:#F7FAFB;
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --tile:#0A1421;--surface:#111F30;--deep:#EAF2F7;--aqua:#58D6C4;
+  --action:#58D6C4;--on-action:#071A1D;--muted:#A6B8C8;--line:#2A3D50;
+  --ok:#70D4A2;--warn:#E7BD72;--bad:#FF938B;--unk:#A6B8C8;
+  --surface-soft:#17283A;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme]){
+    color-scheme:dark;
+    --tile:#0A1421;--surface:#111F30;--deep:#EAF2F7;--aqua:#58D6C4;
+    --action:#58D6C4;--on-action:#071A1D;--muted:#A6B8C8;--line:#2A3D50;
+    --ok:#70D4A2;--warn:#E7BD72;--bad:#FF938B;--unk:#A6B8C8;
+    --surface-soft:#17283A;
+  }
+}
+body{background:var(--tile);color:var(--deep)}
+.workspace-nav{background:color-mix(in srgb,var(--surface) 96%,transparent);border-color:var(--line)}
+.workspace-nav .nav-brand{display:flex;align-items:center;gap:10px;letter-spacing:-.035em}
+.workspace-nav .nav-brand:before{content:"";display:block;width:11px;height:25px;border-radius:4px 4px 4px 1px;background:linear-gradient(180deg,var(--aqua),var(--brand-highlight));box-shadow:0 0 0 4px color-mix(in srgb,var(--aqua) 12%,transparent)}
+.lp-heading h1,#history-panel>h1,#learn-panel>h1{letter-spacing:-.055em}
+.lp-eyebrow,.lp-step{color:var(--aqua)}
+.lp-mode{border-color:color-mix(in srgb,var(--aqua) 30%,var(--line));background:color-mix(in srgb,var(--aqua) 8%,var(--surface));color:var(--aqua)}
+.lp-filters,.lp-pool-loader,.lp-position-builder{box-shadow:var(--shadow-card)}
+.lp-results .pool,.lp-metrics article,#devnet-workspace{box-shadow:var(--shadow-card)}
+.lp-results .pool:hover,.lp-pool-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-soft)}
+.lp-results .lp-pool-card{border-top:3px solid color-mix(in srgb,var(--aqua) 60%,var(--line))}
+#devnet-workspace{border:1px solid var(--line);background:var(--surface)}
+#devnet-workspace>.lp-heading{border-color:var(--line)}
+#devnet-pool-result,#devnet-position-result,#devnet-simulation-result{
+  position:relative;overflow:hidden;border:1px solid var(--line);
+  border-left:4px solid var(--aqua);background:var(--surface-soft);
+  box-shadow:var(--shadow-card);line-height:1.6;
+}
+#devnet-pool-result>strong,#devnet-position-result>strong,#devnet-simulation-result>strong{
+  display:block;font-size:1rem;letter-spacing:-.015em;margin-bottom:10px;
+}
+#devnet-pool-result p,#devnet-position-result p,#devnet-simulation-result p{margin:8px 0 0}
+#devnet-pool-meta,#devnet-pool-mints,#devnet-pool-active,
+#devnet-position-cost,#devnet-position-details,#devnet-simulation-summary{
+  padding:10px 12px;border:1px solid var(--line);border-radius:9px;
+  background:var(--surface);font-size:.83rem;
+}
+#devnet-pool-meta:before{content:"POOL ADDRESS / BIN STEP";display:block;color:var(--muted);font-size:.62rem;font-weight:800;letter-spacing:.09em;margin-bottom:4px}
+#devnet-pool-mints:before{content:"TOKEN PAIR";display:block;color:var(--muted);font-size:.62rem;font-weight:800;letter-spacing:.09em;margin-bottom:4px}
+#devnet-pool-active:before{content:"LIVE BIN OBSERVATION";display:block;color:var(--muted);font-size:.62rem;font-weight:800;letter-spacing:.09em;margin-bottom:4px}
+#devnet-position-cost:before{content:"ESTIMATED RENT";display:block;color:var(--muted);font-size:.62rem;font-weight:800;letter-spacing:.09em;margin-bottom:4px}
+#devnet-position-details:before{content:"POSITION BREAKDOWN";display:block;color:var(--muted);font-size:.62rem;font-weight:800;letter-spacing:.09em;margin-bottom:4px}
+#devnet-simulation-summary:before{content:"SIMULATION SUMMARY";display:block;color:var(--muted);font-size:.62rem;font-weight:800;letter-spacing:.09em;margin-bottom:4px}
+#devnet-simulation-result{border-left-color:var(--ok)}
+#devnet-simulation-result>strong{color:var(--ok)}
+.lp-action-row .lp-primary-action{box-shadow:0 5px 14px color-mix(in srgb,var(--aqua) 20%,transparent)}
+.lp-secondary-action:hover{border-color:var(--aqua);color:var(--aqua)}
+#scanner-panel .brand svg{stroke:var(--aqua)}
+#scanner-panel #go{box-shadow:0 5px 16px color-mix(in srgb,var(--aqua) 18%,transparent)}
+#theme-choice,.top button,.wallet-controls,.lp-pagination button{border-radius:10px}
+@media(max-width:760px){
+  .workspace-nav{border-top:1px solid var(--line)}
+  .workspace-nav button[aria-current=page]{box-shadow:inset 0 2px 0 var(--aqua)}
+  #devnet-pool-result,#devnet-position-result,#devnet-simulation-result{padding:12px}
+}
+
 </style>
 </head>
 <body class="workspace">
@@ -548,7 +628,7 @@ footer a{font-weight:650}
 </div>
 <section id="lp-panel" class="lp-explorer" hidden aria-labelledby="lp-title">
   <section class="hcard" id="devnet-workspace" aria-labelledby="devnet-heading">
-  <div class="lp-heading"><div><div class="lp-eyebrow">TEST NETWORK · NO REAL FUNDS</div><h2 id="devnet-heading">Devnet LP workspace</h2><p>Connect a wallet, verify the Solana Devnet RPC and check the wallet address before transaction-building is enabled.</p></div><span class="lp-mode">DEVNET ONLY</span></div>
+  <div class="lp-heading"><div><div class="lp-eyebrow">TEST NETWORK · NO REAL FUNDS</div><h2 id="devnet-heading">Devnet LP workspace</h2><p>Connect optionally to verify Devnet. Explore pools and model a position without committing real funds.</p></div><span class="lp-mode">DEVNET ONLY</span></div>
   <div class="wallet-controls"><button type="button" class="btn" id="devnet-check">Verify Devnet connection</button><span id="devnet-status" class="muted" role="status" aria-live="polite">Connect Phantom or Solflare first. This check does not sign or send a transaction.</span></div>
   <div class="lp-pool-loader">
     <div class="lp-section-heading"><div><span class="lp-step">STEP 1</span><h3>Choose your pool</h3><p>Paste the Meteora DLMM pool address you want to inspect.</p></div></div>
@@ -589,7 +669,7 @@ footer a{font-weight:650}
   <p class="lp-disclaimer">This is a connection check only. No deposits, withdrawals or transaction signing are enabled yet. Switch the selected wallet to Devnet before any future test transaction.</p>
 </section>
 <div class="lp-heading">
-    <div><div class="lp-eyebrow">SOLANA · METEORA DLMM</div><h1 id="lp-title">Liquidity pools</h1><p>Explore pool liquidity, trading activity and active-bin observations before researching a liquidity strategy.</p></div>
+    <div><div class="lp-eyebrow">SOLANA · METEORA DLMM</div><h1 id="lp-title">Liquidity pools</h1><p>Find pools, understand their activity and inspect on-chain bins before planning a liquidity position.</p></div>
     <span class="lp-mode">READ-ONLY DATA</span>
   </div>
   <form class="lp-filters" id="filters">
