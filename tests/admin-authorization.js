@@ -52,6 +52,13 @@ try {
     assert.equal(authorizeAdmin(principal({ roles: ["*"] }), "platform:read").reason, "unknown_role");
   });
 
+  test("role permission grants are deeply immutable", () => {
+    for (const grants of Object.values(ROLE_PERMISSIONS)) {
+      assert.equal(Object.isFrozen(grants), true);
+    }
+    assert.throws(() => ROLE_PERMISSIONS.security_admin.push("billing:manage"), TypeError);
+  });
+
   test("exhaustively enforces every registered role-permission pair", () => {
     for (const [role, grants] of Object.entries(ROLE_PERMISSIONS)) {
       for (const permission of PERMISSIONS) {
