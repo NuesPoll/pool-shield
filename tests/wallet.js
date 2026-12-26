@@ -13,6 +13,7 @@ class Element {
   setAttribute(name, value) { this.attrs[name] = value; }
   getAttribute(name) { return this.attrs[name] || null; }
   focus() { this.focused = true; }
+  closest(selector) { return selector === "[data-wallet-choice]" && this.attrs["data-wallet-choice"] ? this : null; }
   async click() { if (this.listeners.click) await this.listeners.click({ target: this }); }
   querySelector(selector) { return this.choices?.[selector] || null; }
 }
