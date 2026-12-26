@@ -31,7 +31,7 @@ const apiModule = require("../api/openlp/devnet-position-simulation");
     Keypair: { generate: () => ({ publicKey: new PublicKey("11111111111111111111111111111111") }) },
     Connection: class {
       async getGenesisHash() { return "EtWTRABZaYq6iMfeYKouRu166VU2xqa1"; }
-      async getLatestBlockhash() { return { blockhash: "blockhash", lastValidBlockHeight: 999 }; }
+      async getLatestBlockhash() { return { blockhash: "11111111111111111111111111111111", lastValidBlockHeight: 999 }; }
       async simulateTransaction(_transaction, options) { simulationOptions = options; return { value: { err: null, unitsConsumed: 120000 } }; }
       async sendRawTransaction() { sendAttempts++; throw new Error("Broadcast must never happen during simulation."); }
       async getFeeForMessage() { return { value: 5000 }; }
