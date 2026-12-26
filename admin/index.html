@@ -198,8 +198,9 @@
     <section class="section" id="audit">
       <div class="section-heading"><div><div class="eyebrow">ACCOUNTABILITY</div><h2>Administrative audit trail</h2></div><span class="section-code">06 / GOVERNANCE</span></div>
       <div class="ledger-panel">
-        <div class="ledger-heading"><div><h3>Recent privileged actions</h3><p>Role changes, pricing changes, payout configuration and security operations.</p></div><span class="tag tag-state">Unavailable</span></div>
-        <div class="table-wrap"><table><thead><tr><th>Actor</th><th>Action</th><th>Target</th><th>Timestamp</th><th>Result</th></tr></thead><tbody><tr><td colspan="5" class="empty-cell">No audit service is connected. Administrative mutations must not be enabled until durable audit logging is available.</td></tr></tbody></table></div>
+        <div class="ledger-heading"><div><h3>Recent privileged actions</h3><p>Verified events from the append-only administrative audit store.</p></div><span class="tag tag-state" id="audit-status" role="status" aria-live="polite">Awaiting authentication</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Actor</th><th>Action</th><th>Target</th><th>Timestamp</th><th>Result</th></tr></thead><tbody id="audit-events"><tr><td colspan="5" class="empty-cell">Sign in with an authorized account to load audit events.</td></tr></tbody></table></div>
+        <div class="ledger-heading"><span class="muted-note" id="audit-count">Audit records are not loaded until authentication succeeds.</span><button class="button button-quiet" id="audit-load-more" type="button" disabled>Load older events</button></div>
       </div>
     </section>
 
