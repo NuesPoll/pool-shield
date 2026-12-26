@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { createPoolsHandler, normalizePool, readBoundedBody } = require("../api/pools");
+const { createPoolsHandler, normalizePool, readBoundedBody, resolvePublicPoolsUrl } = require("../api/pools");
 
 function response() {
   return {
@@ -38,6 +38,7 @@ test("pool normalization keeps only bounded display fields and handles nested 24
 test("pool registry requires pools:read and normalizes the trusted public API response", async () => {
   let fetchedUrl = null;
   const handler = createPoolsHandler({
+    env: { PUBLIC_POOL_API_ORIGIN: "https://pool-shield-lautech.vercel.app" },
     requirePermission: async (_req, _res, permission) => {
       assert.equal(permission, "pools:read");
       return { subject: "verified-admin" };
@@ -117,4 +118,23 @@ test("pool proxy bounds streamed upstream response bodies", async () => {
   };
   await assert.rejects(() => readBoundedBody(response, 6), /too large/);
   assert.equal(cancelled, true);
+});
+
+
+test("public pool API origin is explicit, project-scoped, and rejects unsafe URLs", () => {
+  assert.equal(
+    resolvePublicPoolsUrl({ PUBLIC_POOL_API_ORIGIN: "https://pool-shield-lautech-preview.vercel.app" }),
+    "https://pool-shield-lautech-preview.vercel.app/api/openlp/pools?page=1&pageSize=25&sortBy=volume"
+  );
+  for (const origin of [
+    undefined,
+    "http://pool-shield-lautech.vercel.app",
+    "https://attacker.example",
+    "https://pool-shield-lautech.vercel.app.evil.example",
+    "https://user:pass@pool-shield-lautech.vercel.app",
+    "https://pool-shield-lautech.vercel.app/path",
+    "https://pool-shield-lautech.vercel.app?next=https://attacker.example"
+  ]) {
+    assert.throws(() => resolvePublicPoolsUrl({ PUBLIC_POOL_API_ORIGIN: origin }));
+  }
 });
