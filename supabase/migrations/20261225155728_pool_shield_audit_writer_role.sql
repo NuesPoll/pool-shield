@@ -1,6 +1,6 @@
 -- Idempotent grants and RLS policies for the dashboard-provisioned audit role.
--- The role password and LOGIN capability are managed in Supabase Dashboard,
--- not in migrations. This migration never alters role attributes or credentials.
+-- The role password is managed in Supabase Dashboard, never in migrations.
+-- LOGIN is enabled separately by the versioned audit_writer_login migration.
 
 GRANT USAGE ON SCHEMA public TO pool_shield_audit_writer;
 
