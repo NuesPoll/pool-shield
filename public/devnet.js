@@ -60,8 +60,10 @@
       button.disabled = false;
     }
   });
-  window.addEventListener("pool-shield:wallet-state", () => {
-    metrics.hidden = true;
-    status.textContent = "Wallet state changed. Verify the Devnet connection again.";
-  });
+  if (window.poolShieldWallet && typeof window.poolShieldWallet.onChange === "function") {
+    window.poolShieldWallet.onChange(() => {
+      metrics.hidden = true;
+      status.textContent = "Wallet state changed. Verify the Devnet connection again.";
+    });
+  }
 })();
