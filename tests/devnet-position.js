@@ -9,7 +9,7 @@ const apiModule = require("../api/openlp/devnet-position-simulation");
   assert.throws(() => toRawAmount("1e3", 6, "X"), /plain decimal/);
   assert.throws(() => toRawAmount("1.1234567", 6, "X"), /decimal places/);
 
-  let captured;
+  let captured, sendAttempts = 0, simulationOptions;
   const fakeTx = {
     partialSign(keypair) { this.positionSigner = keypair; },
     compileMessage() { return {}; },
@@ -32,7 +32,8 @@ const apiModule = require("../api/openlp/devnet-position-simulation");
     Connection: class {
       async getGenesisHash() { return "EtWTRABZaYq6iMfeYKouRu166VU2xqa1"; }
       async getLatestBlockhash() { return { blockhash: "blockhash", lastValidBlockHeight: 999 }; }
-      async simulateTransaction() { return { value: { err: null, unitsConsumed: 120000 } }; }
+      async simulateTransaction(_transaction, options) { simulationOptions = options; return { value: { err: null, unitsConsumed: 120000 } }; }
+      async sendRawTransaction() { sendAttempts++; throw new Error("Broadcast must never happen during simulation."); }
       async getFeeForMessage() { return { value: 5000 }; }
     }
   };
@@ -51,12 +52,18 @@ const apiModule = require("../api/openlp/devnet-position-simulation");
   assert.equal(result.computeUnitsConsumed, 120000);
   assert.equal(result.feeLamports, 5000);
   assert.equal(result.transactionBase64, "AQID");
+  assert.equal(result.transactionCreated, true);
+  assert.equal(result.transactionSent, false);
+  assert.equal(simulationOptions.sigVerify, false);
+  assert.equal(simulationOptions.replaceRecentBlockhash, true);
+  assert.equal(sendAttempts, 0, "simulation must never broadcast a transaction");
   assert.equal(captured.totalXAmount.value, "1250000");
   assert.equal(captured.totalYAmount.value, "1");
   assert.ok(fakeTx.positionSigner);
 
+  let apiOptions;
   const api = apiModule.createHandler({
-    simulate: async () => ({ cluster: "devnet", simulationPassed: true, transactionSent: false }),
+    simulate: async options => { apiOptions = options; return { cluster: "devnet", simulationPassed: true, transactionSent: false }; },
     checkSharedRateLimit: async () => false
   });
   const res = { statusCode: 200, setHeader() {}, status(code) { this.statusCode = code; return this; }, json(value) { this.body = value; return this; } };
@@ -66,5 +73,6 @@ const apiModule = require("../api/openlp/devnet-position-simulation");
   await api({ method: "POST", body: { address: poolAddress, userAddress: poolAddress, amountX: "1", amountY: "0", minBinId: 1, maxBinId: 2, strategy: "Spot" }, socket: {} }, res);
   assert.equal(res.statusCode, 200);
   assert.equal(res.body.transactionSent, false);
+  assert.equal(apiOptions.cluster, "devnet", "API must force Devnet regardless of client input");
   console.log("Devnet LP simulation tests passed");
 })().catch(error => { console.error(error); process.exitCode = 1; });
